@@ -1,4 +1,4 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sohay | সহায় — কিনুন, বেচুন, কাজ করুন</title><meta name="theme-color" content="#155eef"><link rel="icon" type="image/png" href="logo-icon.png"><link rel="apple-touch-icon" href="logo-icon.png"><link rel="manifest" href="manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sohay"><style>
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sohay | সহায় — কিনুন, বেচুন, কাজ করুন</title><meta name="theme-color" content="#155eef"><link rel="icon" type="image/png" href="logo-icon.png"><link rel="apple-touch-icon" href="logo-icon.png"><link rel="manifest" href="manifest.json"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sohay"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:#e8f3f1;color:#12312d}
 button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}a{color:inherit;text-decoration:none}
 #app{max-width:540px;margin:0 auto;background:#f7fbfa;min-height:100dvh;box-shadow:0 0 40px #0f766e22;position:relative;padding-bottom:92px}
@@ -45,9 +45,48 @@ label{font-size:12px;font-weight:850;color:#52746d;display:block;margin-bottom:5
 .notifRow{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 7px 18px #134e4a10}.notifRow.unread{border-left:5px solid #0d9488}
 .bizLogo{width:84px;height:84px;border-radius:24px;background:transparent;display:grid;place-items:center;margin:-42px 0 0 16px;box-shadow:0 10px 24px #134e4a22;overflow:hidden;position:relative}.bizLogo img{width:100%;height:100%;object-fit:cover}.offer{background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1.5px dashed #f59e0b;border-radius:18px;padding:14px;margin-bottom:10px}.stars{color:#f59e0b;font-weight:900}.catChip{display:inline-block;background:#eef7f5;color:#0f766e;padding:5px 11px;border-radius:99px;font-weight:800;font-size:12px;margin:2px}.topBtns{display:flex;gap:8px;margin-bottom:13px}.topBtns button{flex:1}
 @media(min-width:700px){#app{margin:18px auto;border-radius:34px;overflow:hidden}nav{bottom:18px;border-radius:0 0 34px 34px}}
+
+/* UI polish 2026-12-29 */
+:root{--ink:#0c2722;--muted:#3f5f58;--teal:#0b7a6e;--teal2:#0d9488;--line:#d7e9e4;--soft:#eef7f4;--shadow:0 10px 30px rgba(15,80,70,.10);--shadow-sm:0 4px 16px rgba(15,80,70,.08)}
+body{font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;color:var(--ink);background:linear-gradient(180deg,#dcefe9,#eef6f3);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.5}
+::selection{background:#99f6e4;color:#0c2722}
+#app{background:#f8fbf9;box-shadow:0 0 60px rgba(11,90,80,.16)}
+header{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);padding:10px 16px;box-shadow:0 4px 20px rgba(15,80,70,.05)}
+.logo{color:var(--teal);font-size:25px}.logo small{color:var(--muted)}
+.iconBtn{background:var(--soft);color:var(--teal);border:1px solid var(--line);transition:.18s}.iconBtn:hover{background:#dff2ec;transform:translateY(-1px)}
+.lang{background:var(--soft);border:1px solid var(--line)}.lang button{color:var(--muted)}.lang button.on{background:var(--teal2);box-shadow:0 4px 12px rgba(13,148,136,.35)}
+main{padding:18px 16px 8px}
+.hero{border-radius:30px;padding:26px 22px;box-shadow:0 22px 44px rgba(11,122,110,.28)}
+.hero h1{font-size:30px;font-weight:700;letter-spacing:-.3px}.hero p{font-size:15.5px}
+.search{border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.14)}.search input{color:var(--ink);font-size:15.5px}.search input::placeholder{color:#7a9690}
+.primary,.search button{background:linear-gradient(135deg,#0d9488,#0b7a6e);border-radius:15px;transition:.18s}.primary:hover,.search button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.tiles{gap:10px}.tile{border:1px solid var(--line);box-shadow:var(--shadow-sm);color:var(--ink);padding:16px 4px;border-radius:22px}.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.secHead{margin:28px 2px 14px}.secHead h2{font-size:21px;font-weight:700;color:var(--ink)}.secHead button{color:var(--teal)}
+.grid{gap:14px}.card{border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-sm)}.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.thumb{height:138px}.thumb img{transition:transform .35s ease}.card:hover .thumb img{transform:scale(1.05)}
+.cardBody{padding:13px 14px 15px}.meta{color:var(--muted);font-size:11.5px}.card h3{font-size:15.5px;font-weight:600;color:var(--ink);min-height:42px}
+.price{color:var(--teal);font-size:18px}.loc{color:var(--muted);font-size:12.5px}.loc .ic{width:14px;height:14px;vertical-align:-2px}
+nav{background:rgba(255,255,255,.94);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(15,80,70,.10);padding-top:9px}
+nav button{color:#55736b;transition:.18s}nav button.on{color:var(--teal)}nav button.on span{transform:translateY(-1px)}
+nav .postBtn{background:linear-gradient(145deg,#14b8a6,#0b7a6e);border:4px solid #f8fbf9;box-shadow:0 14px 28px rgba(13,148,136,.45)}
+.chip,.secTabs button{border:1px solid var(--line);color:var(--muted);box-shadow:var(--shadow-sm)}.chip.on,.secTabs button.on{background:var(--teal2);border-color:var(--teal2);color:#fff}
+.filters,.form,.seller,.thread,.adminRow,.notifRow,.stat{border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+label{color:var(--muted);font-size:13px}
+input,select,textarea{border-color:var(--line);border-radius:15px;color:var(--ink);background:#fcfefd;transition:.18s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal2);box-shadow:0 0 0 4px rgba(20,184,166,.16);background:#fff}
+.ghost{background:var(--soft);color:var(--teal);border:1px solid var(--line);transition:.18s}.ghost:hover{background:#dff2ec}
+.detailThumb{border-radius:30px;box-shadow:var(--shadow);overflow:hidden}
+.actions button,.actions a{border-radius:17px;box-shadow:var(--shadow-sm);transition:.18s}.actions button:hover,.actions a:hover{transform:translateY(-2px);filter:brightness(1.05)}
+.bubble{color:var(--ink);border:1px solid var(--line)}.bubble.me{border-color:transparent}
+.empty{color:var(--muted)}.stat b{color:var(--teal)}.stat small{color:var(--muted)}
+.toast{background:#0c2722;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(20,184,166,.55);outline-offset:2px}
+@media(max-width:380px){.hero h1{font-size:26px}.grid{gap:11px}.thumb{height:118px}main{padding:14px 12px 6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body><div id="app"></div><div class="toast" id="toast"></div>
 <script>
 const ADMIN_EMAIL="sahayapp.global@gmail.com";
+const FB_PAGE="https://www.facebook.com/profile.php?id=61598122592991";
 const API_BASE="https://sohay-api.sahayapp-global.workers.dev"; // live Worker (adjust if subdomain differs)
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bn=n=>lang==="en"?String(n):String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
@@ -134,7 +173,7 @@ function shell(active,inner){const u=me();$("#app").innerHTML=`
 <header><a class="logo" href="#/"><span class="logoMark"><img src="logo-header.png" alt="Sohay"></span><span>Sohay<small>সহায় · BANGLADESH</small></span></a><div class="spacer"></div>
 <div class="lang"><button class="${lang==="bn"?"on":""}" onclick="setLang('bn')">বাং</button><button class="${lang==="en"?"on":""}" onclick="setLang('en')">EN</button></div>
 <button class="iconBtn" onclick="go('#/notifications')" aria-label="${t("notif")}">${ic("bell")}${DB.notifs.filter(n=>!n.is_read).length?`<span class="badge">${bn(DB.notifs.filter(n=>!n.is_read).length)}</span>`:""}</button></header>
-<main>${inner}</main>
+<main>${inner}<footer style="text-align:center;padding:26px 10px 18px;color:#55736b;font-size:13.5px;line-height:1.9"><div><b style="color:#0b7a6e">Sohay | সহায়</b></div><a href="${FB_PAGE}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 18px;border-radius:99px;background:#1877f2;color:#fff;font-weight:700;text-decoration:none"><span style="font-size:17px;font-weight:900">f</span> ${lang==="en"?"Our Facebook Page":"আমাদের ফেসবুক পেজ"}</a><div style="margin-top:8px"><a href="mailto:${ADMIN_EMAIL}?subject=Sohay%20Support" style="color:#0b7a6e;font-weight:700;text-decoration:none">✉ ${ADMIN_EMAIL}</a></div></footer></main>
 <nav>${[["home","home","#/"],["explore","compass","#/explore"],["post","plus","#/post"],["messages","chat","#/messages"],["profile","user","#/profile"]].map(x=>`<button class="${x[0]==="post"?"postBtn":active===x[0]?"on":""}" onclick="go('${x[2]}')"><span>${ic(x[1])}</span>${t(x[0])}</button>`).join("")}</nav>`;
 window.scrollTo(0,0)}
 function setLang(l){lang=l;localStorage.setItem("sohay_lang",l);render()}
@@ -319,13 +358,15 @@ async function startChat(listingId){if(needLogin("#/listing/"+listingId))return;
   const m={...th,msgs:typeof th.msgs==="string"?JSON.parse(th.msgs||"[]"):th.msgs};
   DB.messages=[m,...DB.messages.filter(x=>x.id!==m.id)];saveDB();go("#/chat/"+m.id);
  }catch(e){toast(e.message)}}
+function supportBar(){return `<div class="adminRow" style="text-align:center"><b>${lang==="en"?"Support":"সাপোর্ট"}</b><div class="loc">${lang==="en"?"Message admin in the app, or contact us:":"অ্যাপে অ্যাডমিনকে মেসেজ করুন, অথবা যোগাযোগ করুন:"}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="ghost small" onclick="openSupport()">${ic("chat")} ${lang==="en"?"Message admin":"অ্যাডমিনকে মেসেজ"}</button><a class="ghost small" style="padding:8px 12px;border-radius:99px;text-decoration:none" href="mailto:${ADMIN_EMAIL}?subject=Sohay%20Support">✉ Gmail</a><a class="ghost small" style="padding:8px 12px;border-radius:99px;text-decoration:none" href="${FB_PAGE}" target="_blank" rel="noopener">f Facebook</a></div></div>`}
+function openSupport(){const th=DB.messages.find(m=>m.listing==="sohay-admin"&&(m.buyer===me().id||m.seller===me().id));go(th?"#/chat/"+th.id:"#/messages")}
 function messages(){if(needLogin("#/messages"))return;const mine=DB.messages.filter(m=>m.buyer===me().id||m.seller===me().id).sort((a,b)=>(b.listing==="sohay-admin")-(a.listing==="sohay-admin"));
-shell("messages",`<h1 style="margin:4px 0 14px">${t("messages")}</h1>${mine.length?mine.map(m=>{const adm=m.listing==="sohay-admin";const l=DB.listings.find(x=>x.id===m.listing)||{};const other=adm?{name:"Sohay Admin",verified:1}:userById(m.buyer===me().id?m.seller:m.buyer);const last=m.msgs[m.msgs.length-1];
-return `<button class="thread" onclick="go('#/chat/${m.id}')"><div class="avatar">${adm?'<img src="logo-icon.png" alt="Sohay Admin">':esc((other.name||"S")[0])}</div><div style="flex:1"><b>${esc(other.name)} ${tick(adm||other.verified)}</b><div class="loc">${adm?(lang==="en"?"Official Sohay support":"Sohay অফিসিয়াল সাপোর্ট"):esc(l.title||"")}</div><div class="loc">${esc(last?last.text:"")}</div></div><span>›</span></button>`}).join(""):`<div class="empty"><span>${ic("chat")}</span>${t("noMsg")}</div>`}`)}
+shell("messages",`<h1 style="margin:4px 0 14px">${t("messages")}</h1>${supportBar()}${mine.length?mine.map(m=>{const adm=m.listing==="sohay-admin";const l=DB.listings.find(x=>x.id===m.listing)||{};const other=(adm&&!isAdmin())?{name:"Sohay Admin",verified:1}:(adm?{name:m.buyer_name||userById(m.buyer).name,verified:m.buyer_verified,public_id:m.buyer_public_id,email:m.buyer_email}:userById(m.buyer===me().id?m.seller:m.buyer));const last=m.msgs[m.msgs.length-1];
+return `<button class="thread" onclick="go('#/chat/${m.id}')"><div class="avatar">${adm?'<img src="logo-icon.png" alt="Sohay Admin">':esc((other.name||"S")[0])}</div><div style="flex:1"><b>${esc(other.name)} ${tick(adm||other.verified)}</b><div class="loc">${adm?(isAdmin()?("ID: "+esc(other.public_id||"—")+" · "+esc(other.email||"")):(lang==="en"?"Official Sohay support":"Sohay অফিসিয়াল সাপোর্ট")):esc(l.title||"")}</div><div class="loc">${esc(last?last.text:"")}</div></div><span>›</span></button>`}).join(""):`<div class="empty"><span>${ic("chat")}</span>${t("noMsg")}</div>`}`)}
 function chat(id){if(needLogin("#/messages"))return;const th=DB.messages.find(m=>m.id===id);if(!th)return messages();
-const l=DB.listings.find(x=>x.id===th.listing)||{};const other=userById(th.buyer===me().id?th.seller:th.buyer);
+const l=DB.listings.find(x=>x.id===th.listing)||{};const adm=th.listing==="sohay-admin";const other=adm&&isAdmin()?{name:th.buyer_name||userById(th.buyer).name,verified:th.buyer_verified,public_id:th.buyer_public_id,email:th.buyer_email,phone:th.buyer_phone}:userById(th.buyer===me().id?th.seller:th.buyer);
 shell("messages",`<button class="ghost" onclick="go('#/messages')">‹ ${t("messages")}</button>
-<div class="seller" style="margin-top:12px"><div class="avatar">${esc((other.name||"S")[0])}</div><div><b>${esc(th.listing==="sohay-admin"?"Sohay Admin":other.name)} ${tick(th.listing==="sohay-admin"||other.verified)}</b><div class="loc">${esc(l.title||"")}</div></div></div>
+<div class="seller" style="margin-top:12px"><div class="avatar">${adm&&!isAdmin()?'<img src="logo-icon.png" alt="Sohay Admin">':esc((other.name||"S")[0])}</div><div><b>${esc(adm&&!isAdmin()?"Sohay Admin":other.name)} ${tick((adm&&!isAdmin())||other.verified)}</b><div class="loc">${adm?(isAdmin()?("ID: "+esc(other.public_id||"—")+" · "+esc(other.email||"")+" · "+esc(other.phone||"")):(lang==="en"?"Official Sohay support":"Sohay অফিসিয়াল সাপোর্ট")):esc(l.title||"")}</div></div></div>
 <div class="chat">${th.msgs.map(m=>`<div class="bubble ${m.from===me().id?"me":""}">${esc(m.text)}</div>`).join("")}</div>
 <form class="chatBar" onsubmit="sendMsg(event,'${id}')"><input name="text" required placeholder="${t("writeMsg")}"><button class="primary">${t("send")}</button></form>`)}
 async function sendMsg(e,id){e.preventDefault();const text=new FormData(e.target).get("text");
@@ -347,7 +388,8 @@ ${mine.length?mine.map(l=>`<div class="adminRow"><b>${esc(l.title)}</b><div clas
 ${(DB.myAds||[]).length?DB.myAds.map(a=>`<div class="adminRow"><b>${esc(a.title||"")}</b><div class="loc">${bn(a.hours)} ${t("hours")} · ৳${bn(a.price)} · ${a.status==="approved"?t("active")+" · "+t("expires")+": "+new Date(a.expires_at).toLocaleString(lang==="en"?"en-GB":"bn-BD"):t("pending")+" · "+(a.payment_status==="insufficient_balance"?(lang==="en"?"low balance":"ব্যালেন্স কম"):(lang==="en"?"paid from wallet":"ওয়ালেট থেকে কাটা হয়েছে"))}</div></div>`).join(""):`<div class="empty"><span>${ic("mega")}</span>—</div>`}
 <div class="secHead"><h2>${t("savedPosts")} (${bn(saved.length)})</h2></div>
 ${saved.length?`<div class="grid">${saved.map(card).join("")}</div>`:`<div class="empty"><span>${ic("heart")}</span>${t("noSaved")}</div>`}
-<button class="danger full" style="padding:14px;margin-top:18px" onclick="DB.listings=DB.listings.filter(isPublic);saveDB();TOKEN='';ME=null;DB.session=null;localStorage.removeItem('sohay_token');localStorage.removeItem('sohay_user');saveDB();go('#/');toast(lang==='en'?'Logged out':'লগআউট হয়েছে')">${t("logout")}</button>`)}
+${supportBar()}<a href="${FB_PAGE}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;margin-top:18px;border-radius:15px;background:#1877f2;color:#fff;font-weight:700;text-decoration:none"><span style="font-size:18px;font-weight:900">f</span> ${lang==="en"?"Sohay Facebook Page":"Sohay ফেসবুক পেজ"}</a>
+<button class="danger full" style="padding:14px;margin-top:12px" onclick="DB.listings=DB.listings.filter(isPublic);saveDB();TOKEN='';ME=null;DB.session=null;localStorage.removeItem('sohay_token');localStorage.removeItem('sohay_user');saveDB();go('#/');toast(lang==='en'?'Logged out':'লগআউট হয়েছে')">${t("logout")}</button>`)}
 function businessEdit(id){if(needLogin("#/business-edit"))return;const b=id?(DB.myBiz||[]).find(x=>x.id===id)||DB.businesses.find(x=>x.id===id):null;
 shell("profile",`<h1 style="margin:4px 0 14px">${b?t("edit"):lang==="en"?"Open business account":"বিজনেস অ্যাকাউন্ট খুলুন"}</h1>
 <form class="form" onsubmit="doBusiness(event,'${id||""}')">

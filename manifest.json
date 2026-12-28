@@ -1,0 +1,21 @@
+{
+  "name": "Sohay | সহায়",
+  "short_name": "Sohay",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#155eef",
+  "icons": [
+    {
+      "src": "logo-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo-final.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

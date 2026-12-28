@@ -21,3 +21,9 @@ CREATE INDEX IF NOT EXISTS idx_ads_status ON ads(status);
 
 CREATE TABLE IF NOT EXISTS wallet_tx(id TEXT PRIMARY KEY,user_id TEXT,amount INTEGER,kind TEXT,note TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT);
+
+CREATE TABLE IF NOT EXISTS biz_follows(user_id TEXT,business_id TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,business_id));
+CREATE TABLE IF NOT EXISTS biz_reviews(id TEXT PRIMARY KEY,business_id TEXT,user_id TEXT,rating INTEGER,comment TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,UNIQUE(business_id,user_id));
+CREATE TABLE IF NOT EXISTS biz_offers(id TEXT PRIMARY KEY,business_id TEXT,title TEXT,code TEXT,discount TEXT,expires_at INTEGER,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS biz_orders(id TEXT PRIMARY KEY,business_id TEXT,listing_id TEXT,buyer TEXT,qty INTEGER,note TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+-- businesses extra: whatsapp,hours,cover_key,logo_key,cats ; listings.views (worker auto-migrates)

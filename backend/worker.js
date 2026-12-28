@@ -18,7 +18,12 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "ALTER TABLE businesses ADD COLUMN verified INTEGER DEFAULT 0","ALTER TABLE businesses ADD COLUMN status TEXT DEFAULT 'active'",
  "CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY,listing_id TEXT,user_id TEXT,hours INTEGER,price INTEGER,status TEXT DEFAULT 'pending',payment_status TEXT DEFAULT 'coming_soon',starts_at INTEGER,expires_at INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS wallet_tx(id TEXT PRIMARY KEY,user_id TEXT,amount INTEGER,kind TEXT,note TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
- "CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT)"])
+ "CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT)",
+ "ALTER TABLE businesses ADD COLUMN whatsapp TEXT","ALTER TABLE businesses ADD COLUMN hours TEXT","ALTER TABLE businesses ADD COLUMN cover_key TEXT","ALTER TABLE businesses ADD COLUMN logo_key TEXT","ALTER TABLE businesses ADD COLUMN cats TEXT","ALTER TABLE listings ADD COLUMN views INTEGER DEFAULT 0",
+ "CREATE TABLE IF NOT EXISTS biz_follows(user_id TEXT,business_id TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,business_id))",
+ "CREATE TABLE IF NOT EXISTS biz_reviews(id TEXT PRIMARY KEY,business_id TEXT,user_id TEXT,rating INTEGER,comment TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,UNIQUE(business_id,user_id))",
+ "CREATE TABLE IF NOT EXISTS biz_offers(id TEXT PRIMARY KEY,business_id TEXT,title TEXT,code TEXT,discount TEXT,expires_at INTEGER,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
+ "CREATE TABLE IF NOT EXISTS biz_orders(id TEXT PRIMARY KEY,business_id TEXT,listing_id TEXT,buyer TEXT,qty INTEGER,note TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP)"])
  try{await env.DB.prepare(q).run()}catch(e){}
  try{const{results}=await env.DB.prepare("SELECT id,email FROM users WHERE public_id IS NULL OR public_id=''").all();
   for(const u of results)await env.DB.prepare("UPDATE users SET public_id=?,verified=CASE WHEN email=? THEN 1 ELSE COALESCE(verified,0) END,balance=COALESCE(balance,0) WHERE id=?").bind(pubId(),(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase(),u.id).run()}catch(e){}}
@@ -138,20 +143,89 @@ try{await migrate(env);
   return json(ad,201)}
  if(path==="/api/ads/mine"&&req.method==="GET"){if(!user)return json({error:"login"},401);
   const{results}=await env.DB.prepare("SELECT a.*,l.title FROM ads a LEFT JOIN listings l ON l.id=a.listing_id WHERE a.user_id=? ORDER BY a.created_at DESC").bind(user.id).all();return json(results)}
- if(path==="/api/businesses"&&req.method==="GET"){await seedDemo(env);const{results}=await env.DB.prepare("SELECT * FROM businesses WHERE COALESCE(status,'active')='active'").all();return json(results)}
+ if(path==="/api/businesses"&&req.method==="GET"){await seedDemo(env);const{results}=await env.DB.prepare("SELECT b.*,(SELECT COUNT(*) FROM biz_follows f WHERE f.business_id=b.id) followers,(SELECT COALESCE(AVG(rating),0) FROM biz_reviews r WHERE r.business_id=b.id) rating,(SELECT COUNT(*) FROM biz_reviews r WHERE r.business_id=b.id) review_count,(SELECT COUNT(*) FROM listings l WHERE l.business_id=b.id AND COALESCE(l.status,'approved')='approved') post_count FROM businesses b WHERE COALESCE(b.status,'active')='active'").all();return json(results)}
+ if(path.startsWith("/api/businesses/")&&req.method==="GET"){await seedDemo(env);const bid=path.split("/")[3];
+  const b=await env.DB.prepare("SELECT b.*,(SELECT COUNT(*) FROM biz_follows f WHERE f.business_id=b.id) followers,(SELECT COALESCE(AVG(rating),0) FROM biz_reviews r WHERE r.business_id=b.id) rating,(SELECT COUNT(*) FROM biz_reviews r WHERE r.business_id=b.id) review_count FROM businesses b WHERE b.id=?").bind(bid).first();
+  if(!b)return json({error:"not found"},404);
+  const catalog=(await env.DB.prepare("SELECT * FROM listings WHERE business_id=? AND COALESCE(status,'approved')='approved' ORDER BY created_at DESC").bind(bid).all()).results;
+  const offers=(await env.DB.prepare("SELECT * FROM biz_offers WHERE business_id=? AND active=1 AND (expires_at IS NULL OR expires_at>?) ORDER BY created_at DESC").bind(bid,Date.now()).all()).results;
+  const reviews=(await env.DB.prepare("SELECT r.*,u.name FROM biz_reviews r LEFT JOIN users u ON u.id=r.user_id WHERE r.business_id=? ORDER BY r.created_at DESC LIMIT 50").bind(bid).all()).results;
+  const following=user?!!(await env.DB.prepare("SELECT 1 x FROM biz_follows WHERE user_id=? AND business_id=?").bind(user.id,bid).first()):false;
+  const stats={posts:catalog.length,views:catalog.reduce((a,l)=>a+(l.views||0),0),followers:b.followers,rating:b.rating,reviews:b.review_count,
+   orders:(await env.DB.prepare("SELECT COUNT(*) c FROM biz_orders WHERE business_id=?").bind(bid).first()).c,
+   ads:(await env.DB.prepare("SELECT COUNT(*) c FROM ads a JOIN listings l ON l.id=a.listing_id WHERE l.business_id=? AND a.status='approved' AND a.expires_at>?").bind(bid,Date.now()).first()).c};
+  return json({business:b,catalog,offers,reviews,following,stats})}
+ if(path==="/api/business-follow"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  const b=await env.DB.prepare("SELECT * FROM businesses WHERE id=?").bind(body.businessId).first();if(!b)return json({error:"not found"},404);
+  const ex=await env.DB.prepare("SELECT 1 x FROM biz_follows WHERE user_id=? AND business_id=?").bind(user.id,b.id).first();
+  if(ex){await env.DB.prepare("DELETE FROM biz_follows WHERE user_id=? AND business_id=?").bind(user.id,b.id).run();return json({following:false})}
+  await env.DB.prepare("INSERT INTO biz_follows(user_id,business_id) VALUES(?,?)").bind(user.id,b.id).run();
+  await notify(env,b.owner,user.name+" আপনার বিজনেস ফলো করেছেন: "+b.name);return json({following:true})}
+ if(path==="/api/business-review"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  const b=await env.DB.prepare("SELECT * FROM businesses WHERE id=?").bind(body.businessId).first();if(!b)return json({error:"not found"},404);
+  if(b.owner===user.id)return json({error:"নিজের বিজনেসে রিভিউ দেওয়া যাবে না"},400);
+  const rating=Math.min(5,Math.max(1,Math.floor(+body.rating||5)));
+  await env.DB.prepare("INSERT INTO biz_reviews(id,business_id,user_id,rating,comment) VALUES(?,?,?,?,?) ON CONFLICT(business_id,user_id) DO UPDATE SET rating=excluded.rating,comment=excluded.comment").bind(id(),b.id,user.id,rating,String(body.comment||"").slice(0,500)).run();
+  await notify(env,b.owner,"নতুন রিভিউ ("+rating+"★): "+b.name);return json({ok:true})}
+ if(path==="/api/business-offers"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  const b=await env.DB.prepare("SELECT * FROM businesses WHERE id=?").bind(body.businessId).first();if(!b)return json({error:"not found"},404);
+  if(b.owner!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
+  if(!body.title)return json({error:"অফারের শিরোনাম দিন"},400);
+  const days=Math.min(365,Math.max(1,+body.days||7));
+  const o={id:id(),business_id:b.id,title:body.title,code:String(body.code||"").toUpperCase(),discount:body.discount||"",expires_at:Date.now()+days*864e5};
+  await env.DB.prepare("INSERT INTO biz_offers(id,business_id,title,code,discount,expires_at) VALUES(?,?,?,?,?,?)").bind(o.id,o.business_id,o.title,o.code,o.discount,o.expires_at).run();
+  const fol=(await env.DB.prepare("SELECT user_id FROM biz_follows WHERE business_id=?").bind(b.id).all()).results;
+  for(const f of fol)await notify(env,f.user_id,"নতুন অফার: "+b.name+" — "+o.title);
+  return json(o,201)}
+ if(path==="/api/business-offers/delete"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  const o=await env.DB.prepare("SELECT o.*,b.owner FROM biz_offers o JOIN businesses b ON b.id=o.business_id WHERE o.id=?").bind(body.offerId).first();
+  if(!o)return json({error:"not found"},404);if(o.owner!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
+  await env.DB.prepare("DELETE FROM biz_offers WHERE id=?").bind(o.id).run();return json({ok:true})}
+ if(path==="/api/business-order"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  const b=await env.DB.prepare("SELECT * FROM businesses WHERE id=?").bind(body.businessId).first();if(!b)return json({error:"not found"},404);
+  if(b.owner===user.id)return json({error:"নিজের বিজনেসে অর্ডার করা যাবে না"},400);
+  const l=body.listingId?await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(body.listingId).first():null;
+  const qty=Math.min(999,Math.max(1,Math.floor(+body.qty||1)));
+  const o={id:id(),business_id:b.id,listing_id:l?l.id:"",buyer:user.id,qty,note:String(body.note||"").slice(0,500),status:"pending"};
+  await env.DB.prepare("INSERT INTO biz_orders(id,business_id,listing_id,buyer,qty,note) VALUES(?,?,?,?,?,?)").bind(o.id,o.business_id,o.listing_id,o.buyer,o.qty,o.note).run();
+  const text="অর্ডার অনুরোধ: "+(l?l.title:b.name)+" × "+qty+(o.note?" — "+o.note:"")+" ("+user.name+", "+user.phone+")";
+  let th=await env.DB.prepare("SELECT * FROM messages WHERE listing=? AND buyer=?").bind(l?l.id:"biz:"+b.id,user.id).first();
+  if(!th){th={id:id(),listing:l?l.id:"biz:"+b.id,buyer:user.id,seller:b.owner,msgs:"[]"};
+   await env.DB.prepare("INSERT INTO messages(id,listing,buyer,seller,msgs) VALUES(?,?,?,?,?)").bind(th.id,th.listing,th.buyer,th.seller,th.msgs).run()}
+  const msgs=JSON.parse(th.msgs||"[]");msgs.push({from:user.id,text});
+  await env.DB.prepare("UPDATE messages SET msgs=? WHERE id=?").bind(JSON.stringify(msgs),th.id).run();
+  await notify(env,b.owner,text);return json({...o,threadId:th.id},201)}
+ if(path==="/api/business-orders/mine"&&req.method==="GET"){if(!user)return json({error:"login"},401);
+  const{results}=await env.DB.prepare("SELECT o.*,b.name biz_name,l.title,u.name buyer_name,u.phone buyer_phone FROM biz_orders o JOIN businesses b ON b.id=o.business_id LEFT JOIN listings l ON l.id=o.listing_id LEFT JOIN users u ON u.id=o.buyer WHERE b.owner=? ORDER BY o.created_at DESC LIMIT 100").bind(user.id).all();return json(results)}
+ if(path==="/api/business-order/status"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  const o=await env.DB.prepare("SELECT o.*,b.owner,b.name FROM biz_orders o JOIN businesses b ON b.id=o.business_id WHERE o.id=?").bind(body.orderId).first();
+  if(!o)return json({error:"not found"},404);if(o.owner!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
+  const st=["pending","confirmed","delivered","cancelled"].includes(body.status)?body.status:"pending";
+  await env.DB.prepare("UPDATE biz_orders SET status=? WHERE id=?").bind(st,o.id).run();
+  await notify(env,o.buyer,"অর্ডারের অবস্থা: "+st+" ("+o.name+")");return json({ok:true,status:st})}
+ if(path==="/api/business-stats/mine"&&req.method==="GET"){if(!user)return json({error:"login"},401);
+  const biz=(await env.DB.prepare("SELECT * FROM businesses WHERE owner=?").bind(user.id).all()).results;const out=[];
+  for(const b of biz){const cat=(await env.DB.prepare("SELECT views,price FROM listings WHERE business_id=?").bind(b.id).all()).results;
+   out.push({id:b.id,name:b.name,posts:cat.length,views:cat.reduce((a,l)=>a+(l.views||0),0),
+    followers:(await env.DB.prepare("SELECT COUNT(*) c FROM biz_follows WHERE business_id=?").bind(b.id).first()).c,
+    rating:(await env.DB.prepare("SELECT COALESCE(AVG(rating),0) c FROM biz_reviews WHERE business_id=?").bind(b.id).first()).c,
+    orders:(await env.DB.prepare("SELECT COUNT(*) c FROM biz_orders WHERE business_id=?").bind(b.id).first()).c,
+    pendingOrders:(await env.DB.prepare("SELECT COUNT(*) c FROM biz_orders WHERE business_id=? AND status='pending'").bind(b.id).first()).c})}
+  return json(out)}
  if(path==="/api/businesses/mine"&&req.method==="GET"){if(!user)return json({error:"login"},401);
   const{results}=await env.DB.prepare("SELECT * FROM businesses WHERE owner=?").bind(user.id).all();return json(results)}
  if(path==="/api/businesses"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
   if(!body.name||!body.cat)return json({error:"বিজনেসের নাম ও ক্যাটাগরি দিন"},400);
-  const b={id:id(),name:body.name,cat:body.cat,loc:body.loc||"",desc:body.desc||"",phone:body.phone||user.phone,email:body.email||user.email,address:body.address||"",emoji:"",demo:0,owner:user.id,verified:0};
-  await env.DB.prepare("INSERT INTO businesses(id,name,cat,loc,desc,phone,email,address,emoji,demo,owner,verified) VALUES(?,?,?,?,?,?,?,?,?,0,?,0)").bind(b.id,b.name,b.cat,b.loc,b.desc,b.phone,b.email,b.address,b.emoji,b.owner).run();
+  const b={id:id(),name:body.name,cat:body.cat,loc:body.loc||"",desc:body.desc||"",phone:body.phone||user.phone,email:body.email||user.email,address:body.address||"",whatsapp:body.whatsapp||body.phone||user.phone,hours:body.hours||"",cover_key:body.cover_key||"",logo_key:body.logo_key||"",cats:body.cats||body.cat,emoji:"",demo:0,owner:user.id,verified:0};
+  await env.DB.prepare("INSERT INTO businesses(id,name,cat,loc,desc,phone,email,address,whatsapp,hours,cover_key,logo_key,cats,emoji,demo,owner,verified) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,0)").bind(b.id,b.name,b.cat,b.loc,b.desc,b.phone,b.email,b.address,b.whatsapp,b.hours,b.cover_key,b.logo_key,b.cats,b.emoji,b.owner).run();
   await notify(env,await adminId(env),"নতুন বিজনেস অ্যাকাউন্ট: "+b.name);return json(b,201)}
  if(path.startsWith("/api/businesses/")&&req.method==="PUT"){if(!user)return json({error:"login"},401);const bid=path.split("/")[3];
   const b=await env.DB.prepare("SELECT * FROM businesses WHERE id=?").bind(bid).first();if(!b)return json({error:"not found"},404);
   if(b.owner!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
-  const f=["name","cat","loc","desc","phone","email","address"];
-  await env.DB.prepare("UPDATE businesses SET name=?,cat=?,loc=?,desc=?,phone=?,email=?,address=? WHERE id=?").bind(...f.map(k=>body[k]!==undefined?body[k]:b[k]),bid).run();
+  const f=["name","cat","loc","desc","phone","email","address","whatsapp","hours","cover_key","logo_key","cats"];
+  await env.DB.prepare("UPDATE businesses SET name=?,cat=?,loc=?,desc=?,phone=?,email=?,address=?,whatsapp=?,hours=?,cover_key=?,logo_key=?,cats=? WHERE id=?").bind(...f.map(k=>body[k]!==undefined?body[k]:b[k]),bid).run();
   return json(await env.DB.prepare("SELECT * FROM businesses WHERE id=?").bind(bid).first())}
+ if(path.startsWith("/api/listings/")&&path.endsWith("/view")&&req.method==="POST"){try{await env.DB.prepare("UPDATE listings SET views=COALESCE(views,0)+1 WHERE id=?").bind(path.split("/")[3]).run()}catch(e){}return json({ok:true})}
  if(path==="/api/upload"&&req.method==="POST"){if(!user)return json({error:"login"},401);
   const data=String(body.base64||"").replace(/^data:[^,]+,/,"");
   if(!data||data.length>900000)return json({error:"ছবি বড় হয়ে গেছে, ছোট ছবি দিন"},413);

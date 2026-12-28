@@ -9,6 +9,7 @@ async function authUser(req,env){const a=req.headers.get("Authorization")||"";if
  const ok=await crypto.subtle.verify("HMAC",k,Uint8Array.from(atob(s),c=>c.charCodeAt(0)),new TextEncoder().encode(h+"."+p));if(!ok)return null;
  const payload=JSON.parse(atob(p));if(payload.exp<Date.now())return null;
  return await env.DB.prepare("SELECT id,name,email,phone,blocked FROM users WHERE id=?").bind(payload.sub).first()}catch{return null}}
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const isAdmin=(u,env)=>u&&u.email.toLowerCase()===(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase();
 
 const DEMO_LISTINGS=[
@@ -40,6 +41,27 @@ try{
   if(!u||u.pass_hash!==await hash(body.pass,u.salt))return json({error:"ইমেইল বা পাসওয়ার্ড মেলেনি"},401);
   if(u.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
   return json({token:await sign(env,{sub:u.id,exp:Date.now()+30*864e5}),user:{id:u.id,name:u.name,email:u.email,phone:u.phone},admin:isAdmin(u,env)})}
+ // Forgot password: no email sender on free plan -> admin-assisted secure token.
+ if(path==="/api/forgot"&&req.method==="POST"){const email=String(body.email||"").toLowerCase();
+  const u=email?await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first():null;
+  if(u){const pend=await env.DB.prepare("SELECT COUNT(*) c FROM reset_requests WHERE user_id=? AND done=0").bind(u.id).first();
+   if(pend.c<3)await env.DB.prepare("INSERT INTO reset_requests(id,user_id,email) VALUES(?,?,?)").bind(id(),u.id,email).run()}
+  return json({ok:true,message:"অনুরোধ পৌঁছেছে। অ্যাডমিন যাচাই করে রিসেট লিংক দেবেন।"})}
+ if(path==="/api/reset"&&req.method==="POST"){if(String(body.pass||"").length<6)return json({error:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"},400);
+  const th=await sha(String(body.token||""));
+  const r=await env.DB.prepare("SELECT * FROM password_resets WHERE token_hash=? AND used=0 AND expires_at>?").bind(th,Date.now()).first();
+  if(!r)return json({error:"লিংকটা মেয়াদোত্তীর্ণ বা ভুল। আবার অনুরোধ করুন।"},400);
+  const salt=id();
+  await env.DB.prepare("UPDATE users SET pass_hash=?,salt=? WHERE id=?").bind(await hash(body.pass,salt),salt,r.user_id).run();
+  await env.DB.prepare("UPDATE password_resets SET used=1 WHERE id=?").bind(r.id).run();
+  await env.DB.prepare("UPDATE reset_requests SET done=1 WHERE user_id=?").bind(r.user_id).run();
+  return json({ok:true})}
+ if(path==="/api/change-password"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  const u=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(user.id).first();
+  if(!u||u.pass_hash!==await hash(body.oldPass||"",u.salt))return json({error:"পুরনো পাসওয়ার্ড মেলেনি"},401);
+  if(String(body.newPass||"").length<6)return json({error:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"},400);
+  const salt=id();await env.DB.prepare("UPDATE users SET pass_hash=?,salt=? WHERE id=?").bind(await hash(body.newPass,salt),salt,user.id).run();
+  return json({ok:true})}
  if(path==="/api/me"){if(!user)return json({error:"login"},401);return json({user,admin:isAdmin(user,env)})}
  if(path==="/api/listings"&&req.method==="GET"){await seedDemo(env);{const{results}=await env.DB.prepare("SELECT * FROM listings ORDER BY featured DESC,created_at DESC LIMIT 200").all();return json(results)}}
  if(path==="/api/listings"&&req.method==="POST"){if(!user)return json({error:"login"},401);const l={id:id(),...body,seller:user.id,phone:user.phone};
@@ -88,6 +110,12 @@ try{
    return json({listings:await c("SELECT COUNT(*) c FROM listings"),users:await c("SELECT COUNT(*) c FROM users"),businesses:await c("SELECT COUNT(*) c FROM businesses"),reports:await c("SELECT COUNT(*) c FROM reports")})}
   if(path==="/api/admin/users"){const{results}=await env.DB.prepare("SELECT id,name,email,phone,blocked FROM users").all();return json(results)}
   if(path==="/api/admin/reports"){const{results}=await env.DB.prepare("SELECT * FROM reports ORDER BY created_at DESC").all();return json(results)}
+  if(path==="/api/admin/reset-requests"){const{results}=await env.DB.prepare("SELECT r.id,r.email,r.done,r.created_at,u.name,u.phone FROM reset_requests r LEFT JOIN users u ON u.id=r.user_id ORDER BY r.done,r.created_at DESC LIMIT 50").all();return json(results)}
+  if(path==="/api/admin/reset-token"&&req.method==="POST"){const u=await env.DB.prepare("SELECT id,email FROM users WHERE id=? OR email=?").bind(body.userId||"",String(body.email||"").toLowerCase()).first();
+   if(!u)return json({error:"ইউজার পাওয়া যায়নি"},404);
+   const token=crypto.randomUUID().replaceAll("-","")+crypto.randomUUID().replaceAll("-","");
+   await env.DB.prepare("INSERT INTO password_resets(id,user_id,token_hash,expires_at) VALUES(?,?,?,?)").bind(id(),u.id,await sha(token),Date.now()+3600e3).run();
+   return json({ok:true,email:u.email,token,resetPath:"#/reset?token="+token,expiresInMinutes:60})}
   if(path==="/api/admin/block"&&req.method==="POST"){await env.DB.prepare("UPDATE users SET blocked=1-blocked WHERE id=?").bind(body.userId).run();return json({ok:true})}
   if(path==="/api/admin/feature"&&req.method==="POST"){await env.DB.prepare("UPDATE listings SET featured=1-featured WHERE id=?").bind(body.listingId).run();return json({ok:true})}
   if(path==="/api/admin/demo"&&req.method==="POST"){await env.DB.prepare("UPDATE listings SET demo=1-demo WHERE id=?").bind(body.listingId).run();return json({ok:true})}}

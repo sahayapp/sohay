@@ -9,3 +9,5 @@ CREATE TABLE IF NOT EXISTS images(id TEXT PRIMARY KEY,owner TEXT,mime TEXT DEFAU
 CREATE INDEX IF NOT EXISTS idx_listings_created ON listings(created_at);
 CREATE INDEX IF NOT EXISTS idx_messages_buyer ON messages(buyer);
 CREATE INDEX IF NOT EXISTS idx_messages_seller ON messages(seller);
+CREATE TABLE IF NOT EXISTS password_resets(id TEXT PRIMARY KEY,user_id TEXT,token_hash TEXT,expires_at INTEGER,used INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS reset_requests(id TEXT PRIMARY KEY,user_id TEXT,email TEXT,done INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP);

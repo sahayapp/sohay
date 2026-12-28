@@ -5,3 +5,7 @@ CREATE TABLE IF NOT EXISTS messages(id TEXT PRIMARY KEY,listing TEXT,buyer TEXT,
 CREATE TABLE IF NOT EXISTS saved(user_id TEXT,listing_id TEXT,PRIMARY KEY(user_id,listing_id));
 CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY,listing TEXT,by_user TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS notifs(id TEXT PRIMARY KEY,user_id TEXT,text TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS images(id TEXT PRIMARY KEY,owner TEXT,mime TEXT DEFAULT 'image/jpeg',data TEXT,size INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS idx_listings_created ON listings(created_at);
+CREATE INDEX IF NOT EXISTS idx_messages_buyer ON messages(buyer);
+CREATE INDEX IF NOT EXISTS idx_messages_seller ON messages(seller);

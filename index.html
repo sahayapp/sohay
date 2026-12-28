@@ -163,6 +163,7 @@ const L={bn:{home:"হোম",explore:"এক্সপ্লোর",post:"পো
 en:{home:"Home",explore:"Explore",post:"Post",messages:"Messages",profile:"Profile",product:"Product",service:"Service",job:"Job",task:"Task",business:"Business",all:"All",search:"What are you looking for?",hero:"Buy, sell & work in your area",heroSub:"Products, services, jobs and tasks — all in one place",featured:"Featured",latest:"Latest listings",services:"Services near you",jobs:"Latest jobs",biz:"Popular businesses",seeAll:"See all",freePost:"Post for free",demo:"Demo",call:"Call",message:"Message",save:"Save",saved:"Saved",report:"Report",related:"More like this",login:"Log in",register:"Create account",logout:"Log out",admin:"Admin panel",myPosts:"My posts",savedPosts:"Saved posts",notif:"Notifications",noPost:"No posts found",found:" posts found",ad:"Ad",promote:"Promote",edit:"Edit",del:"Delete",pending:"Pending approval",rejected:"Not approved",approved:"Approved",approve:"Approve",reject:"Reject",back:"Back",share:"Share",allAreas:"All areas",category:"Category",area:"Area",minPrice:"Min price",maxPrice:"Max price",sort:"Sort",newFirst:"Newest first",lowHigh:"Price low → high",highLow:"Price high → low",clearFilter:"Clear filters",seeAllPosts:"See all posts",sellCta:"Sell products, offer services, find work",joined:"Joined",email:"Email *",fullName:"Full name *",mobile:"Mobile number *",address:"Address *",password:"Password * (min 6 characters)",haveAccount:"Already have an account?",newHere:"New here?",forgot:"Forgot password?",google:"Continue with Google",type:"Type",title:"Title",priceLabel:"Price / salary / budget (৳)",unit:"Unit",desc:"Description",photo:"Photo",postBtn:"Post",posting:"Posting...",saveChanges:"Save changes",editPost:"Edit post",noMsg:"No messages yet",writeMsg:"Write a message...",send:"Send",noPostsYet:"You have not posted yet",noSaved:"No saved posts",noNotif:"No notifications",users:"Users",posts:"Posts",reports:"Reports",allPosts:"All posts",block:"Block",unblock:"Unblock",blocked:"Blocked",deleteUser:"Permanently delete account",feature:"Feature",unfeature:"Remove feature",makeDemo:"Make demo",unDemo:"Remove demo",pendingQueue:"Posts pending approval",adQueue:"Ad requests",myAds:"My ads",duration:"Duration",hours:"hours",days:"days",price:"Price",paymentSoon:"Payment coming soon — send the request now, the ad goes live after admin approval",sendRequest:"Send ad request",expires:"Expires",active:"Active",bizPosts:"Posts from this business",loginFirst:"Please log in first",ownPost:"This is your own post",confirmDelete:"Delete this post?",confirmDeleteUser:"Permanently delete this account? All their posts will also be deleted.",deleted:"Deleted",done:"Done",pendingMsg:"Post sent — it will publish after admin approval",published:"Post published ",adSent:"Ad request sent",adLive:"Ad is live ",resetReq:"Password reset requests",noReport:"No reports",onlyAdmin:"Only the admin can view this page."}};
 const t=k=>L[lang][k]||k;
 const divisions=["ঢাকা","চট্টগ্রাম","খুলনা","রাজশাহী","সিলেট","বরিশাল","রংপুর","ময়মনসিংহ"];
+const DISTRICTS=["বাগেরহাট","বান্দরবান","বরগুনা","বরিশাল","ভোলা","বগুড়া","ব্রাহ্মণবাড়িয়া","চাঁদপুর","চাঁপাইনবাবগঞ্জ","চট্টগ্রাম","চুয়াডাঙ্গা","কক্সবাজার","কুমিল্লা","ঢাকা","দিনাজপুর","ফরিদপুর","ফেনী","গাইবান্ধা","গাজীপুর","গোপালগঞ্জ","হবিগঞ্জ","জামালপুর","যশোর","ঝালকাঠি","ঝিনাইদহ","জয়পুরহাট","খাগড়াছড়ি","খুলনা","কিশোরগঞ্জ","কুড়িগ্রাম","কুষ্টিয়া","লক্ষ্মীপুর","লালমনিরহাট","মাদারীপুর","মাগুরা","মানিকগঞ্জ","মেহেরপুর","মৌলভীবাজার","মুন্সীগঞ্জ","ময়মনসিংহ","নওগাঁ","নারায়ণগঞ্জ","নরসিংদী","নাটোর","নেত্রকোণা","নীলফামারী","নোয়াখালী","পাবনা","পঞ্চগড়","পটুয়াখালী","পিরোজপুর","রাজবাড়ী","রাজশাহী","রাঙ্গামাটি","রংপুর","সাতক্ষীরা","শরীয়তপুর","শেরপুর","সিরাজগঞ্জ","সুনামগঞ্জ","সিলেট","টাঙ্গাইল","ঠাকুরগাঁও","নড়াইল"];
 const cats=["ইলেকট্রনিক্স","আসবাব","যানবাহন","ফ্যাশন","বাসা ও জীবন","মোবাইল","সৌন্দর্য","খাবার","শিক্ষা","স্বাস্থ্য","মেরামত","পরিবহন","পরিষ্কার","ডিজাইন","ডেলিভারি","অন্যান্য"];
 const catEn={"ইলেকট্রনিক্স":"Electronics","আসবাব":"Furniture","যানবাহন":"Vehicles","ফ্যাশন":"Fashion","বাসা ও জীবন":"Home & Living","মোবাইল":"Mobile","সৌন্দর্য":"Beauty","খাবার":"Food","শিক্ষা":"Education","স্বাস্থ্য":"Health","মেরামত":"Repair","পরিবহন":"Transport","পরিষ্কার":"Cleaning","ডিজাইন":"Design","ডেলিভারি":"Delivery","অন্যান্য":"Other"};
 const divEn={"ঢাকা":"Dhaka","চট্টগ্রাম":"Chattogram","খুলনা":"Khulna","রাজশাহী":"Rajshahi","সিলেট":"Sylhet","বরিশাল":"Barishal","রংপুর":"Rangpur","ময়মনসিংহ":"Mymensingh"};
@@ -197,7 +198,7 @@ const saveDB=()=>localStorage.setItem("sohay_v1",JSON.stringify(DB));
 let TOKEN=localStorage.getItem("sohay_token")||"";
 let ME=null;try{ME=JSON.parse(localStorage.getItem("sohay_user"))}catch(e){}
 async function api(path,opt={}){const r=await fetch(API_BASE+path,{...opt,headers:{"Content-Type":"application/json",...(TOKEN?{Authorization:"Bearer "+TOKEN}:{})}});
- const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||(lang==="en"?"Server problem":"সার্ভারে সমস্যা হয়েছে"));return d}
+ const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||(lang==="en"?"Server problem":"সার্ভারে সমস্যা হয়েছে"));e.code=d.code;throw e}return d}
 const relTime=ts=>{if(!ts)return"";const m=Math.max(0,(Date.now()-new Date(String(ts).replace(" ","T")+"Z"))/6e4);
  if(lang==="en")return m<2?"just now":m<60?Math.floor(m)+" min ago":m<1440?Math.floor(m/60)+" hr ago":Math.floor(m/1440)+" days ago";
  return m<2?"এইমাত্র":m<60?bn(Math.floor(m))+" মিনিট আগে":m<1440?bn(Math.floor(m/60))+" ঘণ্টা আগে":bn(Math.floor(m/1440))+" দিন আগে"};
@@ -344,10 +345,10 @@ async function reviewBiz(e,id){e.preventDefault();if(needLogin("#/business/"+id)
 async function addOffer(e,id){e.preventDefault();const f=new FormData(e.target);
  try{await api("/api/business-offers",{method:"POST",body:JSON.stringify({businessId:id,title:f.get("title"),discount:f.get("discount"),code:f.get("code"),days:+f.get("days")})});toast(t("done"));BIZ=null;business(id)}catch(err){toast(err.message)}}
 async function delOffer(oid,bid){if(!confirm(t("confirmDelete")))return;try{await api("/api/business-offers/delete",{method:"POST",body:JSON.stringify({offerId:oid})});BIZ=null;business(bid)}catch(e){toast(e.message)}}
-async function orderBiz(e,id){e.preventDefault();if(needLogin("#/business/"+id))return;const f=new FormData(e.target);
+async function orderBiz(e,id){e.preventDefault();if(needLogin("#/business/"+id))return;if(!profileComplete()){pendingNext="#/business/"+id;toast(lang==="en"?"Complete name & address first":"আগে নাম ও ঠিকানা সম্পূর্ণ করুন");go("#/complete-profile");return}const f=new FormData(e.target);
  try{const o=await api("/api/business-order",{method:"POST",body:JSON.stringify({businessId:id,listingId:f.get("listingId"),qty:+f.get("qty"),note:f.get("note")})});
  toast(lang==="en"?"Order request sent":"অর্ডার অনুরোধ পাঠানো হয়েছে");await loadRemote();if(o.threadId)go("#/chat/"+o.threadId)}catch(err){toast(err.message)}}
-function bizOrderChat(id){const b=DB.businesses.find(x=>x.id===id);if(needLogin("#/business/"+id))return;
+function bizOrderChat(id){const b=DB.businesses.find(x=>x.id===id);if(needLogin("#/business/"+id))return;if(!profileComplete()){pendingNext="#/business/"+id;go("#/complete-profile");return}
  api("/api/business-order",{method:"POST",body:JSON.stringify({businessId:id,qty:1,note:lang==="en"?"I want to know more":"আমি বিস্তারিত জানতে চাই"})}).then(async o=>{await loadRemote();if(o.threadId)go("#/chat/"+o.threadId)}).catch(e=>toast(e.message))}
 async function bizOrders(){if(needLogin("#/business-orders"))return;
  const orders=await api("/api/business-orders/mine").catch(()=>[]);
@@ -355,29 +356,82 @@ async function bizOrders(){if(needLogin("#/business-orders"))return;
  ${orders.length?orders.map(o=>`<div class="adminRow"><b>${esc(o.title||o.biz_name)}</b> × ${bn(o.qty)}<div class="loc">${esc(o.biz_name)} · ${esc(o.buyer_name||"")} ${esc(o.buyer_phone||"")}<br>${esc(o.note||"")} · ${relTime(o.created_at)} · <b>${esc(o.status)}</b></div>
  <div class="row">${["confirmed","delivered","cancelled"].map(st=>`<button class="ghost small" onclick="orderStatus('${o.id}','${st}')">${st}</button>`).join("")}</div></div>`).join(""):`<div class="empty"><span>${ic("bag")}</span>${lang==="en"?"No orders yet":"এখনো অর্ডার নেই"}</div>`}`)}
 async function orderStatus(id,st){try{await api("/api/business-order/status",{method:"POST",body:JSON.stringify({orderId:id,status:st})});toast(t("done"));bizOrders()}catch(e){toast(e.message)}}
-function auth(mode){const q=new URLSearchParams(location.hash.split("?")[1]||"");const next=q.get("next")||"#/profile";
-shell("profile",`<div style="text-align:center;padding:18px 0"><div class="logoMark" style="width:84px;height:84px;border-radius:24px;margin:auto"><img src="logo-header.png?v=4" alt="Sohay"></div><h1>${mode==="register"?t("register"):t("login")}</h1><p class="loc">Sohay | সহায়</p></div>
-<form class="form" onsubmit="doAuth(event,'${mode}','${esc(next)}')">
-${mode==="register"?`<div class="field"><label>${t("fullName")}</label><input name="name" required minlength="2" autocomplete="name"></div><div class="field"><label>${t("address")}</label><textarea name="address" required minlength="5" rows="2" autocomplete="street-address" placeholder="${lang==="en"?"House/road, area, district":"বাসা/রোড, এলাকা, জেলা"}"></textarea></div><div class="field"><label>${t("mobile")}</label><input name="phone" required pattern="01[3-9][0-9]{8}" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></div>`:""}
+let regMode="quick",pendingEmail="",pendingNext="#/profile";
+function auth(mode){const q=new URLSearchParams(location.hash.split("?")[1]||"");const next=q.get("next")||"#/profile";pendingNext=next;
+if(mode==="register"){
+shell("profile",`<div style="text-align:center;padding:14px 0"><div class="logoMark" style="width:72px;height:72px;border-radius:22px;margin:auto"><img src="logo-header.png?v=4" alt="Sohay"></div><h1 style="margin:10px 0 4px">${lang==="en"?"Create account":"অ্যাকাউন্ট খুলুন"}</h1><p class="loc">${lang==="en"?"Step 1 of 2 — just a few details":"ধাপ ১/২ — অল্প কিছু তথ্য"}</p></div>
+<div class="topBtns"><button class="${regMode==="quick"?"primary":"ghost"}" onclick="regMode='quick';auth('register')">${lang==="en"?"Quick (easy)":"দ্রুত (সহজ)"}</button><button class="${regMode==="full"?"primary":"ghost"}" onclick="regMode='full';auth('register')">${lang==="en"?"Full details":"পুরো তথ্য"}</button></div>
+<form class="form" onsubmit="doRegisterStart(event)">
+${regMode==="full"?`<div class="field"><label>${t("fullName")}</label><input name="name" required minlength="2" autocomplete="name"></div>
+<div class="field"><label>${lang==="en"?"District *":"জেলা *"}</label><select name="district" required><option value="">${lang==="en"?"Select district":"জেলা বেছে নিন"}</option>${DISTRICTS.map(d=>`<option>${d}</option>`).join("")}</select></div>
+<div class="field"><label>${lang==="en"?"Thana / Upazila *":"থানা / উপজেলা *"}</label><input name="thana" required minlength="2" placeholder="${lang==="en"?"e.g. Mirpur":"যেমন: মিরপুর"}"></div>
+<div class="field"><label>${lang==="en"?"Area *":"এলাকা *"}</label><input name="area" required minlength="2" placeholder="${lang==="en"?"e.g. Mirpur 10":"যেমন: মিরপুর ১০"}"></div>`
+:`<p class="loc" style="margin-top:0;line-height:1.7">${lang==="en"?"Only phone, email and password. Name & address later — needed before posting or ordering.":"শুধু ফোন, ইমেইল আর পাসওয়ার্ড। নাম-ঠিকানা পরে — পোস্ট বা অর্ডারের আগে লাগবে।"}</p>`}
+<div class="field"><label>${t("mobile")}</label><input name="phone" required pattern="01[3-9][0-9]{8}" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
+<div class="field"><label>${t("email")}</label><input name="email" type="email" required autocomplete="email"></div>
+<div class="field"><label>${t("password")}</label><input name="pass" type="password" minlength="6" required autocomplete="new-password"></div>
+<button class="primary full">${lang==="en"?"Next — get code":"পরবর্তী — কোড নিন"} ›</button>
+<p style="text-align:center">${t("haveAccount")} <a href="#/login" style="color:#0d9488;font-weight:900">${t("login")}</a></p></form>`);return}
+shell("profile",`<div style="text-align:center;padding:18px 0"><div class="logoMark" style="width:84px;height:84px;border-radius:24px;margin:auto"><img src="logo-header.png?v=4" alt="Sohay"></div><h1>${t("login")}</h1><p class="loc">Sohay | সহায়</p></div>
+<form class="form" onsubmit="doAuth(event,'login','${esc(next)}')">
 <div class="field"><label>${t("email")}</label><input name="email" type="email" required></div>
 <div class="field"><label>${t("password")}</label><input name="pass" type="password" minlength="6" required></div>
-<button class="primary full">${mode==="register"?t("register"):t("login")}</button>
+<button class="primary full">${t("login")}</button>
 <button type="button" class="ghost full" style="margin-top:10px" onclick="toast('Google লগইন শীঘ্রই চালু হবে — এখন ইমেইল দিয়ে লগইন করুন')">G &nbsp;${t("google")}</button>
-<p style="text-align:center">${mode==="register"?`${t("haveAccount")} <a href="#/login" style="color:#0d9488;font-weight:900">${t("login")}</a>`:`${t("newHere")} <a href="#/register" style="color:#0d9488;font-weight:900">${t("register")}</a><br><br><a href="#/forgot" style="color:#71918a">${t("forgot")}</a>`}</p></form>
-<p class="loc" style="text-align:center">অ্যাডমিন (${ADMIN_EMAIL}) লগইন করলেই অ্যাডমিন প্যানেল আসবে</p>`)}
+<p style="text-align:center">${t("newHere")} <a href="#/register" style="color:#0d9488;font-weight:900">${t("register")}</a><br><br><a href="#/forgot" style="color:#71918a">${t("forgot")}</a></p></form>`)}
+async function doRegisterStart(e){e.preventDefault();const f=new FormData(e.target);
+ const body={mode:regMode,email:String(f.get("email")).trim().toLowerCase(),phone:String(f.get("phone")||"").replace(/[\s-]/g,""),pass:String(f.get("pass"))};
+ if(regMode==="full"){body.name=String(f.get("name")||"").trim();body.district=f.get("district");body.thana=String(f.get("thana")||"").trim();body.area=String(f.get("area")||"").trim()}
+ try{const r=await api("/api/register/start",{method:"POST",body:JSON.stringify(body)});
+  pendingEmail=r.email;codePage("register",r.message)}catch(err){toast(err.message)}}
+function codePage(kind,message){
+shell("profile",`<div style="text-align:center;padding:18px 0"><h1 style="margin:6px 0">${lang==="en"?"Enter code":"কোড বসান"}</h1>
+<p class="loc" style="line-height:1.7">${lang==="en"?"Step 2 of 2":"ধাপ ২/২"} · ${esc(pendingEmail)}<br>${esc(message||"")}</p></div>
+<form class="form" onsubmit="doCode(event,'${kind}')">
+<div class="field"><label>${lang==="en"?"6-digit code":"৬ সংখ্যার কোড"}</label>
+<input name="code" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="one-time-code" style="font-size:28px;text-align:center;letter-spacing:8px;font-weight:900" placeholder="------"></div>
+${kind==="reset"?`<div class="field"><label>${lang==="en"?"New password (min 6)":"নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"}</label><input name="pass" type="password" minlength="6" required></div>`:""}
+<button class="primary full">${kind==="reset"?(lang==="en"?"Change password":"পাসওয়ার্ড বদলান"):(lang==="en"?"Create account":"অ্যাকাউন্ট তৈরি করুন")}</button>
+${kind==="register"?`<button type="button" class="ghost full" style="margin-top:10px" onclick="resendCode()">${lang==="en"?"Resend code":"আবার কোড পাঠান"}</button>`:""}
+<p style="text-align:center"><a href="#/${kind==="reset"?"forgot":"register"}" style="color:#71918a">${lang==="en"?"Back":"ফিরুন"}</a></p></form>`)}
+async function resendCode(){try{const r=await api("/api/register/resend",{method:"POST",body:JSON.stringify({email:pendingEmail})});toast(r.message)}catch(e){toast(e.message)}}
+async function doCode(e,kind){e.preventDefault();const f=new FormData(e.target);
+ try{
+  if(kind==="reset"){await api("/api/forgot/verify",{method:"POST",body:JSON.stringify({email:pendingEmail,code:f.get("code"),pass:f.get("pass")})});
+   toast(lang==="en"?"Password changed, log in now":"পাসওয়ার্ড বদলে গেছে, এখন লগইন করুন");go("#/login");return}
+  const r=await api("/api/register/verify",{method:"POST",body:JSON.stringify({email:pendingEmail,code:f.get("code")})});
+  TOKEN=r.token;ME=r.user;localStorage.setItem("sohay_token",TOKEN);localStorage.setItem("sohay_user",JSON.stringify(ME));
+  DB.session=ME.id;saveDB();toast((lang==="en"?"Welcome, ":"স্বাগতম, ")+ME.name);await loadRemote();
+  go(ME.profile_complete?pendingNext:"#/profile");
+ }catch(err){toast(err.message)}}
 async function doAuth(e,mode,next){e.preventDefault();const f=new FormData(e.target);
- const body={email:String(f.get("email")).trim().toLowerCase(),pass:String(f.get("pass"))};
- if(mode==="register"){body.name=String(f.get("name")||"").trim();body.address=String(f.get("address")||"").trim();body.phone=String(f.get("phone")||"").replace(/[\s-]/g,"");if(!body.name||!body.address||!body.phone||!body.email||String(body.pass).length<6){toast(lang==="en"?"Name, address, phone, email and password are all required":"নাম, ঠিকানা, ফোন, ইমেইল ও পাসওয়ার্ড — সবই বাধ্যতামূলক");return}}
- try{const r=await api(mode==="register"?"/api/register":"/api/login",{method:"POST",body:JSON.stringify(body)});
+ try{const r=await api("/api/login",{method:"POST",body:JSON.stringify({email:String(f.get("email")).trim().toLowerCase(),pass:String(f.get("pass"))})});
   TOKEN=r.token;ME=r.user;localStorage.setItem("sohay_token",TOKEN);localStorage.setItem("sohay_user",JSON.stringify(ME));
   DB.session=ME.id;saveDB();toast((lang==="en"?"Welcome, ":"স্বাগতম, ")+ME.name);await loadRemote();go(next);
  }catch(err){toast(err.message)}}
-function forgot(){shell("profile",`<h1>পাসওয়ার্ড ভুলে গেছেন?</h1><p class="loc" style="line-height:1.7">ইমেইল দিন। অ্যাডমিন যাচাই করে আপনাকে একটা রিসেট লিংক দেবেন (লিংক ১ ঘণ্টা চলবে)। জরুরি হলে অ্যাডমিনকে মেসেজ করুন: ${ADMIN_EMAIL}</p><form class="form" onsubmit="doForgot(event)"><div class="field"><label>${t("email")}</label><input name="email" type="email" required></div><button class="primary full">রিসেটের অনুরোধ পাঠান</button></form>`)}
-async function doForgot(e){e.preventDefault();const email=new FormData(e.target).get("email");try{const r=await api("/api/forgot",{method:"POST",body:JSON.stringify({email})});toast(r.message||"অনুরোধ পৌঁছেছে");go("#/login")}catch(err){toast(err.message)}}
+function profileComplete(){const u=me();return !u||isAdmin()||u.profile_complete===1||!!(u.district&&u.thana&&u.area)}
+function completeProfile(){if(needLogin("#/complete-profile"))return;const u=me();
+shell("profile",`<h1 style="margin:4px 0 6px">${lang==="en"?"Complete your address":"ঠিকানা সম্পূর্ণ করুন"}</h1>
+<p class="loc" style="line-height:1.7">${lang==="en"?"Needed before posting or ordering, so people can reach you.":"পোস্ট বা অর্ডারের আগে লাগবে, যাতে মানুষ আপনার কাছে পৌঁছাতে পারে।"}</p>
+<form class="form" onsubmit="doCompleteProfile(event)">
+<div class="field"><label>${t("fullName")}</label><input name="name" required minlength="2" value="${esc(u.name==="Sohay User"?"":u.name||"")}"></div>
+<div class="field"><label>${lang==="en"?"District *":"জেলা *"}</label><select name="district" required><option value="">${lang==="en"?"Select district":"জেলা বেছে নিন"}</option>${DISTRICTS.map(d=>`<option ${u.district===d?"selected":""}>${d}</option>`).join("")}</select></div>
+<div class="field"><label>${lang==="en"?"Thana / Upazila *":"থানা / উপজেলা *"}</label><input name="thana" required minlength="2" value="${esc(u.thana||"")}"></div>
+<div class="field"><label>${lang==="en"?"Area *":"এলাকা *"}</label><input name="area" required minlength="2" value="${esc(u.area||"")}"></div>
+<button class="primary full">${lang==="en"?"Save":"সেভ করুন"}</button></form>`)}
+async function doCompleteProfile(e){e.preventDefault();const f=new FormData(e.target);
+ try{const r=await api("/api/profile/complete",{method:"POST",body:JSON.stringify(Object.fromEntries(f))});
+  ME=r.user;localStorage.setItem("sohay_user",JSON.stringify(ME));toast(t("done"));go(pendingNext&&pendingNext!=="#/profile"?pendingNext:"#/profile")}catch(err){toast(err.message)}}
+function forgot(){shell("profile",`<h1>${lang==="en"?"Forgot password?":"পাসওয়ার্ড ভুলে গেছেন?"}</h1>
+<p class="loc" style="line-height:1.7">${lang==="en"?"Enter your email, we will make a 6-digit code.":"ইমেইল দিন, ৬ সংখ্যার কোড তৈরি হবে।"}</p>
+<form class="form" onsubmit="doForgot(event)"><div class="field"><label>${t("email")}</label><input name="email" type="email" required></div>
+<button class="primary full">${lang==="en"?"Get code":"কোড নিন"}</button></form>`)}
+async function doForgot(e){e.preventDefault();const email=String(new FormData(e.target).get("email")).trim().toLowerCase();
+ try{const r=await api("/api/forgot",{method:"POST",body:JSON.stringify({email})});pendingEmail=email;codePage("reset",r.message)}catch(err){toast(err.message)}}
 function resetPass(){const q=new URLSearchParams(location.hash.split("?")[1]||"");const token=q.get("token")||"";
 shell("profile",`<h1>নতুন পাসওয়ার্ড দিন</h1><form class="form" onsubmit="doReset(event,'${esc(token)}')"><div class="field"><label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input name="pass" type="password" minlength="6" required></div><button class="primary full">পাসওয়ার্ড বদলান</button></form>`)}
 async function doReset(e,token){e.preventDefault();const pass=new FormData(e.target).get("pass");try{await api("/api/reset",{method:"POST",body:JSON.stringify({token,pass})});toast("পাসওয়ার্ড বদলে গেছে, এখন লগইন করুন");go("#/login")}catch(err){toast(err.message)}}
-function postForm(editId){if(needLogin(editId?"#/edit/"+editId:"#/post"))return;
+function postForm(editId){if(needLogin(editId?"#/edit/"+editId:"#/post"))return;if(!editId&&!profileComplete()){pendingNext="#/post";toast(lang==="en"?"Complete name & address first":"আগে নাম ও ঠিকানা সম্পূর্ণ করুন");go("#/complete-profile");return}
 const l=editId?DB.listings.find(x=>x.id===editId):null;
 if(editId&&!l)return shell("post",`<div class="empty"><span>${ic("search")}</span>${t("noPost")}</div>`);
 if(l&&l.seller!==me().id&&!isAdmin())return shell("post",`<div class="empty"><span></span>${t("ownPost")}</div>`);
@@ -449,6 +503,7 @@ async function sendMsg(e,id){e.preventDefault();const text=new FormData(e.target
 function profile(){if(needLogin("#/profile"))return;const u=me();const mine=DB.listings.filter(l=>l.seller===u.id);const saved=DB.listings.filter(l=>DB.saved.includes(l.id)&&canSee(l));
 shell("profile",`<div class="seller"><div class="avatar" style="width:64px;height:64px;font-size:27px">${isAdmin()?'<img src="logo-icon.png?v=4" alt="Sohay Admin">':esc(u.name[0])}</div><div style="flex:1"><b style="font-size:19px">${esc(u.name)} ${tick(u.verified||isAdmin())}</b><div class="loc">${esc(u.email)}<br>${esc(u.phone||"")}${u.address?"<br>"+esc(u.address):""}<br>ID: <b>${esc(u.public_id||"—")}</b></div></div></div>
 <div class="wallet"><div>${ic("wallet")} ${lang==="en"?"Wallet balance":"ওয়ালেট ব্যালেন্স"}</div><b>৳${bn(u.balance||0)}</b><div style="opacity:.9">${lang==="en"?"Recharge only by admin. Use balance for ads.":"রিচার্জ শুধু অ্যাডমিন করতে পারবেন। ব্যালেন্স দিয়ে বিজ্ঞাপন চালান।"}</div></div>
+${!profileComplete()?`<div class="adminRow" style="margin-top:14px;border-left:5px solid #f59e0b"><b>${lang==="en"?"Address incomplete":"ঠিকানা বাকি আছে"}</b><div class="loc">${lang==="en"?"Add name, district, thana & area to post or order.":"পোস্ট বা অর্ডার করতে নাম, জেলা, থানা ও এলাকা দিন।"}</div><div class="row"><button class="primary small" onclick="pendingNext='#/profile';go('#/complete-profile')">${lang==="en"?"Complete now":"এখনই সম্পূর্ণ করুন"}</button></div></div>`:""}
 ${isAdmin()?`<button class="primary full" style="margin-top:14px;background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="go('#/admin')">${ic("shield")} ${t("admin")}</button>`:""}
 <div class="secHead"><h2>${t("business")}</h2><button onclick="go('#/business-edit')">${(DB.myBiz||[]).length?(lang==="en"?"Edit":"এডিট"):(lang==="en"?"Open business":"বিজনেস খুলুন")} ›</button></div>
 ${(DB.myBiz||[]).length?DB.myBiz.map(b=>`<div class="adminRow"><b>${esc(b.name)} ${tick(b.verified)}</b><div class="loc">${esc(trCat(b.cat))} · ${esc(trLoc(b.loc))}</div><div class="row"><button class="ghost small" onclick="go('#/business/${b.id}')">${ic("eye")}</button><button class="ghost small" onclick="go('#/business-edit/${b.id}')">${ic("edit")} ${t("edit")}</button><button class="ghost small" onclick="go('#/post')">${ic("plus")} ${t("post")}</button></div></div>`).join(""):`<div class="empty"><span>${ic("store")}</span>${lang==="en"?"Open a separate business account like a Facebook Page":"ফেসবুক পেজের মতো আলাদা বিজনেস অ্যাকাউন্ট খুলুন"}</div>`}
@@ -567,11 +622,11 @@ else if(sec==="blood")body=(DB.adminBlood||[]).length?(DB.adminBlood||[]).map(d=
 else if(sec==="results")body=`<form class="form" onsubmit="adminAddResult(event)"><div class="field"><label>Title</label><input name="title" required placeholder="SSC Result"></div><div class="field"><label>Board / authority</label><input name="board"></div><div class="field"><label>Year</label><input name="year"></div><div class="field"><label>Link</label><input name="link" type="url" required placeholder="https://"></div><div class="field"><label>Info</label><input name="info"></div><button class="primary full">Add result link</button></form>`+(DB.adminResults||[]).map(r=>`<div class="adminRow"><b>${esc(r.title)}</b><div class="loc">${esc(r.board||"")} · ${esc(r.link)}</div><div class="row"><button class="danger small" onclick="adminDeleteInfo('results','${r.id}')">${ic("trash")} ${t("del")}</button></div></div>`).join("");
 else if(sec==="courses")body=`<form class="form" onsubmit="adminAddCourse(event)"><div class="field"><label>Title</label><input name="title" required></div><div class="field"><label>Provider</label><input name="provider"></div><div class="field"><label>Category</label><select name="category">${cats.map(c=>`<option value="${c}">${trCat(c)}</option>`).join("")}</select></div><div class="field"><label>Link</label><input name="link" type="url" required placeholder="https://"></div><div class="field"><label>Description</label><input name="desc"></div><button class="primary full">Add free course</button></form>`+(DB.adminCourses||[]).map(c=>`<div class="adminRow"><b>${esc(c.title)}</b><div class="loc">${esc(c.provider||"")} · ${esc(trCat(c.category||""))} · ${esc(c.link)}</div><div class="row"><button class="danger small" onclick="adminDeleteInfo('courses','${c.id}')">${ic("trash")} ${t("del")}</button></div></div>`).join("");
 else body=`<div class="adminRow"><b>${lang==="en"?"Post approval":"পোস্ট অ্যাপ্রুভাল"}</b><div class="loc">${lang==="en"?"Off for now — posts publish instantly (new app). Ad approval stays on.":"এখন বন্ধ — পোস্ট সরাসরি প্রকাশ হবে (নতুন অ্যাপ)। বিজ্ঞাপনের অ্যাপ্রুভাল চালু আছে।"}</div></div>
-<div class="secHead"><h2>${t("resetReq")}</h2></div><div id="resetReqs"><div class="empty">…</div></div>`;
+<div class="secHead"><h2>Email codes (waiting)</h2></div><div id="emailCodes"><div class="empty">…</div></div><div class="secHead"><h2>${t("resetReq")}</h2></div><div id="resetReqs"><div class="empty">…</div></div>`;
 shell("profile",`<div class="adminHead"><div class="logoMark" style="width:56px;height:56px;border-radius:18px;margin-bottom:8px"><img src="logo-header.png?v=4" alt="Sohay"></div><h1 style="margin:0">${ic("shield")} ${t("admin")}</h1><div style="opacity:.92">Sohay Admin ${tick(1)} · ${ADMIN_EMAIL}</div>
 <div style="margin-top:8px"><button class="ghost small" onclick="go('#/profile')">${lang==="en"?"My personal profile":"আমার ব্যক্তিগত প্রোফাইল"}</button></div></div>
 <div class="secTabs">${tabs.map(x=>`<button class="${sec===x[0]?"on":""}" onclick="go('#/admin?sec=${x[0]}')">${x[1]}</button>`).join("")}</div>${body}`);
-if(sec==="settings")setTimeout(loadResetReqs,50)}
+if(sec==="settings")setTimeout(()=>{loadResetReqs();loadEmailCodes()},50)}
 function adRow(a){return `<div class="adminRow"><b>${esc(a.title||"")}</b><div class="loc">${esc(a.name||"")} · ${esc(a.email||"")} · ${bn(a.hours)} ${t("hours")} · ৳${bn(a.price)} · ${a.payment_status==="paid_wallet"?(lang==="en"?"paid from wallet":"ওয়ালেট থেকে কাটা হয়েছে"):a.payment_status==="insufficient_balance"?(lang==="en"?"low balance":"ব্যালেন্স কম"):esc(a.payment_status||"")} · ${a.status==="approved"?t("active")+" · "+t("expires")+": "+new Date(a.expires_at).toLocaleString(lang==="en"?"en-GB":"bn-BD"):t("pending")}</div>
 <div class="row">${a.status!=="approved"?`<button class="primary small" onclick="adminAdApprove('${a.id}')">${ic("check")} ${t("approve")}</button>`:""}<button class="danger small" onclick="adminAdDelete('${a.id}')">${ic("trash")} ${t("del")}</button></div></div>`}
 async function adminVerify(id,v){try{await api("/api/admin/verify",{method:"POST",body:JSON.stringify({userId:id,verified:!!v})});
@@ -597,6 +652,8 @@ async function adminAdDelete(id){if(!confirm(t("confirmDelete")))return;try{awai
  DB.adminAds=(DB.adminAds||[]).filter(a=>a.id!==id);saveDB();render();toast(t("deleted"))}catch(e){toast(e.message)}}
 async function adminDeleteUser(id){if(!confirm(t("confirmDeleteUser")))return;try{await api("/api/admin/delete-user",{method:"POST",body:JSON.stringify({userId:id})});
  DB.users=DB.users.filter(u=>u.id!==id);DB.listings=DB.listings.filter(l=>l.seller!==id);saveDB();render();toast(t("deleted"))}catch(e){toast(e.message)}}
+async function loadEmailCodes(){const el=document.getElementById("emailCodes");if(!el)return;try{const rows=await api("/api/admin/email-codes");
+el.innerHTML=rows.length?rows.map(r=>`<div class="adminRow"><b style="font-size:22px;letter-spacing:4px">${esc(r.code_plain||"—")}</b><div class="loc">${esc(r.email)} · ${esc(r.purpose)} · expires ${new Date(r.expires_at).toLocaleTimeString()}</div></div>`).join(""):`<div class="empty">No waiting codes</div>`}catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 async function loadResetReqs(){const el=document.getElementById("resetReqs");if(!el)return;try{const rows=await api("/api/admin/reset-requests");
 el.innerHTML=rows.length?rows.map(r=>`<div class="adminRow"><b>${esc(r.name||"")} · ${esc(r.email)}</b><div class="loc">${esc(r.phone||"")} ${r.done?"· হয়ে গেছে":"· বাকি"}</div>${r.done?"":`<div class="row"><button class="ghost small" onclick="makeResetLink('${esc(r.email)}')">রিসেট লিংক বানান</button></div>`}</div>`).join(""):`<div class="empty"><span></span>কোনো অনুরোধ নেই</div>`}catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 async function makeResetLink(email){try{const r=await api("/api/admin/reset-token",{method:"POST",body:JSON.stringify({email})});
@@ -631,6 +688,7 @@ else if(parts[0]==="profile")profile();
 else if(parts[0]==="login")auth("login");
 else if(parts[0]==="register")auth("register");
 else if(parts[0]==="forgot")forgot();
+else if(parts[0]==="complete-profile")completeProfile();
 else if(parts[0]==="reset")resetPass();
 else if(parts[0]==="notifications")notifications();
 else if(parts[0]==="blood")bloodPage();

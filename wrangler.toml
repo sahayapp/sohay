@@ -1,0 +1,12 @@
+name = "sohay-api"
+main = "backend/worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[vars]
+ADMIN_EMAIL = "sahayapp.global@gmail.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sohay"
+database_id = "54b8d12b-9ad7-4924-ba86-70032ea6a224"

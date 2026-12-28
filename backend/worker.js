@@ -19,7 +19,7 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY,listing_id TEXT,user_id TEXT,hours INTEGER,price INTEGER,status TEXT DEFAULT 'pending',payment_status TEXT DEFAULT 'coming_soon',starts_at INTEGER,expires_at INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS wallet_tx(id TEXT PRIMARY KEY,user_id TEXT,amount INTEGER,kind TEXT,note TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT)",
- "ALTER TABLE businesses ADD COLUMN whatsapp TEXT","ALTER TABLE businesses ADD COLUMN hours TEXT","ALTER TABLE businesses ADD COLUMN cover_key TEXT","ALTER TABLE businesses ADD COLUMN logo_key TEXT","ALTER TABLE businesses ADD COLUMN cats TEXT","ALTER TABLE listings ADD COLUMN views INTEGER DEFAULT 0","ALTER TABLE listings ADD COLUMN image_keys TEXT",
+ "ALTER TABLE businesses ADD COLUMN whatsapp TEXT","ALTER TABLE businesses ADD COLUMN hours TEXT","ALTER TABLE businesses ADD COLUMN cover_key TEXT","ALTER TABLE businesses ADD COLUMN logo_key TEXT","ALTER TABLE businesses ADD COLUMN cats TEXT","ALTER TABLE listings ADD COLUMN views INTEGER DEFAULT 0","ALTER TABLE listings ADD COLUMN image_keys TEXT","ALTER TABLE listings ADD COLUMN stock_status TEXT DEFAULT 'available'","ALTER TABLE listings ADD COLUMN stock_qty INTEGER","ALTER TABLE listings ADD COLUMN size TEXT",
  "CREATE TABLE IF NOT EXISTS biz_follows(user_id TEXT,business_id TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,business_id))",
  "CREATE TABLE IF NOT EXISTS biz_reviews(id TEXT PRIMARY KEY,business_id TEXT,user_id TEXT,rating INTEGER,comment TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,UNIQUE(business_id,user_id))",
  "CREATE TABLE IF NOT EXISTS biz_offers(id TEXT PRIMARY KEY,business_id TEXT,title TEXT,code TEXT,discount TEXT,expires_at INTEGER,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
@@ -74,6 +74,12 @@ async function checkCode(env,email,purpose,code){
   await env.DB.prepare("UPDATE email_codes SET attempts=COALESCE(attempts,0)+1 WHERE id=?").bind(r.id).run();return{error:"কোড মেলেনি"}}
  await env.DB.prepare("UPDATE email_codes SET used=1,code_plain='' WHERE id=?").bind(r.id).run();
  return{row:r,payload:JSON.parse(r.payload||"{}")}}
+const normStock=(b,old={})=>{let qty=b.stock_qty===undefined?old.stock_qty:b.stock_qty;
+ qty=(qty===""||qty===null||qty===undefined)?null:Math.max(0,Math.min(999999,Math.floor(+qty)||0));
+ let st=["available","sold","stock_out"].includes(b.stock_status)?b.stock_status:(old.stock_status||"available");
+ if(qty===0&&st==="available")st="stock_out";
+ if(st==="available"&&qty!==null&&qty<1)qty=1;
+ return{stock_status:st,stock_qty:qty,size:String(b.size===undefined?(old.size||""):b.size||"").trim().slice(0,60)}};
 const profileDone=u=>u.email==="sahayapp.global@gmail.com"||u.profile_complete===1||!!(u.district&&u.thana&&u.area)||!!(u.address&&u.address.length>=5&&u.profile_complete!==0);
 
 const DEMO_LISTINGS=[
@@ -181,13 +187,14 @@ try{await migrate(env);
    const{results}=await env.DB.prepare("SELECT l.*,u.name seller_name,u.verified seller_verified FROM listings l LEFT JOIN users u ON u.id=l.seller WHERE l.seller=? ORDER BY created_at DESC LIMIT 200").bind(user.id).all();return json(results)}
   if(url.searchParams.get("all")){if(!isAdmin(user,env))return json({error:"admin only"},403);
    const{results}=await env.DB.prepare("SELECT l.*,u.name seller_name,u.verified seller_verified FROM listings l LEFT JOIN users u ON u.id=l.seller ORDER BY (l.status='pending') DESC,created_at DESC LIMIT 300").all();return json(results)}
-  const{results}=await env.DB.prepare("SELECT l.*,u.name seller_name,u.verified seller_verified FROM listings l LEFT JOIN users u ON u.id=l.seller WHERE COALESCE(l.status,'approved')='approved' ORDER BY (l.ad_until>?) DESC,l.featured DESC,l.created_at DESC LIMIT 200").bind(Date.now()).all();return json(results)}
+  const{results}=await env.DB.prepare("SELECT l.*,u.name seller_name,u.verified seller_verified FROM listings l LEFT JOIN users u ON u.id=l.seller WHERE COALESCE(l.status,'approved')='approved' ORDER BY (COALESCE(l.stock_status,'available')<>'available') ASC,(l.ad_until>?) DESC,l.featured DESC,l.created_at DESC LIMIT 200").bind(Date.now()).all();return json(results)}
  if(path==="/api/listings"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(!profileDone(user))return json({error:"পোস্ট করতে আগে নাম ও ঠিকানা (জেলা, থানা, এলাকা) সম্পূর্ণ করুন",code:"PROFILE_INCOMPLETE"},403);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
   const status="approved";let bizId=body.business_id||"";
   if(bizId){const b=await env.DB.prepare("SELECT id FROM businesses WHERE id=? AND owner=?").bind(bizId,user.id).first();if(!b)bizId=""}
-  const l={id:id(),...body,seller:user.id,phone:user.phone,status,business_id:bizId};
-  await env.DB.prepare("INSERT INTO listings(id,type,cat,title,price,unit,loc,desc,seller,phone,emoji,image_key,image_keys,status,business_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-  .bind(l.id,l.type,l.cat,l.title,l.price,l.unit||"",l.loc,l.desc,l.seller,l.phone,l.emoji||"",l.image_key||"",typeof l.image_keys==="string"?l.image_keys:JSON.stringify(l.image_keys||[]),status,bizId).run();
+  const stk=normStock(body);
+  const l={id:id(),...body,...stk,seller:user.id,phone:user.phone,status,business_id:bizId};
+  await env.DB.prepare("INSERT INTO listings(id,type,cat,title,price,unit,loc,desc,seller,phone,emoji,image_key,image_keys,status,business_id,stock_status,stock_qty,size) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+  .bind(l.id,l.type,l.cat,l.title,l.price,l.unit||"",l.loc,l.desc,l.seller,l.phone,l.emoji||"",l.image_key||"",typeof l.image_keys==="string"?l.image_keys:JSON.stringify(l.image_keys||[]),status,bizId,stk.stock_status,stk.stock_qty,stk.size).run();
   return json(l,201)}
  if(path.startsWith("/api/listings/")&&req.method==="PUT"){await seedDemo(env);if(!user)return json({error:"login"},401);const lid=path.split("/")[3];
   const l=await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first();
@@ -195,8 +202,16 @@ try{await migrate(env);
   if(l.seller!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
   const f=["type","cat","title","price","unit","loc","desc","emoji","image_key","image_keys","phone"];
   const vals=f.map(k=>body[k]!==undefined?body[k]:l[k]);
+  const stk=normStock(body,l);
   let status=l.status||"approved";if(!isAdmin(user,env)&&status==="rejected")status="pending";
-  await env.DB.prepare("UPDATE listings SET type=?,cat=?,title=?,price=?,unit=?,loc=?,desc=?,emoji=?,image_key=?,image_keys=?,phone=?,status=? WHERE id=?").bind(...vals,status,lid).run();
+  await env.DB.prepare("UPDATE listings SET type=?,cat=?,title=?,price=?,unit=?,loc=?,desc=?,emoji=?,image_key=?,image_keys=?,phone=?,status=?,stock_status=?,stock_qty=?,size=? WHERE id=?").bind(...vals,status,stk.stock_status,stk.stock_qty,stk.size,lid).run();
+  return json(await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first())}
+ if(path.startsWith("/api/listings/")&&path.endsWith("/stock")&&req.method==="POST"){if(!user)return json({error:"login"},401);const lid=path.split("/")[3];
+  const l=await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first();
+  if(!l)return json({error:"not found"},404);
+  if(l.seller!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
+  const stk=normStock(body,l);
+  await env.DB.prepare("UPDATE listings SET stock_status=?,stock_qty=?,size=? WHERE id=?").bind(stk.stock_status,stk.stock_qty,stk.size,lid).run();
   return json(await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first())}
  if(path.startsWith("/api/listings/")&&req.method==="DELETE"){if(!user)return json({error:"login"},401);const lid=path.split("/")[3];
   const l=await env.DB.prepare("SELECT seller,image_key FROM listings WHERE id=?").bind(lid).first();
@@ -230,7 +245,7 @@ try{await migrate(env);
  if(path.startsWith("/api/businesses/")&&req.method==="GET"){await seedDemo(env);const bid=path.split("/")[3];
   const b=await env.DB.prepare("SELECT b.*,(SELECT COUNT(*) FROM biz_follows f WHERE f.business_id=b.id) followers,(SELECT COALESCE(AVG(rating),0) FROM biz_reviews r WHERE r.business_id=b.id) rating,(SELECT COUNT(*) FROM biz_reviews r WHERE r.business_id=b.id) review_count FROM businesses b WHERE b.id=?").bind(bid).first();
   if(!b)return json({error:"not found"},404);
-  const catalog=(await env.DB.prepare("SELECT * FROM listings WHERE business_id=? AND COALESCE(status,'approved')='approved' ORDER BY created_at DESC").bind(bid).all()).results;
+  const catalog=(await env.DB.prepare("SELECT * FROM listings WHERE business_id=? AND COALESCE(status,'approved')='approved' ORDER BY (COALESCE(stock_status,'available')<>'available') ASC,created_at DESC").bind(bid).all()).results;
   const offers=(await env.DB.prepare("SELECT * FROM biz_offers WHERE business_id=? AND active=1 AND (expires_at IS NULL OR expires_at>?) ORDER BY created_at DESC").bind(bid,Date.now()).all()).results;
   const reviews=(await env.DB.prepare("SELECT r.*,u.name FROM biz_reviews r LEFT JOIN users u ON u.id=r.user_id WHERE r.business_id=? ORDER BY r.created_at DESC LIMIT 50").bind(bid).all()).results;
   const following=user?!!(await env.DB.prepare("SELECT 1 x FROM biz_follows WHERE user_id=? AND business_id=?").bind(user.id,bid).first()):false;
@@ -269,6 +284,8 @@ try{await migrate(env);
   if(b.owner===user.id)return json({error:"নিজের বিজনেসে অর্ডার করা যাবে না"},400);
   const l=body.listingId?await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(body.listingId).first():null;
   const qty=Math.min(999,Math.max(1,Math.floor(+body.qty||1)));
+  if(l&&(l.stock_status==="sold"||l.stock_status==="stock_out"||l.stock_qty===0))return json({error:"এই পণ্যটি বিক্রি হয়ে গেছে / স্টক শেষ"},409);
+  if(l&&l.stock_qty!==null&&l.stock_qty!==undefined&&qty>l.stock_qty)return json({error:"স্টকে আছে মাত্র "+l.stock_qty+"টি"},409);
   const o={id:id(),business_id:b.id,listing_id:l?l.id:"",buyer:user.id,qty,note:String(body.note||"").slice(0,500),status:"pending"};
   await env.DB.prepare("INSERT INTO biz_orders(id,business_id,listing_id,buyer,qty,note) VALUES(?,?,?,?,?,?)").bind(o.id,o.business_id,o.listing_id,o.buyer,o.qty,o.note).run();
   const text="অর্ডার অনুরোধ: "+(l?l.title:b.name)+" × "+qty+(o.note?" — "+o.note:"")+" ("+user.name+", "+user.phone+")";

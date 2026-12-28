@@ -10,6 +10,13 @@ async function authUser(req,env){const a=req.headers.get("Authorization")||"";if
  const payload=JSON.parse(atob(p));if(payload.exp<Date.now())return null;
  return await env.DB.prepare("SELECT id,name,email,phone,blocked FROM users WHERE id=?").bind(payload.sub).first()}catch{return null}}
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
+ for(const q of["ALTER TABLE listings ADD COLUMN status TEXT DEFAULT 'approved'","ALTER TABLE listings ADD COLUMN ad_until INTEGER DEFAULT 0",
+ "CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY,listing_id TEXT,user_id TEXT,hours INTEGER,price INTEGER,status TEXT DEFAULT 'pending',payment_status TEXT DEFAULT 'coming_soon',starts_at INTEGER,expires_at INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP)"])
+ try{await env.DB.prepare(q).run()}catch(e){}}
+const adPrice=h=>({6:30,12:50,24:80,72:200,168:400,720:1200}[h]||Math.ceil(h/24)*80);
+async function notify(env,uid,text){if(uid)try{await env.DB.prepare("INSERT INTO notifs(id,user_id,text) VALUES(?,?,?)").bind(id(),uid,text).run()}catch(e){}}
+async function adminId(env){const a=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind((env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase()).first();return a?a.id:null}
 const isAdmin=(u,env)=>u&&u.email.toLowerCase()===(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase();
 
 const DEMO_LISTINGS=[
@@ -30,7 +37,7 @@ async function seedDemo(env){
 export default{async fetch(req,env){if(req.method==="OPTIONS")return new Response(null,{headers:cors});
 const url=new URL(req.url),path=url.pathname,body=req.method==="GET"?{}:await req.json().catch(()=>({}));
 const user=await authUser(req,env);
-try{
+try{await migrate(env);
  if(path==="/api/register"&&req.method==="POST"){
   if(!body.name||!body.email||String(body.pass||"").length<6)return json({error:"নাম, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"},400);
   if(await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(String(body.email).toLowerCase()).first())return json({error:"এই ইমেইলে অ্যাকাউন্ট আছে, লগইন করুন"},409);
@@ -63,14 +70,53 @@ try{
   const salt=id();await env.DB.prepare("UPDATE users SET pass_hash=?,salt=? WHERE id=?").bind(await hash(body.newPass,salt),salt,user.id).run();
   return json({ok:true})}
  if(path==="/api/me"){if(!user)return json({error:"login"},401);return json({user,admin:isAdmin(user,env)})}
- if(path==="/api/listings"&&req.method==="GET"){await seedDemo(env);{const{results}=await env.DB.prepare("SELECT * FROM listings ORDER BY featured DESC,created_at DESC LIMIT 200").all();return json(results)}}
- if(path==="/api/listings"&&req.method==="POST"){if(!user)return json({error:"login"},401);const l={id:id(),...body,seller:user.id,phone:user.phone};
-  await env.DB.prepare("INSERT INTO listings(id,type,cat,title,price,unit,loc,desc,seller,phone,emoji,image_key) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
-  .bind(l.id,l.type,l.cat,l.title,l.price,l.unit||"",l.loc,l.desc,l.seller,l.phone,l.emoji||"",l.image_key||"").run();return json(l,201)}
+ if(path==="/api/listings"&&req.method==="GET"){await seedDemo(env);
+  if(url.searchParams.get("mine")){if(!user)return json({error:"login"},401);
+   const{results}=await env.DB.prepare("SELECT * FROM listings WHERE seller=? ORDER BY created_at DESC LIMIT 200").bind(user.id).all();return json(results)}
+  if(url.searchParams.get("all")){if(!isAdmin(user,env))return json({error:"admin only"},403);
+   const{results}=await env.DB.prepare("SELECT * FROM listings ORDER BY (status='pending') DESC,created_at DESC LIMIT 300").all();return json(results)}
+  const{results}=await env.DB.prepare("SELECT * FROM listings WHERE COALESCE(status,'approved')='approved' ORDER BY (ad_until>?) DESC,featured DESC,created_at DESC LIMIT 200").bind(Date.now()).all();return json(results)}
+ if(path==="/api/listings"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
+  const status=isAdmin(user,env)?"approved":"pending";
+  const l={id:id(),...body,seller:user.id,phone:user.phone,status};
+  await env.DB.prepare("INSERT INTO listings(id,type,cat,title,price,unit,loc,desc,seller,phone,emoji,image_key,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)")
+  .bind(l.id,l.type,l.cat,l.title,l.price,l.unit||"",l.loc,l.desc,l.seller,l.phone,l.emoji||"",l.image_key||"",status).run();
+  if(status==="pending")await notify(env,await adminId(env),"নতুন পোস্ট অনুমোদনের অপেক্ষায়: "+l.title);
+  return json(l,201)}
+ if(path.startsWith("/api/listings/")&&req.method==="PUT"){await seedDemo(env);if(!user)return json({error:"login"},401);const lid=path.split("/")[3];
+  const l=await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first();
+  if(!l)return json({error:"not found"},404);
+  if(l.seller!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
+  const f=["type","cat","title","price","unit","loc","desc","emoji","image_key","phone"];
+  const vals=f.map(k=>body[k]!==undefined?body[k]:l[k]);
+  let status=l.status||"approved";if(!isAdmin(user,env)&&status==="rejected")status="pending";
+  await env.DB.prepare("UPDATE listings SET type=?,cat=?,title=?,price=?,unit=?,loc=?,desc=?,emoji=?,image_key=?,phone=?,status=? WHERE id=?").bind(...vals,status,lid).run();
+  return json(await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first())}
  if(path.startsWith("/api/listings/")&&req.method==="DELETE"){if(!user)return json({error:"login"},401);const lid=path.split("/")[3];
-  const l=await env.DB.prepare("SELECT seller FROM listings WHERE id=?").bind(lid).first();
-  if(!l||(l.seller!==user.id&&!isAdmin(user,env)))return json({error:"forbidden"},403);
-  await env.DB.prepare("DELETE FROM listings WHERE id=?").bind(lid).run();return json({ok:true})}
+  const l=await env.DB.prepare("SELECT seller,image_key FROM listings WHERE id=?").bind(lid).first();
+  if(!l)return json({error:"not found"},404);
+  if(l.seller!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
+  await env.DB.prepare("DELETE FROM listings WHERE id=?").bind(lid).run();
+  await env.DB.prepare("DELETE FROM ads WHERE listing_id=?").bind(lid).run();
+  await env.DB.prepare("DELETE FROM saved WHERE listing_id=?").bind(lid).run();
+  await env.DB.prepare("DELETE FROM reports WHERE listing=?").bind(lid).run();
+  if(l.image_key)await env.DB.prepare("DELETE FROM images WHERE id=?").bind(l.image_key).run();
+  return json({ok:true})}
+ // Ads / promote (payment coming soon)
+ if(path==="/api/ads"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
+  const l=await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(body.listingId).first();
+  if(!l)return json({error:"not found"},404);
+  if(l.seller!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
+  const hours=[6,12,24,72,168,720].includes(+body.hours)?+body.hours:24;
+  const admin=isAdmin(user,env),now=Date.now(),exp=now+hours*3600e3;
+  const ad={id:id(),listing_id:l.id,user_id:user.id,hours,price:adPrice(hours),status:admin?"approved":"pending",payment_status:admin?"admin_free":"coming_soon",starts_at:admin?now:null,expires_at:admin?exp:null};
+  await env.DB.prepare("INSERT INTO ads(id,listing_id,user_id,hours,price,status,payment_status,starts_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?)")
+   .bind(ad.id,ad.listing_id,ad.user_id,ad.hours,ad.price,ad.status,ad.payment_status,ad.starts_at,ad.expires_at).run();
+  if(admin)await env.DB.prepare("UPDATE listings SET ad_until=?,featured=1 WHERE id=?").bind(exp,l.id).run();
+  else await notify(env,await adminId(env),"বিজ্ঞাপনের অনুরোধ: "+l.title+" ("+hours+" ঘণ্টা)");
+  return json(ad,201)}
+ if(path==="/api/ads/mine"&&req.method==="GET"){if(!user)return json({error:"login"},401);
+  const{results}=await env.DB.prepare("SELECT a.*,l.title FROM ads a LEFT JOIN listings l ON l.id=a.listing_id WHERE a.user_id=? ORDER BY a.created_at DESC").bind(user.id).all();return json(results)}
  if(path==="/api/businesses"&&req.method==="GET"){await seedDemo(env);const{results}=await env.DB.prepare("SELECT * FROM businesses").all();return json(results)}
  if(path==="/api/upload"&&req.method==="POST"){if(!user)return json({error:"login"},401);
   const data=String(body.base64||"").replace(/^data:[^,]+,/,"");
@@ -107,7 +153,7 @@ try{
  // Admin — only sahayapp.global@gmail.com
  if(path.startsWith("/api/admin/")){if(!isAdmin(user,env))return json({error:"admin only"},403);
   if(path==="/api/admin/stats"){const c=async q=>(await env.DB.prepare(q).first()).c;
-   return json({listings:await c("SELECT COUNT(*) c FROM listings"),users:await c("SELECT COUNT(*) c FROM users"),businesses:await c("SELECT COUNT(*) c FROM businesses"),reports:await c("SELECT COUNT(*) c FROM reports")})}
+   return json({listings:await c("SELECT COUNT(*) c FROM listings"),users:await c("SELECT COUNT(*) c FROM users"),businesses:await c("SELECT COUNT(*) c FROM businesses"),reports:await c("SELECT COUNT(*) c FROM reports"),pending:await c("SELECT COUNT(*) c FROM listings WHERE status='pending'"),ads:await c("SELECT COUNT(*) c FROM ads WHERE status='pending'")})}
   if(path==="/api/admin/users"){const{results}=await env.DB.prepare("SELECT id,name,email,phone,blocked FROM users").all();return json(results)}
   if(path==="/api/admin/reports"){const{results}=await env.DB.prepare("SELECT * FROM reports ORDER BY created_at DESC").all();return json(results)}
   if(path==="/api/admin/reset-requests"){const{results}=await env.DB.prepare("SELECT r.id,r.email,r.done,r.created_at,u.name,u.phone FROM reset_requests r LEFT JOIN users u ON u.id=r.user_id ORDER BY r.done,r.created_at DESC LIMIT 50").all();return json(results)}
@@ -116,8 +162,29 @@ try{
    const token=crypto.randomUUID().replaceAll("-","")+crypto.randomUUID().replaceAll("-","");
    await env.DB.prepare("INSERT INTO password_resets(id,user_id,token_hash,expires_at) VALUES(?,?,?,?)").bind(id(),u.id,await sha(token),Date.now()+3600e3).run();
    return json({ok:true,email:u.email,token,resetPath:"#/reset?token="+token,expiresInMinutes:60})}
-  if(path==="/api/admin/block"&&req.method==="POST"){await env.DB.prepare("UPDATE users SET blocked=1-blocked WHERE id=?").bind(body.userId).run();return json({ok:true})}
+  if(path==="/api/admin/block"&&req.method==="POST"){await env.DB.prepare("UPDATE users SET blocked=? WHERE id=?").bind(body.blocked!==undefined?(body.blocked?1:0):1,body.userId).run();return json({ok:true})}
   if(path==="/api/admin/feature"&&req.method==="POST"){await env.DB.prepare("UPDATE listings SET featured=1-featured WHERE id=?").bind(body.listingId).run();return json({ok:true})}
-  if(path==="/api/admin/demo"&&req.method==="POST"){await env.DB.prepare("UPDATE listings SET demo=1-demo WHERE id=?").bind(body.listingId).run();return json({ok:true})}}
+  if(path==="/api/admin/demo"&&req.method==="POST"){await env.DB.prepare("UPDATE listings SET demo=1-demo WHERE id=?").bind(body.listingId).run();return json({ok:true})}
+  if(path==="/api/admin/approve"&&req.method==="POST"){const l=await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(body.listingId).first();if(!l)return json({error:"not found"},404);
+   await env.DB.prepare("UPDATE listings SET status='approved' WHERE id=?").bind(l.id).run();
+   await notify(env,l.seller,"আপনার পোস্ট অনুমোদন হয়েছে: "+l.title);return json({ok:true})}
+  if(path==="/api/admin/reject"&&req.method==="POST"){const l=await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(body.listingId).first();if(!l)return json({error:"not found"},404);
+   await env.DB.prepare("UPDATE listings SET status='rejected' WHERE id=?").bind(l.id).run();
+   await notify(env,l.seller,"আপনার পোস্ট অনুমোদন হয়নি: "+l.title);return json({ok:true})}
+  if(path==="/api/admin/delete-user"&&req.method==="POST"){const u=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(body.userId).first();
+   if(!u)return json({error:"not found"},404);if(isAdmin(u,env))return json({error:"অ্যাডমিন মোছা যাবে না"},400);
+   for(const q of["DELETE FROM listings WHERE seller=?","DELETE FROM messages WHERE buyer=? OR seller=?","DELETE FROM saved WHERE user_id=?","DELETE FROM notifs WHERE user_id=?","DELETE FROM reports WHERE by_user=?","DELETE FROM ads WHERE user_id=?","DELETE FROM password_resets WHERE user_id=?","DELETE FROM reset_requests WHERE user_id=?","DELETE FROM users WHERE id=?"])
+    {const st=env.DB.prepare(q);await (q.includes("OR")?st.bind(u.id,u.id):st.bind(u.id)).run()}
+   return json({ok:true})}
+  if(path==="/api/admin/ads"){const{results}=await env.DB.prepare("SELECT a.*,l.title,u.name,u.email FROM ads a LEFT JOIN listings l ON l.id=a.listing_id LEFT JOIN users u ON u.id=a.user_id ORDER BY (a.status='pending') DESC,a.created_at DESC LIMIT 200").all();return json(results)}
+  if(path==="/api/admin/ad-approve"&&req.method==="POST"){const a=await env.DB.prepare("SELECT * FROM ads WHERE id=?").bind(body.adId).first();if(!a)return json({error:"not found"},404);
+   const now=Date.now(),exp=now+a.hours*3600e3;
+   await env.DB.prepare("UPDATE ads SET status='approved',starts_at=?,expires_at=? WHERE id=?").bind(now,exp,a.id).run();
+   await env.DB.prepare("UPDATE listings SET ad_until=?,featured=1,status='approved' WHERE id=?").bind(exp,a.listing_id).run();
+   await notify(env,a.user_id,"আপনার বিজ্ঞাপন চালু হয়েছে");return json({ok:true,expires_at:exp})}
+  if(path==="/api/admin/ad-delete"&&req.method==="POST"){const a=await env.DB.prepare("SELECT * FROM ads WHERE id=?").bind(body.adId).first();if(!a)return json({error:"not found"},404);
+   await env.DB.prepare("DELETE FROM ads WHERE id=?").bind(a.id).run();
+   await env.DB.prepare("UPDATE listings SET ad_until=0 WHERE id=? AND ad_until<=?").bind(a.listing_id,a.expires_at||0).run();
+   return json({ok:true})}}
  return json({error:"not found"},404);
 }catch(e){return json({error:String(e.message||e)},500)}}};

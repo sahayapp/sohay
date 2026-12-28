@@ -8,7 +8,7 @@ async function authUser(req,env){const a=req.headers.get("Authorization")||"";if
  try{const[h,p,s]=a.slice(7).split(".");const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(env.JWT_SECRET||"change-me"),{name:"HMAC",hash:"SHA-256"},false,["verify"]);
  const ok=await crypto.subtle.verify("HMAC",k,Uint8Array.from(atob(s),c=>c.charCodeAt(0)),new TextEncoder().encode(h+"."+p));if(!ok)return null;
  const payload=JSON.parse(atob(p));if(payload.exp<Date.now())return null;
- return await env.DB.prepare("SELECT id,name,email,phone,address,blocked,public_id,balance,verified FROM users WHERE id=?").bind(payload.sub).first()}catch{return null}}
+ return await env.DB.prepare("SELECT id,name,email,phone,address,district,thana,area,email_verified,profile_complete,blocked,public_id,balance,verified FROM users WHERE id=?").bind(payload.sub).first()}catch{return null}}
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const pubId=()=>"SH-"+Math.floor(100000+Math.random()*900000);
 let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
@@ -26,6 +26,8 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "CREATE TABLE IF NOT EXISTS biz_orders(id TEXT PRIMARY KEY,business_id TEXT,listing_id TEXT,buyer TEXT,qty INTEGER,note TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS blood_donors(id TEXT PRIMARY KEY,user_id TEXT,name TEXT,blood TEXT,district TEXT,area TEXT,phone TEXT,last_donate TEXT,available INTEGER DEFAULT 1,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS exam_results(id TEXT PRIMARY KEY,title TEXT,board TEXT,year TEXT,link TEXT,info TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
+ "ALTER TABLE users ADD COLUMN district TEXT","ALTER TABLE users ADD COLUMN thana TEXT","ALTER TABLE users ADD COLUMN area TEXT","ALTER TABLE users ADD COLUMN email_verified INTEGER DEFAULT 0","ALTER TABLE users ADD COLUMN profile_complete INTEGER DEFAULT 1",
+ "CREATE TABLE IF NOT EXISTS email_codes(id TEXT PRIMARY KEY,email TEXT,code_hash TEXT,code_plain TEXT,purpose TEXT,payload TEXT,expires_at INTEGER,attempts INTEGER DEFAULT 0,used INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS free_courses(id TEXT PRIMARY KEY,title TEXT,provider TEXT,category TEXT,link TEXT,desc TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)"])
  try{await env.DB.prepare(q).run()}catch(e){}
  try{const{results}=await env.DB.prepare("SELECT id,email FROM users WHERE public_id IS NULL OR public_id=''").all();
@@ -48,6 +50,32 @@ async function notify(env,uid,text){if(!uid)return;try{await env.DB.prepare("INS
 async function adminId(env){const a=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind((env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase()).first();return a?a.id:null}
 const isAdmin=(u,env)=>u&&u.email.toLowerCase()===(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase();
 
+
+const DISTRICTS64=["বাগেরহাট","বান্দরবান","বরগুনা","বরিশাল","ভোলা","বগুড়া","ব্রাহ্মণবাড়িয়া","চাঁদপুর","চাঁপাইনবাবগঞ্জ","চট্টগ্রাম","চুয়াডাঙ্গা","কক্সবাজার","কুমিল্লা","ঢাকা","দিনাজপুর","ফরিদপুর","ফেনী","গাইবান্ধা","গাজীপুর","গোপালগঞ্জ","হবিগঞ্জ","জামালপুর","যশোর","ঝালকাঠি","ঝিনাইদহ","জয়পুরহাট","খাগড়াছড়ি","খুলনা","কিশোরগঞ্জ","কুড়িগ্রাম","কুষ্টিয়া","লক্ষ্মীপুর","লালমনিরহাট","মাদারীপুর","মাগুরা","মানিকগঞ্জ","মেহেরপুর","মৌলভীবাজার","মুন্সীগঞ্জ","ময়মনসিংহ","নওগাঁ","নারায়ণগঞ্জ","নরসিংদী","নাটোর","নেত্রকোণা","নীলফামারী","নোয়াখালী","পাবনা","পঞ্চগড়","পটুয়াখালী","পিরোজপুর","রাজবাড়ী","রাজশাহী","রাঙ্গামাটি","রংপুর","সাতক্ষীরা","শরীয়তপুর","শেরপুর","সিরাজগঞ্জ","সুনামগঞ্জ","সিলেট","টাঙ্গাইল","ঠাকুরগাঁও","নড়াইল"];
+async function sendEmailCode(env,email,code,purpose){
+ const key=env.RESEND_API_KEY||env.EMAIL_API_KEY, from=env.EMAIL_FROM;
+ if(key&&from){try{const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},
+  body:JSON.stringify({from,to:[email],subject:"Sohay verification code: "+code,text:"আপনার Sohay যাচাই কোড: "+code+"\nকোডটি ১০ মিনিট চলবে। কাউকে দেবেন না।"})});
+  if(r.ok)return "email"}catch(e){}}
+ return "admin"}
+async function makeCode(env,email,purpose,payload){
+ const code=String(Math.floor(100000+Math.random()*900000));
+ await env.DB.prepare("UPDATE email_codes SET used=1 WHERE email=? AND purpose=? AND used=0").bind(email,purpose).run();
+ const delivery=await sendEmailCode(env,email,code,purpose);
+ // Fallback only when no email sender configured: code visible to admin panel so admin can relay it. Clear after use/expiry check.
+ await env.DB.prepare("INSERT INTO email_codes(id,email,code_hash,code_plain,purpose,payload,expires_at) VALUES(?,?,?,?,?,?,?)")
+  .bind(id(),email,await sha(email+purpose+code),delivery==="admin"?code:"",purpose,JSON.stringify(payload||{}),Date.now()+10*60e3).run();
+ return delivery}
+async function checkCode(env,email,purpose,code){
+ const r=await env.DB.prepare("SELECT * FROM email_codes WHERE email=? AND purpose=? AND used=0 ORDER BY created_at DESC").bind(email,purpose).first();
+ if(!r||r.expires_at<Date.now())return{error:"কোডের মেয়াদ শেষ, আবার কোড নিন"};
+ if((r.attempts||0)>=5)return{error:"অনেকবার ভুল হয়েছে, আবার কোড নিন"};
+ if(r.code_hash!==await sha(email+purpose+String(code||"").trim())){
+  await env.DB.prepare("UPDATE email_codes SET attempts=COALESCE(attempts,0)+1 WHERE id=?").bind(r.id).run();return{error:"কোড মেলেনি"}}
+ await env.DB.prepare("UPDATE email_codes SET used=1,code_plain='' WHERE id=?").bind(r.id).run();
+ return{row:r,payload:JSON.parse(r.payload||"{}")}}
+const profileDone=u=>u.email==="sahayapp.global@gmail.com"||u.profile_complete===1||!!(u.district&&u.thana&&u.area)||!!(u.address&&u.address.length>=5&&u.profile_complete!==0);
+
 const DEMO_LISTINGS=[
 ["l1","product","মোবাইল","iPhone 13 128GB — ভালো অবস্থা",45000,"","ঢাকা","ব্যাটারি হেলথ ৮৯%, বক্স-চার্জারসহ।","demo1","01711000001","📱",1],
 ["l2","product","আসবাব","কাঠের সোফা সেট (৫ সিট)",28500,"","ঢাকা","সেগুন কাঠের মজবুত সোফা সেট।","demo2","01711000002","🛋️",0],
@@ -67,27 +95,71 @@ export default{async fetch(req,env){if(req.method==="OPTIONS")return new Respons
 const url=new URL(req.url),path=url.pathname,body=req.method==="GET"?{}:await req.json().catch(()=>({}));
 const user=await authUser(req,env);
 try{await migrate(env);
- if(path==="/api/register"&&req.method==="POST"){
-  const name=String(body.name||"").trim(),address=String(body.address||"").trim(),email=String(body.email||"").trim().toLowerCase(),phone=String(body.phone||"").replace(/[\s-]/g,"");
-  if(name.length<2||address.length<5||!phone||!email||String(body.pass||"").length<6)return json({error:"নাম, ঠিকানা, ফোন, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড — সবই বাধ্যতামূলক"},400);
+ if(path==="/api/register/start"&&req.method==="POST"){
+  const mode=body.mode==="quick"?"quick":"full";
+  const name=String(body.name||"").trim(),district=String(body.district||"").trim(),thana=String(body.thana||"").trim(),area=String(body.area||"").trim();
+  const email=String(body.email||"").trim().toLowerCase(),phone=String(body.phone||"").replace(/[\s-]/g,""),pass=String(body.pass||"");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"সঠিক ইমেইল দিন"},400);
   if(!/^01[3-9]\d{8}$/.test(phone))return json({error:"সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)"},400);
+  if(pass.length<6)return json({error:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"},400);
+  if(mode==="full"){
+   if(name.length<2)return json({error:"পুরো নাম দিন"},400);
+   if(!DISTRICTS64.includes(district))return json({error:"জেলা বেছে নিন"},400);
+   if(thana.length<2)return json({error:"থানা / উপজেলা দিন"},400);
+   if(area.length<2)return json({error:"এলাকা দিন"},400)}
   if(await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first())return json({error:"এই ইমেইলে অ্যাকাউন্ট আছে, লগইন করুন"},409);
-  const salt=id();const u={id:id(),name,email,phone,address,public_id:pubId(),balance:0,verified:0};
-  u.verified=isAdmin(u,env)?1:0;
-  await env.DB.prepare("INSERT INTO users(id,name,email,pass_hash,salt,phone,address,public_id,balance,verified) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(u.id,u.name,u.email,await hash(body.pass,salt),salt,u.phone,u.address,u.public_id,0,u.verified).run();
+  const salt=id();
+  const payload={mode,name:name||"Sohay User",district,thana,area,address:[area,thana,district].filter(Boolean).join(", "),email,phone,pass_hash:await hash(pass,salt),salt,profile_complete:mode==="full"?1:0};
+  const delivery=await makeCode(env,email,"register",payload);
+  return json({ok:true,pending:true,email,delivery,expiresInMinutes:10,
+   message:delivery==="email"?"ইমেইলে ৬ সংখ্যার কোড পাঠানো হয়েছে":"কোড তৈরি হয়েছে। ইমেইল পাঠানোর সিস্টেম এখনো চালু হয়নি — অ্যাডমিন প্যানেল থেকে কোড নিয়ে বসান, বা সাপোর্টে মেসেজ করুন।"})}
+ if(path==="/api/register/verify"&&req.method==="POST"){
+  const email=String(body.email||"").trim().toLowerCase();
+  const chk=await checkCode(env,email,"register",body.code);if(chk.error)return json({error:chk.error},400);
+  const p=chk.payload;
+  if(await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first())return json({error:"এই ইমেইলে অ্যাকাউন্ট আছে, লগইন করুন"},409);
+  const u={id:id(),name:p.name,email,phone:p.phone,address:p.address||"",district:p.district||"",thana:p.thana||"",area:p.area||"",email_verified:1,profile_complete:p.profile_complete?1:0,public_id:pubId(),balance:0,verified:0};
+  u.verified=isAdmin(u,env)?1:0;if(u.verified)u.profile_complete=1;
+  await env.DB.prepare("INSERT INTO users(id,name,email,pass_hash,salt,phone,address,district,thana,area,email_verified,profile_complete,public_id,balance,verified) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+   .bind(u.id,u.name,u.email,p.pass_hash,p.salt,u.phone,u.address,u.district,u.thana,u.area,1,u.profile_complete,u.public_id,0,u.verified).run();
   await ensureAdminThread(env,u.id);await notify(env,u.id,"Sohay-তে স্বাগতম! আপনার আইডি: "+u.public_id);
   return json({token:await sign(env,{sub:u.id,exp:Date.now()+30*864e5}),user:u,admin:isAdmin(u,env)})}
+ if(path==="/api/register/resend"&&req.method==="POST"){
+  const email=String(body.email||"").trim().toLowerCase();
+  const r=await env.DB.prepare("SELECT * FROM email_codes WHERE email=? AND purpose='register' ORDER BY created_at DESC").bind(email).first();
+  if(!r)return json({error:"আগে তথ্য দিয়ে Next চাপুন"},400);
+  const delivery=await makeCode(env,email,"register",JSON.parse(r.payload||"{}"));
+  return json({ok:true,delivery,message:delivery==="email"?"নতুন কোড ইমেইলে পাঠানো হয়েছে":"নতুন কোড তৈরি হয়েছে — অ্যাডমিন প্যানেল থেকে নিন"})}
+ if(path==="/api/register"&&req.method==="POST"){return json({error:"এখন ইমেইল কোড দিয়ে অ্যাকাউন্ট খুলুন",code:"USE_REGISTER_START"},400)}
  if(path==="/api/login"&&req.method==="POST"){const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(String(body.email).toLowerCase()).first();
   if(!u||u.pass_hash!==await hash(body.pass,u.salt))return json({error:"ইমেইল বা পাসওয়ার্ড মেলেনি"},401);
   if(u.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
-  await ensureAdminThread(env,u.id);return json({token:await sign(env,{sub:u.id,exp:Date.now()+30*864e5}),user:{id:u.id,name:u.name,email:u.email,phone:u.phone,address:u.address||"",public_id:u.public_id,balance:u.balance||0,verified:u.verified||0},admin:isAdmin(u,env)})}
- // Forgot password: no email sender on free plan -> admin-assisted secure token.
- if(path==="/api/forgot"&&req.method==="POST"){const email=String(body.email||"").toLowerCase();
+  await ensureAdminThread(env,u.id);
+  const user={id:u.id,name:u.name,email:u.email,phone:u.phone,address:u.address||"",district:u.district||"",thana:u.thana||"",area:u.area||"",email_verified:u.email_verified||0,profile_complete:profileDone(u)?1:0,public_id:u.public_id,balance:u.balance||0,verified:u.verified||0};
+  return json({token:await sign(env,{sub:u.id,exp:Date.now()+30*864e5}),user,admin:isAdmin(u,env)})}
+ if(path==="/api/profile/complete"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  const name=String(body.name||user.name||"").trim(),district=String(body.district||"").trim(),thana=String(body.thana||"").trim(),area=String(body.area||"").trim();
+  if(name.length<2)return json({error:"পুরো নাম দিন"},400);
+  if(!DISTRICTS64.includes(district))return json({error:"জেলা বেছে নিন"},400);
+  if(thana.length<2||area.length<2)return json({error:"থানা ও এলাকা দিন"},400);
+  const address=[area,thana,district].join(", ");
+  await env.DB.prepare("UPDATE users SET name=?,district=?,thana=?,area=?,address=?,profile_complete=1 WHERE id=?").bind(name,district,thana,area,address,user.id).run();
+  const u=await env.DB.prepare("SELECT id,name,email,phone,address,district,thana,area,email_verified,profile_complete,blocked,public_id,balance,verified FROM users WHERE id=?").bind(user.id).first();
+  return json({ok:true,user:u})}
+ // Forgot password via email code (admin-visible fallback until email sender configured)
+ if(path==="/api/forgot"&&req.method==="POST"){const email=String(body.email||"").trim().toLowerCase();
   const u=email?await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first():null;
-  if(u){const pend=await env.DB.prepare("SELECT COUNT(*) c FROM reset_requests WHERE user_id=? AND done=0").bind(u.id).first();
-   if(pend.c<3)await env.DB.prepare("INSERT INTO reset_requests(id,user_id,email) VALUES(?,?,?)").bind(id(),u.id,email).run()}
-  return json({ok:true,message:"অনুরোধ পৌঁছেছে। অ্যাডমিন যাচাই করে রিসেট লিংক দেবেন।"})}
+  let delivery="admin";
+  if(u)delivery=await makeCode(env,email,"reset",{user_id:u.id});
+  return json({ok:true,email,delivery,message:delivery==="email"?"ইমেইলে ৬ সংখ্যার কোড পাঠানো হয়েছে":"কোড তৈরি হয়েছে। ইমেইল পাঠানোর সিস্টেম এখনো চালু হয়নি — অ্যাডমিন প্যানেল থেকে কোড নিন, বা সাপোর্টে মেসেজ করুন।"})}
+ if(path==="/api/forgot/verify"&&req.method==="POST"){
+  if(String(body.pass||"").length<6)return json({error:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"},400);
+  const email=String(body.email||"").trim().toLowerCase();
+  const chk=await checkCode(env,email,"reset",body.code);if(chk.error)return json({error:chk.error},400);
+  const salt=id();
+  await env.DB.prepare("UPDATE users SET pass_hash=?,salt=? WHERE id=?").bind(await hash(body.pass,salt),salt,chk.payload.user_id).run();
+  await env.DB.prepare("UPDATE reset_requests SET done=1 WHERE user_id=?").bind(chk.payload.user_id).run();
+  return json({ok:true})}
  if(path==="/api/reset"&&req.method==="POST"){if(String(body.pass||"").length<6)return json({error:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"},400);
   const th=await sha(String(body.token||""));
   const r=await env.DB.prepare("SELECT * FROM password_resets WHERE token_hash=? AND used=0 AND expires_at>?").bind(th,Date.now()).first();
@@ -110,7 +182,7 @@ try{await migrate(env);
   if(url.searchParams.get("all")){if(!isAdmin(user,env))return json({error:"admin only"},403);
    const{results}=await env.DB.prepare("SELECT l.*,u.name seller_name,u.verified seller_verified FROM listings l LEFT JOIN users u ON u.id=l.seller ORDER BY (l.status='pending') DESC,created_at DESC LIMIT 300").all();return json(results)}
   const{results}=await env.DB.prepare("SELECT l.*,u.name seller_name,u.verified seller_verified FROM listings l LEFT JOIN users u ON u.id=l.seller WHERE COALESCE(l.status,'approved')='approved' ORDER BY (l.ad_until>?) DESC,l.featured DESC,l.created_at DESC LIMIT 200").bind(Date.now()).all();return json(results)}
- if(path==="/api/listings"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
+ if(path==="/api/listings"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(!profileDone(user))return json({error:"পোস্ট করতে আগে নাম ও ঠিকানা (জেলা, থানা, এলাকা) সম্পূর্ণ করুন",code:"PROFILE_INCOMPLETE"},403);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
   const status="approved";let bizId=body.business_id||"";
   if(bizId){const b=await env.DB.prepare("SELECT id FROM businesses WHERE id=? AND owner=?").bind(bizId,user.id).first();if(!b)bizId=""}
   const l={id:id(),...body,seller:user.id,phone:user.phone,status,business_id:bizId};
@@ -192,7 +264,7 @@ try{await migrate(env);
   const o=await env.DB.prepare("SELECT o.*,b.owner FROM biz_offers o JOIN businesses b ON b.id=o.business_id WHERE o.id=?").bind(body.offerId).first();
   if(!o)return json({error:"not found"},404);if(o.owner!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
   await env.DB.prepare("DELETE FROM biz_offers WHERE id=?").bind(o.id).run();return json({ok:true})}
- if(path==="/api/business-order"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+ if(path==="/api/business-order"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(!profileDone(user))return json({error:"অর্ডার করতে আগে নাম ও ঠিকানা (জেলা, থানা, এলাকা) সম্পূর্ণ করুন",code:"PROFILE_INCOMPLETE"},403);
   const b=await env.DB.prepare("SELECT * FROM businesses WHERE id=?").bind(body.businessId).first();if(!b)return json({error:"not found"},404);
   if(b.owner===user.id)return json({error:"নিজের বিজনেসে অর্ডার করা যাবে না"},400);
   const l=body.listingId?await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(body.listingId).first():null;
@@ -306,7 +378,7 @@ try{await migrate(env);
  if(path.startsWith("/api/admin/")){if(!isAdmin(user,env))return json({error:"admin only"},403);
   if(path==="/api/admin/stats"){const c=async q=>(await env.DB.prepare(q).first()).c;
    return json({listings:await c("SELECT COUNT(*) c FROM listings"),users:await c("SELECT COUNT(*) c FROM users"),businesses:await c("SELECT COUNT(*) c FROM businesses"),reports:await c("SELECT COUNT(*) c FROM reports"),pending:await c("SELECT COUNT(*) c FROM listings WHERE status='pending'"),ads:await c("SELECT COUNT(*) c FROM ads WHERE status='pending'"),balance:await c("SELECT COALESCE(SUM(balance),0) c FROM users")})}
-  if(path==="/api/admin/users"){const{results}=await env.DB.prepare("SELECT id,name,email,phone,address,blocked,public_id,balance,verified,created_at FROM users ORDER BY created_at DESC").all();return json(results)}
+  if(path==="/api/admin/users"){const{results}=await env.DB.prepare("SELECT id,name,email,phone,address,district,thana,area,email_verified,profile_complete,blocked,public_id,balance,verified,created_at FROM users ORDER BY created_at DESC").all();return json(results)}
   if(path==="/api/admin/verify"&&req.method==="POST"){await env.DB.prepare("UPDATE users SET verified=? WHERE id=?").bind(body.verified?1:0,body.userId).run();
    await notify(env,body.userId,body.verified?"আপনার অ্যাকাউন্টে ব্লু টিক দেওয়া হয়েছে":"ব্লু টিক সরানো হয়েছে");return json({ok:true})}
   if(path==="/api/admin/recharge"&&req.method==="POST"){const amt=Math.floor(+body.amount||0);if(amt<=0)return json({error:"সঠিক পরিমাণ দিন"},400);
@@ -321,6 +393,7 @@ try{await migrate(env);
   if(path==="/api/admin/settings"&&req.method==="POST"){await env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(body.key,String(body.value)).run();return json({ok:true})}
   if(path==="/api/admin/wallet"){const{results}=await env.DB.prepare("SELECT w.*,u.name,u.public_id FROM wallet_tx w LEFT JOIN users u ON u.id=w.user_id ORDER BY w.created_at DESC LIMIT 100").all();return json(results)}
   if(path==="/api/admin/reports"){const{results}=await env.DB.prepare("SELECT * FROM reports ORDER BY created_at DESC").all();return json(results)}
+  if(path==="/api/admin/email-codes"){const{results}=await env.DB.prepare("SELECT id,email,code_plain,purpose,expires_at,attempts,used,created_at FROM email_codes WHERE used=0 AND expires_at>? ORDER BY created_at DESC LIMIT 50").bind(Date.now()).all();return json(results)}
   if(path==="/api/admin/reset-requests"){const{results}=await env.DB.prepare("SELECT r.id,r.email,r.done,r.created_at,u.name,u.phone FROM reset_requests r LEFT JOIN users u ON u.id=r.user_id ORDER BY r.done,r.created_at DESC LIMIT 50").all();return json(results)}
   if(path==="/api/admin/reset-token"&&req.method==="POST"){const u=await env.DB.prepare("SELECT id,email FROM users WHERE id=? OR email=?").bind(body.userId||"",String(body.email||"").toLowerCase()).first();
    if(!u)return json({error:"ইউজার পাওয়া যায়নি"},404);

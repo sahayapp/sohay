@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT,email TEXT UNIQUE,pass_hash TEXT,salt TEXT,phone TEXT,address TEXT,blocked INTEGER DEFAULT 0,public_id TEXT,balance INTEGER DEFAULT 0,verified INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT,email TEXT UNIQUE,pass_hash TEXT,salt TEXT,phone TEXT,address TEXT,district TEXT,thana TEXT,area TEXT,email_verified INTEGER DEFAULT 0,profile_complete INTEGER DEFAULT 1,blocked INTEGER DEFAULT 0,public_id TEXT,balance INTEGER DEFAULT 0,verified INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS listings(id TEXT PRIMARY KEY,type TEXT,cat TEXT,title TEXT,price INTEGER,unit TEXT,loc TEXT,desc TEXT,seller TEXT,phone TEXT,emoji TEXT,image_key TEXT,image_keys TEXT,demo INTEGER DEFAULT 0,featured INTEGER DEFAULT 0,status TEXT DEFAULT 'approved',ad_until INTEGER DEFAULT 0,business_id TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS businesses(id TEXT PRIMARY KEY,name TEXT,cat TEXT,loc TEXT,desc TEXT,phone TEXT,email TEXT,address TEXT,emoji TEXT,demo INTEGER DEFAULT 0,owner TEXT,verified INTEGER DEFAULT 0,status TEXT DEFAULT 'active');
 CREATE TABLE IF NOT EXISTS messages(id TEXT PRIMARY KEY,listing TEXT,buyer TEXT,seller TEXT,msgs TEXT DEFAULT '[]',created_at TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -34,3 +34,8 @@ CREATE TABLE IF NOT EXISTS free_courses(id TEXT PRIMARY KEY,title TEXT,provider 
 -- blood_donors: only self-submitted with consent, admin approval before public; never scrape personal data.
 
 -- users extra: address (worker auto-migrates; mandatory on register)
+
+CREATE TABLE IF NOT EXISTS email_codes(id TEXT PRIMARY KEY,email TEXT,code_hash TEXT,code_plain TEXT,purpose TEXT,payload TEXT,expires_at INTEGER,attempts INTEGER DEFAULT 0,used INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+-- users extra (worker auto-migrates): district,thana,area,email_verified,profile_complete
+-- Email sending: set Worker secrets RESEND_API_KEY + EMAIL_FROM (verified domain) -> codes go by email.
+-- Until then delivery='admin': code_plain visible only in admin panel (Settings > Email codes), cleared on use.

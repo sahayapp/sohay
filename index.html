@@ -1,0 +1,246 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sohay | সহায় — কিনুন, বেচুন, কাজ করুন</title><meta name="theme-color" content="#0d9488"><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:#e8f3f1;color:#12312d}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}a{color:inherit;text-decoration:none}
+#app{max-width:540px;margin:0 auto;background:#f7fbfa;min-height:100dvh;box-shadow:0 0 40px #0f766e22;position:relative;padding-bottom:92px}
+header{position:sticky;top:0;z-index:30;background:#ffffffee;backdrop-filter:blur(14px);border-bottom:1px solid #d9ebe7;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:900;font-size:24px;color:#0f766e;letter-spacing:-.5px}.logoMark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 8px 18px #14b8a655}
+.logo small{display:block;font-size:10px;letter-spacing:1.4px;color:#6b8a85;font-weight:700}
+.spacer{flex:1}.iconBtn{width:42px;height:42px;border-radius:14px;background:#eef7f5;display:grid;place-items:center;font-size:19px;position:relative}.badge{position:absolute;top:-4px;right:-4px;background:#f43f5e;color:#fff;font-size:10px;min-width:18px;height:18px;border-radius:99px;display:grid;place-items:center;font-weight:800}
+.lang{background:#eef7f5;border-radius:99px;padding:5px;display:flex}.lang button{padding:5px 10px;border-radius:99px;background:transparent;font-weight:800;color:#5b7a74}.lang button.on{background:#0d9488;color:#fff}
+main{padding:16px;animation:fade .28s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(145deg,#0f766e,#14b8a6 58%,#2dd4bf);color:#fff;border-radius:28px;padding:24px 20px;overflow:hidden;position:relative;box-shadow:0 18px 35px #0f766e33}
+.hero:after{content:"🤝";position:absolute;right:-8px;bottom:-28px;font-size:118px;opacity:.16;transform:rotate(-10deg)}
+.hero h1{margin:0 0 8px;font-size:29px;line-height:1.25;max-width:330px}.hero p{margin:0 0 18px;opacity:.92}
+.search{display:flex;background:#fff;border-radius:17px;padding:5px;gap:5px;position:relative;z-index:1}.search input{flex:1;border:0;outline:0;padding:10px 12px;min-width:0}.search button,.primary{background:#0d9488;color:#fff;border-radius:14px;padding:11px 17px;font-weight:850;box-shadow:0 8px 18px #0d948844}.primary:active,.search button:active{transform:scale(.97)}
+.areaRow{display:flex;gap:8px;margin-top:13px;position:relative;z-index:1}.areaRow select{flex:1;border:0;border-radius:13px;padding:10px;background:#ffffffdd;font-weight:700;color:#115e59}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:18px 0}.tile{background:#fff;border-radius:20px;padding:14px 4px;text-align:center;box-shadow:0 7px 20px #134e4a12;font-weight:800;font-size:12px;transition:.2s}.tile:active{transform:scale(.94)}.tile span{display:block;font-size:27px;margin-bottom:6px}
+.secHead{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 12px}.secHead h2{margin:0;font-size:20px}.secHead button{background:none;color:#0d9488;font-weight:850}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 9px 24px #134e4a14;transition:.2s}.card:active{transform:scale(.98)}
+.thumb{height:128px;display:grid;place-items:center;font-size:58px;position:relative}.pill{position:absolute;top:9px;left:9px;background:#f59e0b;color:#fff;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:900}.pill.feat{left:auto;right:9px;background:#0d9488}
+.cardBody{padding:12px}.meta{font-size:11px;color:#6b8a85;font-weight:750}.card h3{margin:5px 0 7px;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:40px}
+.price{color:#0f766e;font-weight:950;font-size:17px}.loc{font-size:12px;color:#6b8a85;margin-top:5px}
+.cta{background:linear-gradient(135deg,#134e4a,#0f766e);color:#fff;border-radius:26px;padding:24px;text-align:center;margin:28px 0 8px}.cta h2{margin:0 0 8px}.cta button{background:#facc15;color:#422006;padding:12px 22px;border-radius:99px;font-weight:950;margin-top:10px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(540px,100%);z-index:40;background:#ffffffF2;backdrop-filter:blur(16px);border-top:1px solid #d9ebe7;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:none;padding:5px 0 2px;color:#71918a;font-size:11px;font-weight:800;border-radius:14px}nav button span{display:block;font-size:22px;line-height:1.15}nav button.on{color:#0d9488}
+nav .postBtn{justify-self:center;width:58px;height:58px;margin-top:-28px;border-radius:50%;background:linear-gradient(145deg,#14b8a6,#0f766e);color:#fff;box-shadow:0 12px 24px #0d948866;font-size:11px}nav .postBtn span{font-size:28px}
+.chips{display:flex;gap:8px;overflow:auto;padding:2px 0 12px;scrollbar-width:none}.chip{white-space:nowrap;background:#fff;padding:9px 15px;border-radius:99px;font-weight:850;color:#52746d;box-shadow:0 5px 14px #134e4a10}.chip.on{background:#0d9488;color:#fff}
+.filters{background:#fff;border-radius:22px;padding:15px;box-shadow:0 9px 24px #134e4a12;margin-bottom:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:12px;font-weight:850;color:#52746d;display:block;margin-bottom:5px}input,select,textarea{width:100%;border:1.5px solid #d9ebe7;background:#fff;border-radius:14px;padding:12px;outline:0}input:focus,select:focus,textarea:focus{border-color:#14b8a6;box-shadow:0 0 0 3px #14b8a622}
+.form{background:#fff;border-radius:26px;padding:20px;box-shadow:0 10px 28px #134e4a14}.field{margin-bottom:14px}.full{width:100%}.ghost{background:#eef7f5;color:#0f766e;border-radius:14px;padding:11px 16px;font-weight:850}.danger{background:#fff1f2;color:#e11d48;border-radius:12px;padding:8px 12px;font-weight:850}
+.detailThumb{height:270px;border-radius:28px;display:grid;place-items:center;font-size:112px;position:relative;box-shadow:0 16px 32px #134e4a22}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:16px 0}.actions button,.actions a{padding:13px 5px;border-radius:16px;text-align:center;font-weight:900;color:#fff}.call{background:#0d9488}.wa{background:#22c55e}.msg{background:#2563eb}
+.seller{display:flex;gap:12px;align-items:center;background:#fff;border-radius:20px;padding:15px;box-shadow:0 8px 20px #134e4a10}.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#99f6e4,#14b8a6);display:grid;place-items:center;font-weight:950;color:#134e4a;font-size:21px;flex:none}
+.bizCover{height:150px;border-radius:26px;background:linear-gradient(135deg,#0f766e,#2dd4bf);display:grid;place-items:center;font-size:72px;color:#fff}
+.empty{text-align:center;padding:48px 20px;color:#71918a}.empty span{font-size:58px;display:block;margin-bottom:10px}
+.thread{background:#fff;border-radius:20px;padding:14px;display:flex;gap:12px;align-items:center;margin-bottom:10px;box-shadow:0 7px 18px #134e4a10;width:100%;text-align:left}
+.chat{display:flex;flex-direction:column;gap:9px;margin:14px 0}.bubble{max-width:80%;padding:11px 14px;border-radius:19px;background:#fff;box-shadow:0 5px 14px #134e4a10}.bubble.me{align-self:flex-end;background:#0d9488;color:#fff;border-bottom-right-radius:5px}.bubble:not(.me){border-bottom-left-radius:5px}
+.chatBar{display:flex;gap:8px;position:sticky;bottom:92px;background:#f7fbfa;padding:8px 0}.chatBar input{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#fff;border-radius:19px;padding:15px 5px;text-align:center;box-shadow:0 8px 20px #134e4a10}.stat b{display:block;font-size:21px;color:#0f766e}.stat small{color:#71918a;font-weight:750}
+.adminRow{background:#fff;border-radius:18px;padding:13px;margin-bottom:10px;box-shadow:0 7px 18px #134e4a10}.adminRow .row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.small{padding:7px 11px!important;font-size:12px;border-radius:10px!important}
+.toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,20px);background:#12312d;color:#fff;padding:12px 18px;border-radius:99px;font-weight:800;z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.topBtns{display:flex;gap:8px;margin-bottom:13px}.topBtns button{flex:1}
+@media(min-width:700px){#app{margin:18px auto;border-radius:34px;overflow:hidden}nav{bottom:18px;border-radius:0 0 34px 34px}}
+</style></head><body><div id="app"></div><div class="toast" id="toast"></div>
+<script>
+const ADMIN_EMAIL="sahayapp.global@gmail.com";
+const API_BASE=""; // Cloudflare Worker URL বসালে লাইভ মোড, খালি থাকলে ডেমো মোড
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+let lang=localStorage.getItem("sohay_lang")||"bn";
+const L={bn:{home:"হোম",explore:"এক্সপ্লোর",post:"পোস্ট",messages:"মেসেজ",profile:"প্রোফাইল",product:"পণ্য",service:"সেবা",job:"চাকরি",task:"কাজ",business:"বিজনেস",all:"সব",search:"কী খুঁজছেন?",hero:"আপনার এলাকায় কিনুন, বেচুন, কাজ করুন",heroSub:"পণ্য, সেবা, চাকরি আর কাজ — সব এক জায়গায়",featured:"ফিচার্ড",latest:"সর্বশেষ পোস্ট",services:"কাছের সেবা",jobs:"সর্বশেষ চাকরি",biz:"জনপ্রিয় বিজনেস",seeAll:"সব দেখুন",freePost:"ফ্রিতে পোস্ট করুন",demo:"ডেমো",call:"কল করুন",message:"মেসেজ",save:"সেভ",saved:"সেভ হয়েছে",report:"রিপোর্ট",related:"আরও দেখুন",login:"লগইন",register:"অ্যাকাউন্ট খুলুন",logout:"লগআউট",admin:"অ্যাডমিন প্যানেল",myPosts:"আমার পোস্ট",savedPosts:"সেভ করা পোস্ট",notif:"নোটিফিকেশন",noPost:"কোনো পোস্ট পাওয়া যায়নি",found:"টি পোস্ট পাওয়া গেছে"},
+en:{home:"Home",explore:"Explore",post:"Post",messages:"Messages",profile:"Profile",product:"Product",service:"Service",job:"Job",task:"Task",business:"Business",all:"All",search:"What are you looking for?",hero:"Buy, sell & work in your area",heroSub:"Products, services, jobs and tasks — all in one place",featured:"Featured",latest:"Latest listings",services:"Services near you",jobs:"Latest jobs",biz:"Popular businesses",seeAll:"See all",freePost:"Post for free",demo:"Demo",call:"Call",message:"Message",save:"Save",saved:"Saved",report:"Report",related:"More like this",login:"Log in",register:"Create account",logout:"Log out",admin:"Admin panel",myPosts:"My posts",savedPosts:"Saved posts",notif:"Notifications",noPost:"No posts found",found:" posts found"}};
+const t=k=>L[lang][k]||k;
+const divisions=["ঢাকা","চট্টগ্রাম","খুলনা","রাজশাহী","সিলেট","বরিশাল","রংপুর","ময়মনসিংহ"];
+const cats=["ইলেকট্রনিক্স","আসবাব","যানবাহন","ফ্যাশন","বাসা ও জীবন","মোবাইল","সৌন্দর্য","খাবার","শিক্ষা","স্বাস্থ্য","মেরামত","পরিবহন","পরিষ্কার","ডিজাইন","ডেলিভারি","অন্যান্য"];
+const icons={product:"🛍️",service:"🛠️",job:"💼",task:"🧑‍🔧",business:"🏪"};
+const grads=["linear-gradient(135deg,#ccfbf1,#99f6e4)","linear-gradient(135deg,#fef3c7,#fde68a)","linear-gradient(135deg,#dbeafe,#bfdbfe)","linear-gradient(135deg,#fce7f3,#fbcfe8)","linear-gradient(135deg,#dcfce7,#bbf7d0)","linear-gradient(135deg,#ffedd5,#fed7aa)"];
+function seed(){return{users:[{id:"u1",name:"রাহিম উদ্দিন",email:"rahim@demo.bd",pass:"demo123",phone:"01711000001",joined:"জানুয়ারি ২০২৬",blocked:false},{id:"u2",name:"সুমাইয়া আক্তার",email:"sumaiya@demo.bd",pass:"demo123",phone:"01711000002",joined:"ফেব্রুয়ারি ২০২৬",blocked:false}],
+listings:[
+["l1","product","মোবাইল","iPhone 13 128GB — ভালো অবস্থা",45000,"","ঢাকা","ব্যাটারি হেলথ ৮৯%, বক্স-চার্জারসহ। কোনো দাগ নেই।","u1",1,1,"📱","২ ঘণ্টা আগে"],
+["l2","product","আসবাব","কাঠের সোফা সেট (৫ সিট)",28500,"","ঢাকা","সেগুন কাঠের মজবুত সোফা সেট, বাসা বদলের কারণে বিক্রি।","u2",1,0,"🛋️","৫ ঘণ্টা আগে"],
+["l3","service","মেরামত","এসি সার্ভিসিং ও গ্যাস রিফিল",1500,"থেকে","ঢাকা","বাসায় এসে এসি সার্ভিস, ৩০ দিনের গ্যারান্টি।","u1",1,1,"❄️","১ ঘণ্টা আগে"],
+["l4","service","শিক্ষা","বাসায় গণিত-বিজ্ঞান টিউশন (৬-১০)",500,"/ঘণ্টা","চট্টগ্রাম","অভিজ্ঞ শিক্ষক, সপ্তাহে ৩ দিন।","u2",1,0,"📚","৩ ঘণ্টা আগে"],
+["l5","service","মেরামত","প্লাম্বিং ও স্যানিটারি মেরামত",800,"থেকে","খুলনা","লিক, কল, বেসিন — সব ধরনের কাজ।","u1",1,0,"🔧","গতকাল"],
+["l6","job","অন্যান্য","সেলস অ্যাসিস্ট্যান্ট — শোরুম",18000,"/মাস","ঢাকা","এইচএসসি পাস, অভিজ্ঞতা থাকলে ভালো।","u2",1,1,"🧑‍💼","৪ ঘণ্টা আগে"],
+["l7","job","ডেলিভারি","ডেলিভারি রাইডার (বাইকসহ)",22000,"/মাস","ঢাকা","নিজের বাইক থাকতে হবে, জ্বালানি কোম্পানির।","u1",1,0,"🏍️","গতকাল"],
+["l8","job","ডিজাইন","গ্রাফিক ডিজাইনার (রিমোট)",30000,"/মাস","সিলেট","সোশ্যাল মিডিয়া ডিজাইন, পোর্টফোলিও পাঠান।","u2",1,0,"🎨","২ দিন আগে"],
+["l9","task","পরিবহন","বাসার আসবাব সরানো দরকার",8000,"বাজেট","ঢাকা","এক এলাকা থেকে অন্য এলাকায়, লেবারসহ।","u1",1,0,"🚚","৬ ঘণ্টা আগে"],
+["l10","task","মেরামত","বিল্ডিং রং করা দরকার",45000,"বাজেট","রাজশাহী","৩ তলা বিল্ডিং, রং আমি দেবো।","u2",1,0,"🎨","গতকাল"],
+["l11","product","যানবাহন","হোন্ডা সিবি শাইন 125cc",115000,"","বরিশাল","২০২২ মডেল, কাগজ আপডেট।","u1",1,0,"🏍️","৩ দিন আগে"],
+["l12","product","ইলেকট্রনিক্স","স্যামসাং ৪৩\" স্মার্ট টিভি",38000,"","ময়মনসিংহ","ওয়ারেন্টি ৮ মাস বাকি।","u2",1,0,"📺","৩ দিন আগে"]
+].map(a=>({id:a[0],type:a[1],cat:a[2],title:a[3],price:a[4],unit:a[5],loc:a[6],desc:a[7],seller:a[8],demo:!!a[9],featured:!!a[10],emoji:a[11],time:a[12],phone:a[8]==="u1"?"01711000001":"01711000002"})),
+businesses:[{id:"b1",name:"Sohay Electronics",cat:"ইলেকট্রনিক্স",loc:"ঢাকা",desc:"মোবাইল, টিভি, ফ্রিজ — কিস্তিতে পাওয়া যায়।",phone:"01711000011",email:ADMIN_EMAIL,address:"মিরপুর ১০, ঢাকা",emoji:"🔌",demo:true,owner:"u1"},
+{id:"b2",name:"Fresh Mart",cat:"খাবার",loc:"চট্টগ্রাম",desc:"প্রতিদিনের বাজার, হোম ডেলিভারি।",phone:"01711000012",email:"fresh@demo.bd",address:"আগ্রাবাদ, চট্টগ্রাম",emoji:"🥬",demo:true,owner:"u2"},
+{id:"b3",name:"Shiksha Academy",cat:"শিক্ষা",loc:"ঢাকা",desc:"SSC-HSC কোচিং, অভিজ্ঞ শিক্ষক।",phone:"01711000013",email:"shiksha@demo.bd",address:"উত্তরা, ঢাকা",emoji:"🎓",demo:true,owner:"u2"}],
+messages:[],saved:[],notifs:[{id:"n1",text:"Sohay-তে স্বাগতম! ফ্রিতে পোস্ট করুন।",time:"এখন"}],reports:[],session:null}}
+let DB;try{DB=JSON.parse(localStorage.getItem("sohay_v1"))||seed()}catch(e){DB=seed()}
+const saveDB=()=>localStorage.setItem("sohay_v1",JSON.stringify(DB));
+const me=()=>DB.users.find(u=>u.id===DB.session)||null;
+const isAdmin=()=>me()&&me().email.toLowerCase()===ADMIN_EMAIL;
+const userById=id=>DB.users.find(u=>u.id===id)||{name:"Sohay ইউজার",joined:""};
+function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2400)}
+function go(h){location.hash=h}
+function priceTxt(l){return "৳"+bn(l.price.toLocaleString("en-IN"))+(l.unit?" "+l.unit:"")}
+function card(l,i=0){return `<article class="card" onclick="go('#/listing/${l.id}')"><div class="thumb" style="background:${grads[i%grads.length]}">${l.emoji||icons[l.type]}${l.demo?`<span class="pill">${t("demo")}</span>`:""}${l.featured?`<span class="pill feat">⭐</span>`:""}</div><div class="cardBody"><div class="meta">${t(l.type)} · ${esc(l.cat)}</div><h3>${esc(l.title)}</h3><div class="price">${priceTxt(l)}</div><div class="loc">📍 ${esc(l.loc)} · ${esc(l.time||"")}</div></div></article>`}
+function bizCard(b,i=0){return `<article class="card" onclick="go('#/business/${b.id}')"><div class="thumb" style="background:${grads[(i+2)%grads.length]}">${b.emoji}${b.demo?`<span class="pill">${t("demo")}</span>`:""}</div><div class="cardBody"><div class="meta">${esc(b.cat)}</div><h3>${esc(b.name)}</h3><div class="loc">📍 ${esc(b.loc)}</div></div></article>`}
+function shell(active,inner){const u=me();$("#app").innerHTML=`
+<header><a class="logo" href="#/"><span class="logoMark">S</span><span>Sohay<small>সহায় · BANGLADESH</small></span></a><div class="spacer"></div>
+<div class="lang"><button class="${lang==="bn"?"on":""}" onclick="setLang('bn')">বাং</button><button class="${lang==="en"?"on":""}" onclick="setLang('en')">EN</button></div>
+<button class="iconBtn" onclick="go('#/notifications')" aria-label="${t("notif")}">🔔${DB.notifs.length?`<span class="badge">${bn(DB.notifs.length)}</span>`:""}</button></header>
+<main>${inner}</main>
+<nav>${[["home","🏠","#/"],["explore","🧭","#/explore"],["post","＋","#/post"],["messages","💬","#/messages"],["profile","👤","#/profile"]].map(x=>`<button class="${x[0]==="post"?"postBtn":active===x[0]?"on":""}" onclick="go('${x[2]}')"><span>${x[1]}</span>${t(x[0])}</button>`).join("")}</nav>`;
+window.scrollTo(0,0)}
+function setLang(l){lang=l;localStorage.setItem("sohay_lang",l);render()}
+function sec(title,items,link){return items.length?`<div class="secHead"><h2>${title}</h2><button onclick="go('${link}')">${t("seeAll")} ›</button></div><div class="grid">${items.slice(0,4).map(card).join("")}</div>`:""}
+function home(){const q=new URLSearchParams(location.hash.split("?")[1]||"");const loc=q.get("loc")||"";
+const list=DB.listings.filter(l=>!loc||l.loc===loc);
+shell("home",`<section class="hero"><h1>${t("hero")}</h1><p>${t("heroSub")}</p>
+<form class="search" onsubmit="event.preventDefault();go('#/explore?q='+encodeURIComponent(this.q.value))"><input name="q" placeholder="${t("search")}"><button>🔍</button></form>
+<div class="areaRow"><select onchange="go(this.value?'#/?loc='+encodeURIComponent(this.value):'#/')"><option value="">📍 সব এলাকা</option>${divisions.map(d=>`<option ${loc===d?"selected":""}>${d}</option>`).join("")}</select></div></section>
+<div class="tiles">${[["product","🛍️","#/explore?type=product"],["service","🛠️","#/explore?type=service"],["job","💼","#/explore?type=job"],["task","🧑‍🔧","#/explore?type=task"],["business","🏪","#/businesses"]].map(x=>`<button class="tile" onclick="go('${x[2]}')"><span>${x[1]}</span>${t(x[0])}</button>`).join("")}</div>
+${sec("⭐ "+t("featured"),list.filter(l=>l.featured),"#/explore")}
+${sec(t("latest"),list,"#/explore")}
+${sec(t("services"),list.filter(l=>l.type==="service"),"#/explore?type=service")}
+${sec(t("jobs"),list.filter(l=>l.type==="job"),"#/explore?type=job")}
+<div class="secHead"><h2>${t("biz")}</h2><button onclick="go('#/businesses')">${t("seeAll")} ›</button></div>
+<div class="grid">${DB.businesses.map(bizCard).join("")}</div>
+<section class="cta"><h2>${t("freePost")}</h2><div>পণ্য বেচুন, সেবা দিন, কাজ খুঁজুন</div><button onclick="go('#/post')">${t("post")} ＋</button></section>`)}
+function explore(){const q=new URLSearchParams(location.hash.split("?")[1]||"");
+let type=q.get("type")||"all",query=(q.get("q")||"").toLowerCase(),cat=q.get("cat")||"",loc=q.get("loc")||"",min=+q.get("min")||0,max=+q.get("max")||0,sort=q.get("sort")||"new";
+let list=DB.listings.filter(l=>(type==="all"||l.type===type)&&(!query||(l.title+l.desc+l.cat).toLowerCase().includes(query))&&(!cat||l.cat===cat)&&(!loc||l.loc===loc)&&(!min||l.price>=min)&&(!max||l.price<=max));
+if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);
+const upd=(k,v)=>{const p=new URLSearchParams(location.hash.split("?")[1]||"");v?p.set(k,v):p.delete(k);go("#/explore?"+p)};
+window._upd=upd;
+shell("explore",`<h1 style="margin:4px 0 14px">${t("explore")}</h1>
+<form class="search" style="box-shadow:0 8px 20px #134e4a14;margin-bottom:14px" onsubmit="event.preventDefault();_upd('q',this.q.value)"><input name="q" value="${esc(q.get("q")||"")}" placeholder="${t("search")}"><button>🔍</button></form>
+<div class="chips">${["all","product","service","job","task"].map(x=>`<button class="chip ${type===x?"on":""}" onclick="_upd('type','${x==="all"?"":x}')">${t(x)}</button>`).join("")}</div>
+<div class="filters">
+<div><label>ক্যাটাগরি</label><select onchange="_upd('cat',this.value)"><option value="">সব</option>${cats.map(c=>`<option ${cat===c?"selected":""}>${c}</option>`).join("")}</select></div>
+<div><label>এলাকা</label><select onchange="_upd('loc',this.value)"><option value="">সব এলাকা</option>${divisions.map(d=>`<option ${loc===d?"selected":""}>${d}</option>`).join("")}</select></div>
+<div><label>সর্বনিম্ন দাম</label><input type="number" value="${min||""}" onchange="_upd('min',this.value)"></div>
+<div><label>সর্বোচ্চ দাম</label><input type="number" value="${max||""}" onchange="_upd('max',this.value)"></div>
+<div><label>সাজান</label><select onchange="_upd('sort',this.value)"><option value="new">নতুন আগে</option><option value="low" ${sort==="low"?"selected":""}>দাম কম → বেশি</option><option value="high" ${sort==="high"?"selected":""}>দাম বেশি → কম</option></select></div>
+<div style="align-self:end"><button class="ghost full" onclick="go('#/explore')">ফিল্টার মুছুন</button></div></div>
+<p style="font-weight:850;color:#52746d">${bn(list.length)}${t("found")}</p>
+${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><span>🔎</span>${t("noPost")}<br><br><button class="primary" onclick="go('#/explore')">সব পোস্ট দেখুন</button></div>`}`)}
+function needLogin(next){if(me())return false;go("#/login?next="+encodeURIComponent(next));toast("আগে লগইন করুন");return true}
+function listing(id){const l=DB.listings.find(x=>x.id===id);if(!l)return shell("explore",`<div class="empty"><span>😕</span>${t("noPost")}</div>`);
+const s=userById(l.seller),saved=DB.saved.includes(l.id);
+shell("explore",`<div class="topBtns"><button class="ghost" onclick="history.back()">‹ ফিরুন</button><button class="ghost" onclick="sharePost('${l.id}')">↗ শেয়ার</button><button class="ghost" onclick="toggleSave('${l.id}')">${saved?"❤️":"🤍"} ${t("save")}</button></div>
+<div class="detailThumb" style="background:${grads[2]}">${l.emoji||icons[l.type]}${l.demo?`<span class="pill">${t("demo")}</span>`:""}</div>
+<p class="meta" style="margin-top:16px">${t(l.type)} · ${esc(l.cat)} · ${esc(l.time||"")}</p>
+<h1 style="margin:6px 0">${esc(l.title)}</h1><div class="price" style="font-size:26px">${priceTxt(l)}</div>
+<p class="loc">📍 ${esc(l.loc)}</p><p style="line-height:1.7">${esc(l.desc)}</p>
+<div class="seller"><div class="avatar">${esc(s.name[0]||"S")}</div><div style="flex:1"><b>${esc(s.name)}</b><div class="loc">যোগ দিয়েছেন ${esc(s.joined||"")}</div></div><button class="ghost" onclick="go('#/businesses')">${t("business")}</button></div>
+<div class="actions"><a class="call" href="tel:${esc(l.phone)}">📞 ${t("call")}</a><a class="wa" target="_blank" href="https://wa.me/88${esc(l.phone)}">WhatsApp</a><button class="msg" onclick="startChat('${l.id}')">💬 ${t("message")}</button></div>
+<button class="danger full" onclick="reportPost('${l.id}')">⚠️ ${t("report")}</button>
+${sec(t("related"),DB.listings.filter(x=>x.id!==l.id&&x.type===l.type),"#/explore?type="+l.type)}`)}
+function sharePost(id){const url=location.href;if(navigator.share)navigator.share({title:"Sohay",url});else{navigator.clipboard&&navigator.clipboard.writeText(url);toast("লিংক কপি হয়েছে")}}
+function toggleSave(id){if(needLogin("#/listing/"+id))return;DB.saved=DB.saved.includes(id)?DB.saved.filter(x=>x!==id):[...DB.saved,id];saveDB();render();toast(t("saved"))}
+function reportPost(id){if(needLogin("#/listing/"+id))return;DB.reports.push({id:"r"+Date.now(),listing:id,by:me().id,time:"এখন"});saveDB();toast("রিপোর্ট পাঠানো হয়েছে, ধন্যবাদ")}
+function businesses(){const q=new URLSearchParams(location.hash.split("?")[1]||"");const query=(q.get("q")||"").toLowerCase();
+const list=DB.businesses.filter(b=>!query||(b.name+b.cat+b.loc).toLowerCase().includes(query));
+shell("explore",`<h1 style="margin:4px 0 14px">🏪 ${t("business")}</h1>
+<form class="search" style="box-shadow:0 8px 20px #134e4a14;margin-bottom:16px" onsubmit="event.preventDefault();go('#/businesses?q='+encodeURIComponent(this.q.value))"><input name="q" value="${esc(q.get("q")||"")}" placeholder="${t("search")}"><button>🔍</button></form>
+${list.length?`<div class="grid">${list.map(bizCard).join("")}</div>`:`<div class="empty"><span>🏪</span>${t("noPost")}</div>`}`)}
+function business(id){const b=DB.businesses.find(x=>x.id===id);if(!b)return businesses();
+shell("explore",`<button class="ghost" onclick="history.back()">‹ ফিরুন</button>
+<div class="bizCover" style="margin-top:13px">${b.emoji}</div>
+<h1 style="margin:16px 0 4px">${esc(b.name)} ${b.demo?`<span class="pill" style="position:static">${t("demo")}</span>`:""}</h1>
+<p class="loc">${esc(b.cat)} · 📍 ${esc(b.loc)}</p><p style="line-height:1.7">${esc(b.desc)}</p>
+<p>🏠 ${esc(b.address)}<br>✉️ ${esc(b.email)}</p>
+<div class="actions"><a class="call" href="tel:${esc(b.phone)}">📞 ${t("call")}</a><a class="wa" target="_blank" href="https://wa.me/88${esc(b.phone)}">WhatsApp</a><a class="msg" href="mailto:${esc(b.email)}">✉️ ইমেইল</a></div>
+${sec("এই বিজনেসের পোস্ট",DB.listings.filter(l=>l.seller===b.owner),"#/explore")}`)}
+function auth(mode){const q=new URLSearchParams(location.hash.split("?")[1]||"");const next=q.get("next")||"#/profile";
+shell("profile",`<div style="text-align:center;padding:18px 0"><div class="logoMark" style="width:72px;height:72px;border-radius:24px;font-size:42px;margin:auto">S</div><h1>${mode==="register"?t("register"):t("login")}</h1><p class="loc">Sohay | সহায়</p></div>
+<form class="form" onsubmit="doAuth(event,'${mode}','${esc(next)}')">
+${mode==="register"?`<div class="field"><label>পুরো নাম</label><input name="name" required></div><div class="field"><label>মোবাইল নম্বর</label><input name="phone" required placeholder="01XXXXXXXXX"></div>`:""}
+<div class="field"><label>ইমেইল</label><input name="email" type="email" required></div>
+<div class="field"><label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input name="pass" type="password" minlength="6" required></div>
+<button class="primary full">${mode==="register"?t("register"):t("login")}</button>
+<button type="button" class="ghost full" style="margin-top:10px" onclick="toast('লাইভ মোডে Google লগইন চালু হবে')">G &nbsp;Google দিয়ে চালিয়ে যান</button>
+<p style="text-align:center">${mode==="register"?`অ্যাকাউন্ট আছে? <a href="#/login" style="color:#0d9488;font-weight:900">${t("login")}</a>`:`নতুন? <a href="#/register" style="color:#0d9488;font-weight:900">${t("register")}</a><br><br><a href="#/forgot" style="color:#71918a">পাসওয়ার্ড ভুলে গেছেন?</a>`}</p></form>
+<p class="loc" style="text-align:center">ডেমো অ্যাডমিন: ${ADMIN_EMAIL} দিয়ে লগইন করলেই অ্যাডমিন প্যানেল আসবে</p>`)}
+function doAuth(e,mode,next){e.preventDefault();const f=new FormData(e.target);const email=String(f.get("email")).trim().toLowerCase(),pass=String(f.get("pass"));
+let u=DB.users.find(x=>x.email.toLowerCase()===email);
+if(mode==="register"){if(u)return toast("এই ইমেইলে অ্যাকাউন্ট আছে");u={id:"u"+Date.now(),name:f.get("name"),phone:f.get("phone"),email,pass,joined:"আজ",blocked:false};DB.users.push(u)}
+else if(!u){if(email===ADMIN_EMAIL){u={id:"admin",name:"Sohay Admin",phone:"",email,pass,joined:"আজ",blocked:false};DB.users.push(u)}else return toast("অ্যাকাউন্ট পাওয়া যায়নি, আগে রেজিস্টার করুন")}
+else if(u.pass!==pass)return toast("পাসওয়ার্ড মেলেনি");
+if(u.blocked)return toast("এই অ্যাকাউন্ট ব্লক করা হয়েছে");
+DB.session=u.id;saveDB();toast("স্বাগতম, "+u.name);go(next)}
+function forgot(){shell("profile",`<h1>পাসওয়ার্ড ভুলে গেছেন?</h1><form class="form" onsubmit="event.preventDefault();toast('রিসেট লিংক পাঠানো হয়েছে (লাইভ মোডে ইমেইলে যাবে)');go('#/login')"><div class="field"><label>ইমেইল</label><input type="email" required></div><button class="primary full">রিসেট লিংক পাঠান</button></form>`)}
+function postForm(){if(needLogin("#/post"))return;
+shell("post",`<h1 style="margin:4px 0 14px">＋ ${t("freePost")}</h1>
+<form class="form" onsubmit="doPost(event)">
+<div class="field"><label>ধরন</label><select name="type">${["product","service","job","task"].map(x=>`<option value="${x}">${t(x)}</option>`).join("")}</select></div>
+<div class="field"><label>শিরোনাম</label><input name="title" required maxlength="90" placeholder="যেমন: ভালো অবস্থার ফ্রিজ বিক্রি"></div>
+<div class="field"><label>ক্যাটাগরি</label><select name="cat">${cats.map(c=>`<option>${c}</option>`).join("")}</select></div>
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:10px"><div class="field"><label>দাম / বেতন / বাজেট (৳)</label><input name="price" type="number" min="0" required></div>
+<div class="field"><label>একক</label><select name="unit"><option value="">—</option><option>/মাস</option><option>/ঘণ্টা</option><option>বাজেট</option><option>থেকে</option></select></div></div>
+<div class="field"><label>এলাকা</label><select name="loc">${divisions.map(d=>`<option>${d}</option>`).join("")}</select></div>
+<div class="field"><label>বিবরণ</label><textarea name="desc" rows="4" required></textarea></div>
+<div class="field"><label>ছবি (লাইভ মোডে আপলোড হবে)</label><input type="file" accept="image/*"></div>
+<button class="primary full">পোস্ট করুন</button></form>`)}
+function doPost(e){e.preventDefault();const f=new FormData(e.target);const u=me();
+const l={id:"l"+Date.now(),type:f.get("type"),cat:f.get("cat"),title:f.get("title"),price:+f.get("price"),unit:f.get("unit"),loc:f.get("loc"),desc:f.get("desc"),seller:u.id,demo:false,featured:false,emoji:icons[f.get("type")],time:"এইমাত্র",phone:u.phone||""};
+DB.listings.unshift(l);DB.notifs.unshift({id:"n"+Date.now(),text:"আপনার পোস্ট প্রকাশ হয়েছে: "+l.title,time:"এখন"});saveDB();toast("পোস্ট প্রকাশ হয়েছে 🎉");go("#/listing/"+l.id)}
+function startChat(listingId){if(needLogin("#/listing/"+listingId))return;const l=DB.listings.find(x=>x.id===listingId);
+let th=DB.messages.find(m=>m.listing===listingId&&m.buyer===me().id);
+if(!th){th={id:"m"+Date.now(),listing:listingId,buyer:me().id,seller:l.seller,msgs:[{from:me().id,text:"আসসালামু আলাইকুম, এটা কি এখনো আছে?"}]};DB.messages.push(th);saveDB()}
+go("#/chat/"+th.id)}
+function messages(){if(needLogin("#/messages"))return;const mine=DB.messages.filter(m=>m.buyer===me().id||m.seller===me().id);
+shell("messages",`<h1 style="margin:4px 0 14px">💬 ${t("messages")}</h1>${mine.length?mine.map(m=>{const l=DB.listings.find(x=>x.id===m.listing)||{};const other=userById(m.buyer===me().id?m.seller:m.buyer);const last=m.msgs[m.msgs.length-1];
+return `<button class="thread" onclick="go('#/chat/${m.id}')"><div class="avatar">${esc((other.name||"S")[0])}</div><div style="flex:1"><b>${esc(other.name)}</b><div class="loc">${esc(l.title||"")}</div><div class="loc">${esc(last?last.text:"")}</div></div><span>›</span></button>`}).join(""):`<div class="empty"><span>💬</span>এখনো কোনো মেসেজ নেই</div>`}`)}
+function chat(id){if(needLogin("#/messages"))return;const th=DB.messages.find(m=>m.id===id);if(!th)return messages();
+const l=DB.listings.find(x=>x.id===th.listing)||{};const other=userById(th.buyer===me().id?th.seller:th.buyer);
+shell("messages",`<button class="ghost" onclick="go('#/messages')">‹ ${t("messages")}</button>
+<div class="seller" style="margin-top:12px"><div class="avatar">${esc((other.name||"S")[0])}</div><div><b>${esc(other.name)}</b><div class="loc">${esc(l.title||"")}</div></div></div>
+<div class="chat">${th.msgs.map(m=>`<div class="bubble ${m.from===me().id?"me":""}">${esc(m.text)}</div>`).join("")}</div>
+<form class="chatBar" onsubmit="sendMsg(event,'${id}')"><input name="text" required placeholder="মেসেজ লিখুন..."><button class="primary">পাঠান</button></form>`)}
+function sendMsg(e,id){e.preventDefault();const th=DB.messages.find(m=>m.id===id);const text=new FormData(e.target).get("text");
+th.msgs.push({from:me().id,text});saveDB();render();
+setTimeout(()=>{th.msgs.push({from:th.buyer===me().id?th.seller:th.buyer,text:"ধন্যবাদ! কল করলেই বিস্তারিত বলবো ইনশাআল্লাহ।"});saveDB();if(location.hash==="#/chat/"+id)render()},900)}
+function profile(){if(needLogin("#/profile"))return;const u=me();const mine=DB.listings.filter(l=>l.seller===u.id);const saved=DB.listings.filter(l=>DB.saved.includes(l.id));
+shell("profile",`<div class="seller"><div class="avatar" style="width:64px;height:64px;font-size:27px">${esc(u.name[0])}</div><div style="flex:1"><b style="font-size:19px">${esc(u.name)}</b><div class="loc">${esc(u.email)}<br>${esc(u.phone||"")}</div></div></div>
+${isAdmin()?`<button class="primary full" style="margin-top:14px;background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="go('#/admin')">🛡️ ${t("admin")}</button>`:""}
+<div class="secHead"><h2>${t("myPosts")} (${bn(mine.length)})</h2><button onclick="go('#/post')">＋ ${t("post")}</button></div>
+${mine.length?`<div class="grid">${mine.map(card).join("")}</div>`:`<div class="empty"><span>📭</span>এখনো পোস্ট করেননি</div>`}
+<div class="secHead"><h2>❤️ ${t("savedPosts")} (${bn(saved.length)})</h2></div>
+${saved.length?`<div class="grid">${saved.map(card).join("")}</div>`:`<div class="empty"><span>🤍</span>সেভ করা পোস্ট নেই</div>`}
+<button class="danger full" style="padding:14px;margin-top:18px" onclick="DB.session=null;saveDB();go('#/');toast('লগআউট হয়েছে')">${t("logout")}</button>`)}
+function notifications(){shell("home",`<h1 style="margin:4px 0 14px">🔔 ${t("notif")}</h1>${DB.notifs.length?DB.notifs.map(n=>`<div class="thread"><div class="avatar">🔔</div><div><b>${esc(n.text)}</b><div class="loc">${esc(n.time)}</div></div></div>`).join(""):`<div class="empty"><span>🔔</span>কোনো নোটিফিকেশন নেই</div>`}`)}
+function admin(){if(!isAdmin()){shell("profile",`<div class="empty"><span>🛡️</span>শুধু অ্যাডমিন (${ADMIN_EMAIL}) এই পেজ দেখতে পারবেন।<br><br><button class="primary" onclick="go('#/login')">লগইন করুন</button></div>`);return}
+shell("profile",`<h1 style="margin:4px 0 6px">🛡️ ${t("admin")}</h1><p class="loc">${ADMIN_EMAIL}</p>
+<div class="stats"><div class="stat"><b>${bn(DB.listings.length)}</b><small>পোস্ট</small></div><div class="stat"><b>${bn(DB.users.length)}</b><small>ইউজার</small></div><div class="stat"><b>${bn(DB.businesses.length)}</b><small>বিজনেস</small></div><div class="stat"><b>${bn(DB.reports.length)}</b><small>রিপোর্ট</small></div></div>
+<div class="secHead"><h2>সব পোস্ট</h2></div>
+${DB.listings.map(l=>`<div class="adminRow"><b>${l.emoji||""} ${esc(l.title)}</b><div class="loc">${t(l.type)} · ${esc(l.loc)} · ${priceTxt(l)} ${l.demo?"· ডেমো":""} ${l.featured?"· ⭐ ফিচার্ড":""}</div>
+<div class="row"><button class="ghost small" onclick="adminToggle('${l.id}','featured')">${l.featured?"ফিচার্ড সরান":"⭐ ফিচার্ড করুন"}</button>
+<button class="ghost small" onclick="adminToggle('${l.id}','demo')">${l.demo?"ডেমো সরান":"ডেমো করুন"}</button>
+<button class="danger small" onclick="adminDelete('${l.id}')">🗑️ মুছুন</button></div></div>`).join("")}
+<div class="secHead"><h2>ইউজার</h2></div>
+${DB.users.map(u=>`<div class="adminRow"><b>${esc(u.name)}</b><div class="loc">${esc(u.email)} ${u.blocked?"· 🚫 ব্লক":""}</div>
+${u.email!==ADMIN_EMAIL?`<div class="row"><button class="${u.blocked?"ghost":"danger"} small" onclick="adminBlock('${u.id}')">${u.blocked?"ব্লক তুলুন":"🚫 ব্লক করুন"}</button></div>`:""}</div>`).join("")}
+<div class="secHead"><h2>রিপোর্ট (${bn(DB.reports.length)})</h2></div>
+${DB.reports.length?DB.reports.map(r=>{const l=DB.listings.find(x=>x.id===r.listing);return `<div class="adminRow"><b>${esc(l?l.title:r.listing)}</b><div class="loc">রিপোর্ট করেছেন ${esc(userById(r.by).name)}</div></div>`}).join(""):`<div class="empty"><span>✅</span>কোনো রিপোর্ট নেই</div>`}`)}
+function adminToggle(id,k){const l=DB.listings.find(x=>x.id===id);l[k]=!l[k];saveDB();render();toast("হয়ে গেছে")}
+function adminDelete(id){if(!confirm("পোস্টটা মুছে ফেলবেন?"))return;DB.listings=DB.listings.filter(x=>x.id!==id);saveDB();render();toast("মুছে ফেলা হয়েছে")}
+function adminBlock(id){const u=DB.users.find(x=>x.id===id);u.blocked=!u.blocked;saveDB();render();toast(u.blocked?"ব্লক করা হয়েছে":"ব্লক তোলা হয়েছে")}
+function render(){const h=location.hash||"#/";const path=h.slice(2).split("?")[0];const parts=path.split("/");
+if(path===""||path==="/")home();
+else if(parts[0]==="explore")explore();
+else if(parts[0]==="listing")listing(parts[1]);
+else if(parts[0]==="businesses")businesses();
+else if(parts[0]==="business")business(parts[1]);
+else if(parts[0]==="post")postForm();
+else if(parts[0]==="messages")messages();
+else if(parts[0]==="chat")chat(parts[1]);
+else if(parts[0]==="profile")profile();
+else if(parts[0]==="login")auth("login");
+else if(parts[0]==="register")auth("register");
+else if(parts[0]==="forgot")forgot();
+else if(parts[0]==="notifications")notifications();
+else if(parts[0]==="admin")admin();
+else home()}
+addEventListener("hashchange",render);render();
+</script>
+</body></html>

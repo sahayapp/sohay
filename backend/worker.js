@@ -8,13 +8,13 @@ async function authUser(req,env){const a=req.headers.get("Authorization")||"";if
  try{const[h,p,s]=a.slice(7).split(".");const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(env.JWT_SECRET||"change-me"),{name:"HMAC",hash:"SHA-256"},false,["verify"]);
  const ok=await crypto.subtle.verify("HMAC",k,Uint8Array.from(atob(s),c=>c.charCodeAt(0)),new TextEncoder().encode(h+"."+p));if(!ok)return null;
  const payload=JSON.parse(atob(p));if(payload.exp<Date.now())return null;
- return await env.DB.prepare("SELECT id,name,email,phone,blocked,public_id,balance,verified FROM users WHERE id=?").bind(payload.sub).first()}catch{return null}}
+ return await env.DB.prepare("SELECT id,name,email,phone,address,blocked,public_id,balance,verified FROM users WHERE id=?").bind(payload.sub).first()}catch{return null}}
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const pubId=()=>"SH-"+Math.floor(100000+Math.random()*900000);
 let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  for(const q of["ALTER TABLE listings ADD COLUMN status TEXT DEFAULT 'approved'","ALTER TABLE listings ADD COLUMN ad_until INTEGER DEFAULT 0",
  "ALTER TABLE listings ADD COLUMN business_id TEXT","ALTER TABLE users ADD COLUMN public_id TEXT","ALTER TABLE users ADD COLUMN balance INTEGER DEFAULT 0",
- "ALTER TABLE users ADD COLUMN verified INTEGER DEFAULT 0","ALTER TABLE notifs ADD COLUMN is_read INTEGER DEFAULT 0",
+ "ALTER TABLE users ADD COLUMN verified INTEGER DEFAULT 0","ALTER TABLE users ADD COLUMN address TEXT","ALTER TABLE notifs ADD COLUMN is_read INTEGER DEFAULT 0",
  "ALTER TABLE businesses ADD COLUMN verified INTEGER DEFAULT 0","ALTER TABLE businesses ADD COLUMN status TEXT DEFAULT 'active'",
  "CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY,listing_id TEXT,user_id TEXT,hours INTEGER,price INTEGER,status TEXT DEFAULT 'pending',payment_status TEXT DEFAULT 'coming_soon',starts_at INTEGER,expires_at INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS wallet_tx(id TEXT PRIMARY KEY,user_id TEXT,amount INTEGER,kind TEXT,note TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
@@ -68,18 +68,20 @@ const url=new URL(req.url),path=url.pathname,body=req.method==="GET"?{}:await re
 const user=await authUser(req,env);
 try{await migrate(env);
  if(path==="/api/register"&&req.method==="POST"){
-  if(!body.name||!body.email||String(body.pass||"").length<6)return json({error:"নাম, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"},400);
-  if(!/^01[3-9]\d{8}$/.test(String(body.phone||"").replace(/[\s-]/g,"")))return json({error:"সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)"},400);
-  if(await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(String(body.email).toLowerCase()).first())return json({error:"এই ইমেইলে অ্যাকাউন্ট আছে, লগইন করুন"},409);
-  const salt=id();const u={id:id(),name:body.name,email:String(body.email).toLowerCase(),phone:String(body.phone).replace(/[\s-]/g,""),public_id:pubId(),balance:0,verified:0};
+  const name=String(body.name||"").trim(),address=String(body.address||"").trim(),email=String(body.email||"").trim().toLowerCase(),phone=String(body.phone||"").replace(/[\s-]/g,"");
+  if(name.length<2||address.length<5||!phone||!email||String(body.pass||"").length<6)return json({error:"নাম, ঠিকানা, ফোন, ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড — সবই বাধ্যতামূলক"},400);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"সঠিক ইমেইল দিন"},400);
+  if(!/^01[3-9]\d{8}$/.test(phone))return json({error:"সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)"},400);
+  if(await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first())return json({error:"এই ইমেইলে অ্যাকাউন্ট আছে, লগইন করুন"},409);
+  const salt=id();const u={id:id(),name,email,phone,address,public_id:pubId(),balance:0,verified:0};
   u.verified=isAdmin(u,env)?1:0;
-  await env.DB.prepare("INSERT INTO users(id,name,email,pass_hash,salt,phone,public_id,balance,verified) VALUES(?,?,?,?,?,?,?,?,?)").bind(u.id,u.name,u.email,await hash(body.pass,salt),salt,u.phone,u.public_id,0,u.verified).run();
+  await env.DB.prepare("INSERT INTO users(id,name,email,pass_hash,salt,phone,address,public_id,balance,verified) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(u.id,u.name,u.email,await hash(body.pass,salt),salt,u.phone,u.address,u.public_id,0,u.verified).run();
   await ensureAdminThread(env,u.id);await notify(env,u.id,"Sohay-তে স্বাগতম! আপনার আইডি: "+u.public_id);
   return json({token:await sign(env,{sub:u.id,exp:Date.now()+30*864e5}),user:u,admin:isAdmin(u,env)})}
  if(path==="/api/login"&&req.method==="POST"){const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(String(body.email).toLowerCase()).first();
   if(!u||u.pass_hash!==await hash(body.pass,u.salt))return json({error:"ইমেইল বা পাসওয়ার্ড মেলেনি"},401);
   if(u.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
-  await ensureAdminThread(env,u.id);return json({token:await sign(env,{sub:u.id,exp:Date.now()+30*864e5}),user:{id:u.id,name:u.name,email:u.email,phone:u.phone,public_id:u.public_id,balance:u.balance||0,verified:u.verified||0},admin:isAdmin(u,env)})}
+  await ensureAdminThread(env,u.id);return json({token:await sign(env,{sub:u.id,exp:Date.now()+30*864e5}),user:{id:u.id,name:u.name,email:u.email,phone:u.phone,address:u.address||"",public_id:u.public_id,balance:u.balance||0,verified:u.verified||0},admin:isAdmin(u,env)})}
  // Forgot password: no email sender on free plan -> admin-assisted secure token.
  if(path==="/api/forgot"&&req.method==="POST"){const email=String(body.email||"").toLowerCase();
   const u=email?await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first():null;
@@ -304,7 +306,7 @@ try{await migrate(env);
  if(path.startsWith("/api/admin/")){if(!isAdmin(user,env))return json({error:"admin only"},403);
   if(path==="/api/admin/stats"){const c=async q=>(await env.DB.prepare(q).first()).c;
    return json({listings:await c("SELECT COUNT(*) c FROM listings"),users:await c("SELECT COUNT(*) c FROM users"),businesses:await c("SELECT COUNT(*) c FROM businesses"),reports:await c("SELECT COUNT(*) c FROM reports"),pending:await c("SELECT COUNT(*) c FROM listings WHERE status='pending'"),ads:await c("SELECT COUNT(*) c FROM ads WHERE status='pending'"),balance:await c("SELECT COALESCE(SUM(balance),0) c FROM users")})}
-  if(path==="/api/admin/users"){const{results}=await env.DB.prepare("SELECT id,name,email,phone,blocked,public_id,balance,verified,created_at FROM users ORDER BY created_at DESC").all();return json(results)}
+  if(path==="/api/admin/users"){const{results}=await env.DB.prepare("SELECT id,name,email,phone,address,blocked,public_id,balance,verified,created_at FROM users ORDER BY created_at DESC").all();return json(results)}
   if(path==="/api/admin/verify"&&req.method==="POST"){await env.DB.prepare("UPDATE users SET verified=? WHERE id=?").bind(body.verified?1:0,body.userId).run();
    await notify(env,body.userId,body.verified?"আপনার অ্যাকাউন্টে ব্লু টিক দেওয়া হয়েছে":"ব্লু টিক সরানো হয়েছে");return json({ok:true})}
   if(path==="/api/admin/recharge"&&req.method==="POST"){const amt=Math.floor(+body.amount||0);if(amt<=0)return json({error:"সঠিক পরিমাণ দিন"},400);

@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT,email TEXT UNIQUE,pass_hash TEXT,salt TEXT,phone TEXT,blocked INTEGER DEFAULT 0,public_id TEXT,balance INTEGER DEFAULT 0,verified INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT,email TEXT UNIQUE,pass_hash TEXT,salt TEXT,phone TEXT,address TEXT,blocked INTEGER DEFAULT 0,public_id TEXT,balance INTEGER DEFAULT 0,verified INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS listings(id TEXT PRIMARY KEY,type TEXT,cat TEXT,title TEXT,price INTEGER,unit TEXT,loc TEXT,desc TEXT,seller TEXT,phone TEXT,emoji TEXT,image_key TEXT,image_keys TEXT,demo INTEGER DEFAULT 0,featured INTEGER DEFAULT 0,status TEXT DEFAULT 'approved',ad_until INTEGER DEFAULT 0,business_id TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS businesses(id TEXT PRIMARY KEY,name TEXT,cat TEXT,loc TEXT,desc TEXT,phone TEXT,email TEXT,address TEXT,emoji TEXT,demo INTEGER DEFAULT 0,owner TEXT,verified INTEGER DEFAULT 0,status TEXT DEFAULT 'active');
 CREATE TABLE IF NOT EXISTS messages(id TEXT PRIMARY KEY,listing TEXT,buyer TEXT,seller TEXT,msgs TEXT DEFAULT '[]',created_at TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -32,3 +32,5 @@ CREATE TABLE IF NOT EXISTS blood_donors(id TEXT PRIMARY KEY,user_id TEXT,name TE
 CREATE TABLE IF NOT EXISTS exam_results(id TEXT PRIMARY KEY,title TEXT,board TEXT,year TEXT,link TEXT,info TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS free_courses(id TEXT PRIMARY KEY,title TEXT,provider TEXT,category TEXT,link TEXT,desc TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 -- blood_donors: only self-submitted with consent, admin approval before public; never scrape personal data.
+
+-- users extra: address (worker auto-migrates; mandatory on register)

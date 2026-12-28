@@ -88,7 +88,7 @@ const relTime=ts=>{if(!ts)return"";const m=Math.max(0,(Date.now()-new Date(Strin
  return m<2?"এইমাত্র":m<60?bn(Math.floor(m))+" মিনিট আগে":m<1440?bn(Math.floor(m/60))+" ঘণ্টা আগে":bn(Math.floor(m/1440))+" দিন আগে"};
 const mapListing=l=>({...l,price:+l.price||0,demo:!!l.demo,featured:!!l.featured,time:l.time||relTime(l.created_at),
  image:l.image_key?API_BASE+"/img/"+l.image_key:"",status:l.status||"approved",ad_until:+l.ad_until||0});
-async function loadRemote(){try{
+async function loadRemote(){if(!TOKEN){DB.listings=DB.listings.filter(isPublic);saveDB()}try{
  const [listings,businesses]=await Promise.all([api("/api/listings"),api("/api/businesses")]);
  if(Array.isArray(listings))DB.listings=listings.map(mapListing);
  if(Array.isArray(businesses)&&businesses.length)DB.businesses=businesses.map(b=>({...b,demo:!!b.demo}));
@@ -110,6 +110,9 @@ async function loadRemote(){try{
 }catch(e){console.warn("API offline, showing cached/demo",e)}}
 const me=()=>ME||DB.users.find(u=>u.id===DB.session)||null;
 const isAdmin=()=>me()&&me().email.toLowerCase()===ADMIN_EMAIL;
+const isPublic=l=>!l.status||l.status==="approved";
+const publicListings=()=>DB.listings.filter(isPublic);
+const canSee=l=>isPublic(l)||(me()&&(l.seller===me().id||isAdmin()));
 const userById=id=>DB.users.find(u=>u.id===id)||{name:"Sohay ইউজার",joined:""};
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2400)}
 function go(h){location.hash=h}
@@ -128,7 +131,7 @@ window.scrollTo(0,0)}
 function setLang(l){lang=l;localStorage.setItem("sohay_lang",l);render()}
 function sec(title,items,link){return items.length?`<div class="secHead"><h2>${title}</h2><button onclick="go('${link}')">${t("seeAll")} ›</button></div><div class="grid">${items.slice(0,4).map(card).join("")}</div>`:""}
 function home(){const q=new URLSearchParams(location.hash.split("?")[1]||"");const loc=q.get("loc")||"";
-const list=DB.listings.filter(l=>!loc||l.loc===loc);
+const list=publicListings().filter(l=>!loc||l.loc===loc);
 shell("home",`<section class="hero"><h1>${t("hero")}</h1><p>${t("heroSub")}</p>
 <form class="search" onsubmit="event.preventDefault();go('#/explore?q='+encodeURIComponent(this.q.value))"><input name="q" placeholder="${t("search")}"><button>🔍</button></form>
 <div class="areaRow"><select onchange="go(this.value?'#/?loc='+encodeURIComponent(this.value):'#/')"><option value="">📍 ${t("allAreas")}</option>${divisions.map(d=>`<option value="${d}" ${loc===d?"selected":""}>${trLoc(d)}</option>`).join("")}</select></div></section>
@@ -142,7 +145,7 @@ ${sec(t("jobs"),list.filter(l=>l.type==="job"),"#/explore?type=job")}
 <section class="cta"><h2>${t("freePost")}</h2><div>${t("sellCta")}</div><button onclick="go('#/post')">${t("post")} ＋</button></section>`)}
 function explore(){const q=new URLSearchParams(location.hash.split("?")[1]||"");
 let type=q.get("type")||"all",query=(q.get("q")||"").toLowerCase(),cat=q.get("cat")||"",loc=q.get("loc")||"",min=+q.get("min")||0,max=+q.get("max")||0,sort=q.get("sort")||"new";
-let list=DB.listings.filter(l=>(type==="all"||l.type===type)&&(!query||(l.title+l.desc+l.cat).toLowerCase().includes(query))&&(!cat||l.cat===cat)&&(!loc||l.loc===loc)&&(!min||l.price>=min)&&(!max||l.price<=max));
+let list=publicListings().filter(l=>(type==="all"||l.type===type)&&(!query||(l.title+l.desc+l.cat).toLowerCase().includes(query))&&(!cat||l.cat===cat)&&(!loc||l.loc===loc)&&(!min||l.price>=min)&&(!max||l.price<=max));
 if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);
 const upd=(k,v)=>{const p=new URLSearchParams(location.hash.split("?")[1]||"");v?p.set(k,v):p.delete(k);go("#/explore?"+p)};
 window._upd=upd;
@@ -159,7 +162,7 @@ shell("explore",`<h1 style="margin:4px 0 14px">${t("explore")}</h1>
 <p style="font-weight:850;color:#52746d">${bn(list.length)}${t("found")}</p>
 ${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><span>🔎</span>${t("noPost")}<br><br><button class="primary" onclick="go('#/explore')">${t("seeAllPosts")}</button></div>`}`)}
 function needLogin(next){if(me())return false;go("#/login?next="+encodeURIComponent(next));toast(t("loginFirst"));return true}
-function listing(id){const l=DB.listings.find(x=>x.id===id);if(!l)return shell("explore",`<div class="empty"><span>😕</span>${t("noPost")}</div>`);
+function listing(id){const l=DB.listings.find(x=>x.id===id);if(!l||!canSee(l))return shell("explore",`<div class="empty"><span>😕</span>${t("noPost")}</div>`);
 const s=userById(l.seller),saved=DB.saved.includes(l.id);
 shell("explore",`<div class="topBtns"><button class="ghost" onclick="history.back()">‹ ${t("back")}</button><button class="ghost" onclick="sharePost('${l.id}')">↗ ${t("share")}</button><button class="ghost" onclick="toggleSave('${l.id}')">${saved?"❤️":"🤍"} ${t("save")}</button></div>
 <div class="detailThumb" style="background:${grads[2]};overflow:hidden">${l.image?`<img src="${esc(l.image)}" alt="" style="width:100%;height:100%;object-fit:cover">`:l.emoji||icons[l.type]}${l.demo?`<span class="pill">${t("demo")}</span>`:""}${isAd(l)?`<span class="pill ad">📣 ${t("ad")}</span>`:""}${statusPill(l)}</div>
@@ -170,7 +173,7 @@ shell("explore",`<div class="topBtns"><button class="ghost" onclick="history.bac
 <div class="actions"><a class="call" href="tel:${esc(l.phone)}">📞 ${t("call")}</a><a class="wa" target="_blank" href="https://wa.me/88${esc(l.phone)}">WhatsApp</a><button class="msg" onclick="startChat('${l.id}')">💬 ${t("message")}</button></div>
 ${me()&&(l.seller===me().id||isAdmin())?`<div class="topBtns" style="margin-top:14px"><button class="ghost" onclick="go('#/edit/${l.id}')">✏️ ${t("edit")}</button><button class="ghost" onclick="go('#/promote/${l.id}')">📣 ${t("promote")}</button><button class="danger" onclick="deletePost('${l.id}')">🗑️ ${t("del")}</button></div>`:""}
 <button class="danger full" onclick="reportPost('${l.id}')">⚠️ ${t("report")}</button>
-${sec(t("related"),DB.listings.filter(x=>x.id!==l.id&&x.type===l.type),"#/explore?type="+l.type)}`)}
+${sec(t("related"),publicListings().filter(x=>x.id!==l.id&&x.type===l.type),"#/explore?type="+l.type)}`)}
 function sharePost(id){const url=location.href;if(navigator.share)navigator.share({title:"Sohay",url});else{navigator.clipboard&&navigator.clipboard.writeText(url);toast(lang==="en"?"Link copied":"লিংক কপি হয়েছে")}}
 async function toggleSave(id){if(needLogin("#/listing/"+id))return;try{const r=await api("/api/saved",{method:"POST",body:JSON.stringify({listingId:id})});
  DB.saved=r.saved?[...new Set([...DB.saved,id])]:DB.saved.filter(x=>x!==id);saveDB();render();toast(t("saved"))}catch(e){toast(e.message)}}
@@ -188,7 +191,7 @@ shell("explore",`<button class="ghost" onclick="history.back()">‹ ${t("back")}
 <p class="loc">${esc(trCat(b.cat))} · 📍 ${esc(trLoc(b.loc))}</p><p style="line-height:1.7">${esc(b.desc)}</p>
 <p>🏠 ${esc(b.address)}<br>✉️ ${esc(b.email)}</p>
 <div class="actions"><a class="call" href="tel:${esc(b.phone)}">📞 ${t("call")}</a><a class="wa" target="_blank" href="https://wa.me/88${esc(b.phone)}">WhatsApp</a><a class="msg" href="mailto:${esc(b.email)}">✉️ ${t("email")}</a></div>
-${sec(t("bizPosts"),DB.listings.filter(l=>l.seller===b.owner),"#/explore")}`)}
+${sec(t("bizPosts"),publicListings().filter(l=>l.seller===b.owner),"#/explore")}`)}
 function auth(mode){const q=new URLSearchParams(location.hash.split("?")[1]||"");const next=q.get("next")||"#/profile";
 shell("profile",`<div style="text-align:center;padding:18px 0"><div class="logoMark" style="width:72px;height:72px;border-radius:24px;font-size:42px;margin:auto">S</div><h1>${mode==="register"?t("register"):t("login")}</h1><p class="loc">Sohay | সহায়</p></div>
 <form class="form" onsubmit="doAuth(event,'${mode}','${esc(next)}')">
@@ -276,7 +279,7 @@ async function sendMsg(e,id){e.preventDefault();const text=new FormData(e.target
   const m={...th,msgs:typeof th.msgs==="string"?JSON.parse(th.msgs||"[]"):th.msgs};
   DB.messages=DB.messages.map(x=>x.id===id?m:x);saveDB();render();
  }catch(err){toast(err.message)}}
-function profile(){if(needLogin("#/profile"))return;const u=me();const mine=DB.listings.filter(l=>l.seller===u.id);const saved=DB.listings.filter(l=>DB.saved.includes(l.id));
+function profile(){if(needLogin("#/profile"))return;const u=me();const mine=DB.listings.filter(l=>l.seller===u.id);const saved=DB.listings.filter(l=>DB.saved.includes(l.id)&&canSee(l));
 shell("profile",`<div class="seller"><div class="avatar" style="width:64px;height:64px;font-size:27px">${esc(u.name[0])}</div><div style="flex:1"><b style="font-size:19px">${esc(u.name)}</b><div class="loc">${esc(u.email)}<br>${esc(u.phone||"")}</div></div></div>
 ${isAdmin()?`<button class="primary full" style="margin-top:14px;background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="go('#/admin')">🛡️ ${t("admin")}</button>`:""}
 <div class="secHead"><h2>${t("myPosts")} (${bn(mine.length)})</h2><button onclick="go('#/post')">＋ ${t("post")}</button></div>
@@ -286,7 +289,7 @@ ${mine.length?mine.map(l=>`<div class="adminRow"><b>${l.emoji||""} ${esc(l.title
 ${(DB.myAds||[]).length?DB.myAds.map(a=>`<div class="adminRow"><b>${esc(a.title||"")}</b><div class="loc">${bn(a.hours)} ${t("hours")} · ৳${bn(a.price)} · ${a.status==="approved"?"✅ "+t("active")+" · "+t("expires")+": "+new Date(a.expires_at).toLocaleString(lang==="en"?"en-GB":"bn-BD"):"⏳ "+t("pending")}</div></div>`).join(""):`<div class="empty"><span>📣</span>—</div>`}
 <div class="secHead"><h2>❤️ ${t("savedPosts")} (${bn(saved.length)})</h2></div>
 ${saved.length?`<div class="grid">${saved.map(card).join("")}</div>`:`<div class="empty"><span>🤍</span>${t("noSaved")}</div>`}
-<button class="danger full" style="padding:14px;margin-top:18px" onclick="TOKEN='';ME=null;DB.session=null;localStorage.removeItem('sohay_token');localStorage.removeItem('sohay_user');saveDB();go('#/');toast(lang==='en'?'Logged out':'লগআউট হয়েছে')">${t("logout")}</button>`)}
+<button class="danger full" style="padding:14px;margin-top:18px" onclick="DB.listings=DB.listings.filter(isPublic);saveDB();TOKEN='';ME=null;DB.session=null;localStorage.removeItem('sohay_token');localStorage.removeItem('sohay_user');saveDB();go('#/');toast(lang==='en'?'Logged out':'লগআউট হয়েছে')">${t("logout")}</button>`)}
 function notifications(){shell("home",`<h1 style="margin:4px 0 14px">🔔 ${t("notif")}</h1>${DB.notifs.length?DB.notifs.map(n=>`<div class="thread"><div class="avatar">🔔</div><div><b>${esc(n.text)}</b><div class="loc">${esc(n.time)}</div></div></div>`).join(""):`<div class="empty"><span>🔔</span>${t("noNotif")}</div>`}`)}
 function adminRow(l,extra=""){return `<div class="adminRow"><b>${l.emoji||""} ${esc(l.title)}</b><div class="loc">${t(l.type)} · ${esc(trLoc(l.loc))} · ${priceTxt(l)} ${l.demo?"· "+t("demo"):""} ${l.featured?"· ⭐":""} ${isAd(l)?"· 📣 "+t("ad"):""} · ${l.status==="pending"?"⏳ "+t("pending"):l.status==="rejected"?"🚫 "+t("rejected"):"✅ "+t("approved")}</div>
 <div class="row">${extra}<button class="ghost small" onclick="go('#/edit/${l.id}')">✏️ ${t("edit")}</button>

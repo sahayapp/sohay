@@ -28,7 +28,12 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "CREATE TABLE IF NOT EXISTS exam_results(id TEXT PRIMARY KEY,title TEXT,board TEXT,year TEXT,link TEXT,info TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "ALTER TABLE users ADD COLUMN district TEXT","ALTER TABLE users ADD COLUMN thana TEXT","ALTER TABLE users ADD COLUMN area TEXT","ALTER TABLE users ADD COLUMN email_verified INTEGER DEFAULT 0","ALTER TABLE users ADD COLUMN profile_complete INTEGER DEFAULT 1",
  "CREATE TABLE IF NOT EXISTS email_codes(id TEXT PRIMARY KEY,email TEXT,code_hash TEXT,code_plain TEXT,purpose TEXT,payload TEXT,expires_at INTEGER,attempts INTEGER DEFAULT 0,used INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
- "CREATE TABLE IF NOT EXISTS free_courses(id TEXT PRIMARY KEY,title TEXT,provider TEXT,category TEXT,link TEXT,desc TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)"])
+ "CREATE TABLE IF NOT EXISTS free_courses(id TEXT PRIMARY KEY,title TEXT,provider TEXT,category TEXT,link TEXT,desc TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
+ "CREATE TABLE IF NOT EXISTS analytics_visits(session_id TEXT PRIMARY KEY,visitor_id TEXT,user_id TEXT,day TEXT,created_at INTEGER)",
+ "CREATE TABLE IF NOT EXISTS analytics_presence(visitor_id TEXT PRIMARY KEY,session_id TEXT,user_id TEXT,first_seen INTEGER,last_seen INTEGER,day TEXT)",
+ "CREATE INDEX IF NOT EXISTS idx_analytics_visits_day ON analytics_visits(day)",
+ "CREATE INDEX IF NOT EXISTS idx_analytics_visits_visitor ON analytics_visits(visitor_id)",
+ "CREATE INDEX IF NOT EXISTS idx_analytics_presence_seen ON analytics_presence(last_seen)"])
  try{await env.DB.prepare(q).run()}catch(e){}
  try{const{results}=await env.DB.prepare("SELECT id,email FROM users WHERE public_id IS NULL OR public_id=''").all();
   for(const u of results)await env.DB.prepare("UPDATE users SET public_id=?,verified=CASE WHEN email=? THEN 1 ELSE COALESCE(verified,0) END,balance=COALESCE(balance,0) WHERE id=?").bind(pubId(),(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase(),u.id).run()}catch(e){}}
@@ -49,6 +54,8 @@ async function notify(env,uid,text){if(!uid)return;try{await env.DB.prepare("INS
   if(th){const msgs=JSON.parse(th.msgs||"[]");msgs.push({from:aid,text});await env.DB.prepare("UPDATE messages SET msgs=? WHERE id=?").bind(JSON.stringify(msgs),th.id).run()}}}catch(e){}}
 async function adminId(env){const a=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind((env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase()).first();return a?a.id:null}
 const isAdmin=(u,env)=>u&&u.email.toLowerCase()===(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase();
+const POST_SUBCATS={product:["মোবাইল","ইলেকট্রনিক্স","ফ্যাশন","আসবাব","যানবাহন","বাসা ও জীবন","বাসা ভাড়া","সৌন্দর্য","খাবার","অন্যান্য"],service:["মেরামত","টিউশন","শিক্ষা","স্বাস্থ্য","সৌন্দর্য","পরিষ্কার","পরিবহন","ডিজাইন","ডেলিভারি","অন্যান্য"],job:["বিক্রয়","ডেলিভারি","শিক্ষা","স্বাস্থ্য","খাবার","পরিবহন","ডিজাইন","অফিস","অন্যান্য"],task:["মেরামত","পরিবহন","পরিষ্কার","ডেলিভারি","ডিজাইন","শিক্ষা","অন্যান্য"],business:["খাবার","ফ্যাশন","মোবাইল","ইলেকট্রনিক্স","সৌন্দর্য","স্বাস্থ্য","শিক্ষা","মেরামত","বাসা ও জীবন","অন্যান্য"]};
+const validPostCat=(type,cat)=>!!(POST_SUBCATS[type]&&POST_SUBCATS[type].includes(cat));
 
 
 const DISTRICTS64=["বাগেরহাট","বান্দরবান","বরগুনা","বরিশাল","ভোলা","বগুড়া","ব্রাহ্মণবাড়িয়া","চাঁদপুর","চাঁপাইনবাবগঞ্জ","চট্টগ্রাম","চুয়াডাঙ্গা","কক্সবাজার","কুমিল্লা","ঢাকা","দিনাজপুর","ফরিদপুর","ফেনী","গাইবান্ধা","গাজীপুর","গোপালগঞ্জ","হবিগঞ্জ","জামালপুর","যশোর","ঝালকাঠি","ঝিনাইদহ","জয়পুরহাট","খাগড়াছড়ি","খুলনা","কিশোরগঞ্জ","কুড়িগ্রাম","কুষ্টিয়া","লক্ষ্মীপুর","লালমনিরহাট","মাদারীপুর","মাগুরা","মানিকগঞ্জ","মেহেরপুর","মৌলভীবাজার","মুন্সীগঞ্জ","ময়মনসিংহ","নওগাঁ","নারায়ণগঞ্জ","নরসিংদী","নাটোর","নেত্রকোণা","নীলফামারী","নোয়াখালী","পাবনা","পঞ্চগড়","পটুয়াখালী","পিরোজপুর","রাজবাড়ী","রাজশাহী","রাঙ্গামাটি","রংপুর","সাতক্ষীরা","শরীয়তপুর","শেরপুর","সিরাজগঞ্জ","সুনামগঞ্জ","সিলেট","টাঙ্গাইল","ঠাকুরগাঁও","নড়াইল"];
@@ -82,6 +89,26 @@ const normStock=(b,old={})=>{let qty=b.stock_qty===undefined?old.stock_qty:b.sto
  return{stock_status:st,stock_qty:qty,size:String(b.size===undefined?(old.size||""):b.size||"").trim().slice(0,60)}};
 const profileDone=u=>u.email==="sahayapp.global@gmail.com"||u.profile_complete===1||!!(u.district&&u.thana&&u.area)||!!(u.address&&u.address.length>=5&&u.profile_complete!==0);
 
+// Analytics: random visitor/session IDs only (no IP/user-agent stored). Day = Asia/Dhaka (UTC+6).
+const dhakaDay=(now=Date.now())=>new Date(now+6*3600e3).toISOString().slice(0,10);
+const cleanAnId=v=>{v=String(v||"").trim();return /^[A-Za-z0-9_-]{8,64}$/.test(v)?v:""};
+async function recordAnalytics(env,body,user){
+ const visitorId=cleanAnId(body.visitorId||body.visitor_id),sessionId=cleanAnId(body.sessionId||body.session_id);
+ if(!visitorId||!sessionId)return null;
+ const now=Date.now(),day=dhakaDay(now),uid=user?user.id:null;
+ // One visit per browser session (refresh/new tab session counts again; heartbeat repeats do not).
+ await env.DB.prepare("INSERT OR IGNORE INTO analytics_visits(session_id,visitor_id,user_id,day,created_at) VALUES(?,?,?,?,?)").bind(sessionId,visitorId,uid,day,now).run();
+ await env.DB.prepare("INSERT INTO analytics_presence(visitor_id,session_id,user_id,first_seen,last_seen,day) VALUES(?,?,?,?,?,?) ON CONFLICT(visitor_id) DO UPDATE SET session_id=excluded.session_id,user_id=COALESCE(excluded.user_id,analytics_presence.user_id),last_seen=excluded.last_seen,day=excluded.day").bind(visitorId,sessionId,uid,now,now,day).run();
+ try{await env.DB.prepare("DELETE FROM analytics_presence WHERE last_seen<?").bind(now-864e5).run()}catch(e){}
+ return{ok:true,day,onlineWindowSeconds:90}}
+async function analyticsStats(env){
+ const now=Date.now(),day=dhakaDay(now),c=async(q,...a)=>(await env.DB.prepare(q).bind(...a).first()).c;
+ return{totalVisits:await c("SELECT COUNT(*) c FROM analytics_visits"),
+  todayVisits:await c("SELECT COUNT(*) c FROM analytics_visits WHERE day=?",day),
+  onlineNow:await c("SELECT COUNT(*) c FROM analytics_presence WHERE last_seen>=?",now-90e3),
+  uniqueVisitors:await c("SELECT COUNT(DISTINCT visitor_id) c FROM analytics_visits"),
+  todayUniqueVisitors:await c("SELECT COUNT(DISTINCT visitor_id) c FROM analytics_visits WHERE day=?",day),
+  day,onlineWindowSeconds:90,updatedAt:now}}
 const DEMO_LISTINGS=[
 ["l1","product","মোবাইল","iPhone 13 128GB — ভালো অবস্থা",45000,"","ঢাকা","ব্যাটারি হেলথ ৮৯%, বক্স-চার্জারসহ।","demo1","01711000001","📱",1],
 ["l2","product","আসবাব","কাঠের সোফা সেট (৫ সিট)",28500,"","ঢাকা","সেগুন কাঠের মজবুত সোফা সেট।","demo2","01711000002","🛋️",0],
@@ -101,6 +128,8 @@ export default{async fetch(req,env){if(req.method==="OPTIONS")return new Respons
 const url=new URL(req.url),path=url.pathname,body=req.method==="GET"?{}:await req.json().catch(()=>({}));
 const user=await authUser(req,env);
 try{await migrate(env);
+ if((path==="/api/analytics/visit"||path==="/api/analytics/heartbeat")&&req.method==="POST"){
+  const r=await recordAnalytics(env,body,user);if(!r)return json({error:"visitorId/sessionId required"},400);return json(r)}
  if(path==="/api/register/start"&&req.method==="POST"){
   const mode=body.mode==="quick"?"quick":"full";
   const name=String(body.name||"").trim(),district=String(body.district||"").trim(),thana=String(body.thana||"").trim(),area=String(body.area||"").trim();
@@ -189,8 +218,10 @@ try{await migrate(env);
    const{results}=await env.DB.prepare("SELECT l.*,u.name seller_name,u.verified seller_verified FROM listings l LEFT JOIN users u ON u.id=l.seller ORDER BY (l.status='pending') DESC,created_at DESC LIMIT 300").all();return json(results)}
   const{results}=await env.DB.prepare("SELECT l.*,u.name seller_name,u.verified seller_verified FROM listings l LEFT JOIN users u ON u.id=l.seller WHERE COALESCE(l.status,'approved')='approved' ORDER BY (COALESCE(l.stock_status,'available')<>'available') ASC,(l.ad_until>?) DESC,l.featured DESC,l.created_at DESC LIMIT 200").bind(Date.now()).all();return json(results)}
  if(path==="/api/listings"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(!profileDone(user))return json({error:"পোস্ট করতে আগে নাম ও ঠিকানা (জেলা, থানা, এলাকা) সম্পূর্ণ করুন",code:"PROFILE_INCOMPLETE"},403);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
+  if(!validPostCat(body.type,body.cat))return json({error:"ক্যাটাগরি ও সাব-ক্যাটাগরি বাছুন"},400);
   const status="approved";let bizId=body.business_id||"";
   if(bizId){const b=await env.DB.prepare("SELECT id FROM businesses WHERE id=? AND owner=?").bind(bizId,user.id).first();if(!b)bizId=""}
+  if(body.type==="business"&&!bizId)return json({error:"বিজনেস পোস্টের জন্য আপনার বিজনেস বাছুন"},400);
   const stk=normStock(body);
   const l={id:id(),...body,...stk,seller:user.id,phone:user.phone,status,business_id:bizId};
   await env.DB.prepare("INSERT INTO listings(id,type,cat,title,price,unit,loc,desc,seller,phone,emoji,image_key,image_keys,status,business_id,stock_status,stock_qty,size) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
@@ -200,6 +231,8 @@ try{await migrate(env);
   const l=await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first();
   if(!l)return json({error:"not found"},404);
   if(l.seller!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
+  const newType=body.type!==undefined?body.type:l.type,newCat=body.cat!==undefined?body.cat:l.cat;
+  if(!validPostCat(newType,newCat)&&!(newType===l.type&&newCat===l.cat))return json({error:"ক্যাটাগরি ও সাব-ক্যাটাগরি বাছুন"},400);
   const f=["type","cat","title","price","unit","loc","desc","emoji","image_key","image_keys","phone"];
   const vals=f.map(k=>body[k]!==undefined?body[k]:l[k]);
   const stk=normStock(body,l);
@@ -393,8 +426,9 @@ try{await migrate(env);
  if(path==="/api/courses"&&req.method==="GET"){const{results}=await env.DB.prepare("SELECT * FROM free_courses WHERE COALESCE(active,1)=1 ORDER BY created_at DESC").all();return json(results)}
  // Admin — only sahayapp.global@gmail.com
  if(path.startsWith("/api/admin/")){if(!isAdmin(user,env))return json({error:"admin only"},403);
+  if(path==="/api/admin/analytics")return json(await analyticsStats(env));
   if(path==="/api/admin/stats"){const c=async q=>(await env.DB.prepare(q).first()).c;
-   return json({listings:await c("SELECT COUNT(*) c FROM listings"),users:await c("SELECT COUNT(*) c FROM users"),businesses:await c("SELECT COUNT(*) c FROM businesses"),reports:await c("SELECT COUNT(*) c FROM reports"),pending:await c("SELECT COUNT(*) c FROM listings WHERE status='pending'"),ads:await c("SELECT COUNT(*) c FROM ads WHERE status='pending'"),balance:await c("SELECT COALESCE(SUM(balance),0) c FROM users")})}
+   return json({listings:await c("SELECT COUNT(*) c FROM listings"),users:await c("SELECT COUNT(*) c FROM users"),businesses:await c("SELECT COUNT(*) c FROM businesses"),reports:await c("SELECT COUNT(*) c FROM reports"),pending:await c("SELECT COUNT(*) c FROM listings WHERE status='pending'"),ads:await c("SELECT COUNT(*) c FROM ads WHERE status='pending'"),balance:await c("SELECT COALESCE(SUM(balance),0) c FROM users"),analytics:await analyticsStats(env)})}
   if(path==="/api/admin/users"){const{results}=await env.DB.prepare("SELECT id,name,email,phone,address,district,thana,area,email_verified,profile_complete,blocked,public_id,balance,verified,created_at FROM users ORDER BY created_at DESC").all();return json(results)}
   if(path==="/api/admin/verify"&&req.method==="POST"){await env.DB.prepare("UPDATE users SET verified=? WHERE id=?").bind(body.verified?1:0,body.userId).run();
    await notify(env,body.userId,body.verified?"আপনার অ্যাকাউন্টে ব্লু টিক দেওয়া হয়েছে":"ব্লু টিক সরানো হয়েছে");return json({ok:true})}

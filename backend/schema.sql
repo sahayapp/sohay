@@ -40,3 +40,11 @@ CREATE TABLE IF NOT EXISTS email_codes(id TEXT PRIMARY KEY,email TEXT,code_hash 
 -- users extra (worker auto-migrates): district,thana,area,email_verified,profile_complete
 -- Email sending: set Worker secrets RESEND_API_KEY + EMAIL_FROM (verified domain) -> codes go by email.
 -- Until then delivery='admin': code_plain visible only in admin panel (Settings > Email codes), cleared on use.
+
+-- Analytics (worker auto-migrates): random visitor/session IDs only, no IP/user-agent.
+-- One visit per browser session; presence heartbeat every 30s, online = seen within 90s; day = Asia/Dhaka.
+CREATE TABLE IF NOT EXISTS analytics_visits(session_id TEXT PRIMARY KEY,visitor_id TEXT,user_id TEXT,day TEXT,created_at INTEGER);
+CREATE TABLE IF NOT EXISTS analytics_presence(visitor_id TEXT PRIMARY KEY,session_id TEXT,user_id TEXT,first_seen INTEGER,last_seen INTEGER,day TEXT);
+CREATE INDEX IF NOT EXISTS idx_analytics_visits_day ON analytics_visits(day);
+CREATE INDEX IF NOT EXISTS idx_analytics_visits_visitor ON analytics_visits(visitor_id);
+CREATE INDEX IF NOT EXISTS idx_analytics_presence_seen ON analytics_presence(last_seen);

@@ -33,7 +33,8 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "CREATE TABLE IF NOT EXISTS analytics_presence(visitor_id TEXT PRIMARY KEY,session_id TEXT,user_id TEXT,first_seen INTEGER,last_seen INTEGER,day TEXT)",
  "CREATE INDEX IF NOT EXISTS idx_analytics_visits_day ON analytics_visits(day)",
  "CREATE INDEX IF NOT EXISTS idx_analytics_visits_visitor ON analytics_visits(visitor_id)",
- "CREATE INDEX IF NOT EXISTS idx_analytics_presence_seen ON analytics_presence(last_seen)"])
+ "CREATE INDEX IF NOT EXISTS idx_analytics_presence_seen ON analytics_presence(last_seen)",
+ "CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY,user_id TEXT,p256dh TEXT,auth TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)"])
  try{await env.DB.prepare(q).run()}catch(e){}
  try{const{results}=await env.DB.prepare("SELECT id,email FROM users WHERE public_id IS NULL OR public_id=''").all();
   for(const u of results)await env.DB.prepare("UPDATE users SET public_id=?,verified=CASE WHEN email=? THEN 1 ELSE COALESCE(verified,0) END,balance=COALESCE(balance,0) WHERE id=?").bind(pubId(),(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase(),u.id).run()}catch(e){}}
@@ -52,6 +53,59 @@ async function notify(env,uid,text){if(!uid)return;try{await env.DB.prepare("INS
  const aid=await adminId(env);if(aid&&aid!==uid){await ensureAdminThread(env,uid);
   const th=await env.DB.prepare("SELECT * FROM messages WHERE listing='sohay-admin' AND buyer=?").bind(uid).first();
   if(th){const msgs=JSON.parse(th.msgs||"[]");msgs.push({from:aid,text});await env.DB.prepare("UPDATE messages SET msgs=? WHERE id=?").bind(JSON.stringify(msgs),th.id).run()}}}catch(e){}}
+
+// ---- Web Push (VAPID keys auto-generated once, private key stays in D1 settings, never in repo) ----
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
+const unb64u=t=>Uint8Array.from(atob(t.replaceAll("-","+").replaceAll("_","/")+"=".repeat((4-t.length%4)%4)),c=>c.charCodeAt(0));
+const catBytes=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+async function hkdf(salt,ikm,info,len){const k=await crypto.subtle.importKey("raw",ikm,"HKDF",false,["deriveBits"]);
+ return new Uint8Array(await crypto.subtle.deriveBits({name:"HKDF",hash:"SHA-256",salt,info},k,len*8))}
+async function ensureVapid(env){
+ const rows=(await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('vapid_public','vapid_private')").all()).results;
+ const m=Object.fromEntries(rows.map(r=>[r.key,r.value]));
+ if(m.vapid_public&&m.vapid_private)return{publicKey:m.vapid_public,privateJwk:JSON.parse(m.vapid_private)};
+ const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+ const raw=new Uint8Array(await crypto.subtle.exportKey("raw",kp.publicKey));
+ const jwk=await crypto.subtle.exportKey("jwk",kp.privateKey);
+ const pub=b64u(raw);
+ await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('vapid_public',?)").bind(pub).run();
+ await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('vapid_private',?)").bind(JSON.stringify(jwk)).run();
+ return{publicKey:pub,privateJwk:jwk}}
+async function vapidJwt(env,endpoint){
+ const v=await ensureVapid(env);const aud=new URL(endpoint).origin;
+ const enc=o=>b64u(new TextEncoder().encode(JSON.stringify(o)));
+ const data=enc({typ:"JWT",alg:"ES256"})+"."+enc({aud,exp:Math.floor(Date.now()/1000)+12*3600,sub:"mailto:sahayapp.global@gmail.com"});
+ const key=await crypto.subtle.importKey("jwk",v.privateJwk,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
+ const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},key,new TextEncoder().encode(data));
+ return{jwt:data+"."+b64u(sig),publicKey:v.publicKey}}
+async function encryptPush(sub,payload){
+ const uaPublic=unb64u(sub.p256dh),auth=unb64u(sub.auth);
+ const kp=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]);
+ const asPublic=new Uint8Array(await crypto.subtle.exportKey("raw",kp.publicKey));
+ const uaKey=await crypto.subtle.importKey("raw",uaPublic,{name:"ECDH",namedCurve:"P-256"},false,[]);
+ const secret=new Uint8Array(await crypto.subtle.deriveBits({name:"ECDH",public:uaKey},kp.privateKey,256));
+ const te=new TextEncoder();
+ const ikm=await hkdf(auth,secret,catBytes(te.encode("WebPush: info\0"),uaPublic,asPublic),32);
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const cek=await hkdf(salt,ikm,te.encode("Content-Encoding: aes128gcm\0"),16);
+ const nonce=await hkdf(salt,ikm,te.encode("Content-Encoding: nonce\0"),12);
+ const plain=catBytes(te.encode(payload),new Uint8Array([2]));
+ const key=await crypto.subtle.importKey("raw",cek,{name:"AES-GCM"},false,["encrypt"]);
+ const cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:nonce,tagLength:128},key,plain));
+ const rs=new Uint8Array(4);new DataView(rs.buffer).setUint32(0,4096);
+ return catBytes(salt,rs,new Uint8Array([asPublic.length]),asPublic,cipher)}
+async function sendPush(env,sub,payload){
+ try{const{ jwt,publicKey }=await vapidJwt(env,sub.endpoint);
+  const body=await encryptPush(sub,JSON.stringify(payload));
+  const r=await fetch(sub.endpoint,{method:"POST",headers:{Authorization:"vapid t="+jwt+", k="+publicKey,"Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream",TTL:"86400",Urgency:"normal"},body});
+  if(r.status===404||r.status===410)await env.DB.prepare("DELETE FROM push_subs WHERE endpoint=?").bind(sub.endpoint).run();
+  return r.ok||r.status===201}catch(e){return false}}
+async function pushToUsers(env,userIds,payload){
+ if(!userIds.length)return{sent:0,failed:0};
+ const marks=userIds.map(()=>"?").join(",");
+ const subs=(await env.DB.prepare("SELECT * FROM push_subs WHERE user_id IN ("+marks+")").bind(...userIds).all()).results;
+ let sent=0;for(const sub of subs){if(await sendPush(env,sub,payload))sent++}
+ return{sent,failed:subs.length-sent,subs:subs.length}}
 async function adminId(env){const a=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind((env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase()).first();return a?a.id:null}
 const isAdmin=(u,env)=>u&&u.email.toLowerCase()===(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase();
 const POST_SUBCATS={product:["মোবাইল","ইলেকট্রনিক্স","ফ্যাশন","আসবাব","যানবাহন","বাসা ও জীবন","বাসা ভাড়া","সৌন্দর্য","খাবার","অন্যান্য"],service:["মেরামত","টিউশন","শিক্ষা","স্বাস্থ্য","সৌন্দর্য","পরিষ্কার","পরিবহন","ডিজাইন","ডেলিভারি","অন্যান্য"],job:["বিক্রয়","ডেলিভারি","শিক্ষা","স্বাস্থ্য","খাবার","পরিবহন","ডিজাইন","অফিস","অন্যান্য"],task:["মেরামত","পরিবহন","পরিষ্কার","ডেলিভারি","ডিজাইন","শিক্ষা","অন্যান্য"],business:["খাবার","ফ্যাশন","মোবাইল","ইলেকট্রনিক্স","সৌন্দর্য","স্বাস্থ্য","শিক্ষা","মেরামত","বাসা ও জীবন","অন্যান্য"]};
@@ -426,9 +480,27 @@ try{await migrate(env);
  if(path==="/api/results"&&req.method==="GET"){await seedInfo(env);
   const{results}=await env.DB.prepare("SELECT * FROM exam_results WHERE COALESCE(active,1)=1 ORDER BY created_at DESC").all();return json(results)}
  if(path==="/api/courses"&&req.method==="GET"){const{results}=await env.DB.prepare("SELECT * FROM free_courses WHERE COALESCE(active,1)=1 ORDER BY created_at DESC").all();return json(results)}
+ if(path==="/api/push/config"&&req.method==="GET"){const v=await ensureVapid(env);return json({publicKey:v.publicKey})}
+ if(path==="/api/push/subscribe"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  const sub=body.subscription||body;const ep=String(sub.endpoint||"");const keys=sub.keys||{};
+  if(!ep.startsWith("https://")||!keys.p256dh||!keys.auth)return json({error:"bad subscription"},400);
+  await env.DB.prepare("INSERT OR REPLACE INTO push_subs(endpoint,user_id,p256dh,auth) VALUES(?,?,?,?)").bind(ep,user.id,String(keys.p256dh),String(keys.auth)).run();
+  return json({ok:true})}
+ if(path==="/api/push/unsubscribe"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  await env.DB.prepare("DELETE FROM push_subs WHERE endpoint=? AND user_id=?").bind(String(body.endpoint||""),user.id).run();return json({ok:true})}
  // Admin — only sahayapp.global@gmail.com
  if(path.startsWith("/api/admin/")){if(!isAdmin(user,env))return json({error:"admin only"},403);
   if(path==="/api/admin/analytics")return json(await analyticsStats(env));
+  if(path==="/api/admin/broadcast"&&req.method==="POST"){
+   const title=String(body.title||"Sohay | সহায়").trim().slice(0,120);
+   const text=String(body.text||"").trim().slice(0,1000);
+   const link=String(body.link||"#/notifications").trim().slice(0,300);
+   if(!text)return json({error:"বার্তা লিখুন"},400);
+   const users=(await env.DB.prepare("SELECT id FROM users WHERE COALESCE(blocked,0)=0").all()).results;
+   const msg="📣 "+title+"\n"+text+(link&&link!=="#/notifications"?"\n"+link:"");
+   for(const u of users)await notify(env,u.id,msg);
+   const push=await pushToUsers(env,users.map(u=>u.id),{title,body:text,url:link.startsWith("#")?"./"+link:link});
+   return json({ok:true,users:users.length,push})}
   if(path==="/api/admin/stats"){const c=async q=>(await env.DB.prepare(q).first()).c;
    return json({listings:await c("SELECT COUNT(*) c FROM listings"),users:await c("SELECT COUNT(*) c FROM users"),businesses:await c("SELECT COUNT(*) c FROM businesses"),reports:await c("SELECT COUNT(*) c FROM reports"),pending:await c("SELECT COUNT(*) c FROM listings WHERE status='pending'"),ads:await c("SELECT COUNT(*) c FROM ads WHERE status='pending'"),balance:await c("SELECT COALESCE(SUM(balance),0) c FROM users"),analytics:await analyticsStats(env)})}
   if(path==="/api/admin/users"){const{results}=await env.DB.prepare("SELECT id,name,email,phone,address,district,thana,area,email_verified,profile_complete,blocked,public_id,balance,verified,created_at FROM users ORDER BY created_at DESC").all();return json(results)}
@@ -442,7 +514,7 @@ try{await migrate(env);
   if(path==="/api/admin/businesses"){const{results}=await env.DB.prepare("SELECT b.*,u.name owner_name,u.public_id owner_public_id FROM businesses b LEFT JOIN users u ON u.id=b.owner").all();return json(results)}
   if(path==="/api/admin/business-verify"&&req.method==="POST"){await env.DB.prepare("UPDATE businesses SET verified=? WHERE id=?").bind(body.verified?1:0,body.businessId).run();return json({ok:true})}
   if(path==="/api/admin/business-delete"&&req.method==="POST"){await env.DB.prepare("DELETE FROM businesses WHERE id=?").bind(body.businessId).run();return json({ok:true})}
-  if(path==="/api/admin/settings"&&req.method==="GET"){const{results}=await env.DB.prepare("SELECT * FROM settings").all();return json(results)}
+  if(path==="/api/admin/settings"&&req.method==="GET"){const{results}=await env.DB.prepare("SELECT * FROM settings WHERE key NOT IN ('vapid_private')").all();return json(results)}
   if(path==="/api/admin/settings"&&req.method==="POST"){await env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(body.key,String(body.value)).run();return json({ok:true})}
   if(path==="/api/admin/wallet"){const{results}=await env.DB.prepare("SELECT w.*,u.name,u.public_id FROM wallet_tx w LEFT JOIN users u ON u.id=w.user_id ORDER BY w.created_at DESC LIMIT 100").all();return json(results)}
   if(path==="/api/admin/reports"){const{results}=await env.DB.prepare("SELECT * FROM reports ORDER BY created_at DESC").all();return json(results)}

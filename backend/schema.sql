@@ -48,3 +48,4 @@ CREATE TABLE IF NOT EXISTS analytics_presence(visitor_id TEXT PRIMARY KEY,sessio
 CREATE INDEX IF NOT EXISTS idx_analytics_visits_day ON analytics_visits(day);
 CREATE INDEX IF NOT EXISTS idx_analytics_visits_visitor ON analytics_visits(visitor_id);
 CREATE INDEX IF NOT EXISTS idx_analytics_presence_seen ON analytics_presence(last_seen);
+CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY,user_id TEXT,p256dh TEXT,auth TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);

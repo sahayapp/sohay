@@ -210,6 +210,8 @@ try{await migrate(env);
   if(String(body.newPass||"").length<6)return json({error:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"},400);
   const salt=id();await env.DB.prepare("UPDATE users SET pass_hash=?,salt=? WHERE id=?").bind(await hash(body.newPass,salt),salt,user.id).run();
   return json({ok:true})}
+ if(path==="/api/settings/ads"&&req.method==="GET"){try{const r=await env.DB.prepare("SELECT value FROM settings WHERE key='adsterra_enabled'").first();
+  return json({adsterra:!r||r.value!=="0"})}catch(e){return json({adsterra:true})}}
  if(path==="/api/me"){if(!user)return json({error:"login"},401);await ensureAdminThread(env,user.id);return json({user,admin:isAdmin(user,env)})}
  if(path==="/api/listings"&&req.method==="GET"){await seedDemo(env);
   if(url.searchParams.get("mine")){if(!user)return json({error:"login"},401);

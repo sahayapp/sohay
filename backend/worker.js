@@ -250,7 +250,7 @@ try{await migrate(env);
  if(path==="/api/notifs/read"&&req.method==="POST"){if(!user)return json({error:"login"},401);
   await env.DB.prepare("UPDATE notifs SET is_read=1 WHERE user_id=?").bind(user.id).run();return json({ok:true})}
  if(path==="/api/messages"&&req.method==="GET"){if(!user)return json({error:"login"},401);
-  const{results}=await env.DB.prepare("SELECT * FROM messages WHERE buyer=? OR seller=? ORDER BY created_at DESC").bind(user.id,user.id).all();return json(results)}
+  const{results}=await env.DB.prepare("SELECT m.*,b.name buyer_name,b.public_id buyer_public_id,b.email buyer_email,b.phone buyer_phone,b.verified buyer_verified,s.name seller_name,s.public_id seller_public_id FROM messages m LEFT JOIN users b ON b.id=m.buyer LEFT JOIN users s ON s.id=m.seller WHERE m.buyer=? OR m.seller=? ORDER BY m.created_at DESC").bind(user.id,user.id).all();return json(results)}
  if(path==="/api/messages"&&req.method==="POST"){if(!user)return json({error:"login"},401);
   let th=body.threadId?await env.DB.prepare("SELECT * FROM messages WHERE id=? AND (buyer=? OR seller=?)").bind(body.threadId,user.id,user.id).first()
    :await env.DB.prepare("SELECT * FROM messages WHERE listing=? AND buyer=?").bind(body.listing,user.id).first();
@@ -259,7 +259,11 @@ try{await migrate(env);
    th={id:id(),listing:body.listing,buyer:user.id,seller,msgs:"[]"};
    await env.DB.prepare("INSERT INTO messages(id,listing,buyer,seller,msgs) VALUES(?,?,?,?,?)").bind(th.id,th.listing,th.buyer,th.seller,th.msgs).run()}
   const msgs=JSON.parse(th.msgs);msgs.push({from:user.id,text:body.text});
-  await env.DB.prepare("UPDATE messages SET msgs=? WHERE id=?").bind(JSON.stringify(msgs),th.id).run();return json({...th,msgs})}
+  await env.DB.prepare("UPDATE messages SET msgs=? WHERE id=?").bind(JSON.stringify(msgs),th.id).run();
+  const recip=th.buyer===user.id?th.seller:th.buyer;
+  if(recip&&recip!==user.id){const fromAdmin=isAdmin(user,env);const label=fromAdmin?"Sohay Admin":(user.name+" (ID: "+(user.public_id||"—")+")");
+   try{await env.DB.prepare("INSERT INTO notifs(id,user_id,text) VALUES(?,?,?)").bind(id(),recip,"নতুন মেসেজ — "+label+": "+String(body.text||"").slice(0,120)).run()}catch(e){}}
+  return json({...th,msgs})}
  // Admin — only sahayapp.global@gmail.com
  if(path.startsWith("/api/admin/")){if(!isAdmin(user,env))return json({error:"admin only"},403);
   if(path==="/api/admin/stats"){const c=async q=>(await env.DB.prepare(q).first()).c;

@@ -9,7 +9,7 @@ header{position:sticky;top:0;z-index:30;background:#ffffffee;backdrop-filter:blu
 .lang{background:#eef7f5;border-radius:99px;padding:5px;display:flex}.lang button{padding:5px 10px;border-radius:99px;background:transparent;font-weight:800;color:#5b7a74}.lang button.on{background:#0d9488;color:#fff}
 main{padding:16px;animation:fade .28s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .hero{background:linear-gradient(145deg,#0f766e,#14b8a6 58%,#2dd4bf);color:#fff;border-radius:28px;padding:24px 20px;overflow:hidden;position:relative;box-shadow:0 18px 35px #0f766e33}
-.hero:after{content:"🤝";position:absolute;right:-8px;bottom:-28px;font-size:118px;opacity:.16;transform:rotate(-10deg)}
+.hero:after{content:"S";font-weight:900;position:absolute;right:-8px;bottom:-28px;font-size:118px;opacity:.16;transform:rotate(-10deg)}
 .hero h1{margin:0 0 8px;font-size:29px;line-height:1.25;max-width:330px}.hero p{margin:0 0 18px;opacity:.92}
 .search{display:flex;background:#fff;border-radius:17px;padding:5px;gap:5px;position:relative;z-index:1}.search input{flex:1;border:0;outline:0;padding:10px 12px;min-width:0}.search button,.primary{background:#0d9488;color:#fff;border-radius:14px;padding:11px 17px;font-weight:850;box-shadow:0 8px 18px #0d948844}.primary:active,.search button:active{transform:scale(.97)}
 .areaRow{display:flex;gap:8px;margin-top:13px;position:relative;z-index:1}.areaRow select{flex:1;border:0;border-radius:13px;padding:10px;background:#ffffffdd;font-weight:700;color:#115e59}
@@ -38,7 +38,12 @@ label{font-size:12px;font-weight:850;color:#52746d;display:block;margin-bottom:5
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#fff;border-radius:19px;padding:15px 5px;text-align:center;box-shadow:0 8px 20px #134e4a10}.stat b{display:block;font-size:21px;color:#0f766e}.stat small{color:#71918a;font-weight:750}
 .adminRow{background:#fff;border-radius:18px;padding:13px;margin-bottom:10px;box-shadow:0 7px 18px #134e4a10}.adminRow .row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.small{padding:7px 11px!important;font-size:12px;border-radius:10px!important}
 .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,20px);background:#12312d;color:#fff;padding:12px 18px;border-radius:99px;font-weight:800;z-index:99;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
-.topBtns{display:flex;gap:8px;margin-bottom:13px}.topBtns button{flex:1}
+.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px}.tile .ic{width:30px;height:30px;color:#0d9488}.thumb .ic{width:64px;height:64px;color:#0f766e}.detailThumb .ic{width:110px;height:110px;color:#0f766e}.bizCover .ic{width:76px;height:76px;color:#fff}.empty .ic{width:56px;height:56px;color:#99c9c2}.tick{width:17px;height:17px;vertical-align:-3px}
+.adminHead{background:linear-gradient(135deg,#134e4a,#0f766e);color:#fff;border-radius:24px;padding:20px;margin-bottom:14px}
+.secTabs{display:flex;gap:8px;overflow:auto;padding-bottom:12px;scrollbar-width:none}.secTabs button{white-space:nowrap;background:#fff;padding:10px 15px;border-radius:99px;font-weight:850;color:#52746d;box-shadow:0 5px 14px #134e4a10}.secTabs button.on{background:#0d9488;color:#fff}
+.wallet{background:linear-gradient(135deg,#134e4a,#14b8a6);color:#fff;border-radius:22px;padding:18px;margin-top:14px}.wallet b{font-size:28px}
+.notifRow{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 7px 18px #134e4a10}.notifRow.unread{border-left:5px solid #0d9488}
+.bizLogo{width:84px;height:84px;border-radius:24px;background:#fff;display:grid;place-items:center;margin:-42px 0 0 16px;box-shadow:0 10px 24px #134e4a22;overflow:hidden;position:relative}.bizLogo img{width:100%;height:100%;object-fit:cover}.offer{background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1.5px dashed #f59e0b;border-radius:18px;padding:14px;margin-bottom:10px}.stars{color:#f59e0b;font-weight:900}.catChip{display:inline-block;background:#eef7f5;color:#0f766e;padding:5px 11px;border-radius:99px;font-weight:800;font-size:12px;margin:2px}.topBtns{display:flex;gap:8px;margin-bottom:13px}.topBtns button{flex:1}
 @media(min-width:700px){#app{margin:18px auto;border-radius:34px;overflow:hidden}nav{bottom:18px;border-radius:0 0 34px 34px}}
 </style></head><body><div id="app"></div><div class="toast" id="toast"></div>
 <script>
@@ -47,8 +52,8 @@ const API_BASE="https://sohay-api.sahayapp-global.workers.dev"; // live Worker (
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bn=n=>lang==="en"?String(n):String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 let lang=localStorage.getItem("sohay_lang")||"bn";
-const L={bn:{home:"হোম",explore:"এক্সপ্লোর",post:"পোস্ট",messages:"মেসেজ",profile:"প্রোফাইল",product:"পণ্য",service:"সেবা",job:"চাকরি",task:"কাজ",business:"বিজনেস",all:"সব",search:"কী খুঁজছেন?",hero:"আপনার এলাকায় কিনুন, বেচুন, কাজ করুন",heroSub:"পণ্য, সেবা, চাকরি আর কাজ — সব এক জায়গায়",featured:"ফিচার্ড",latest:"সর্বশেষ পোস্ট",services:"কাছের সেবা",jobs:"সর্বশেষ চাকরি",biz:"জনপ্রিয় বিজনেস",seeAll:"সব দেখুন",freePost:"ফ্রিতে পোস্ট করুন",demo:"ডেমো",call:"কল করুন",message:"মেসেজ",save:"সেভ",saved:"সেভ হয়েছে",report:"রিপোর্ট",related:"আরও দেখুন",login:"লগইন",register:"অ্যাকাউন্ট খুলুন",logout:"লগআউট",admin:"অ্যাডমিন প্যানেল",myPosts:"আমার পোস্ট",savedPosts:"সেভ করা পোস্ট",notif:"নোটিফিকেশন",noPost:"কোনো পোস্ট পাওয়া যায়নি",found:"টি পোস্ট পাওয়া গেছে",ad:"বিজ্ঞাপন",promote:"বিজ্ঞাপন করুন",edit:"এডিট",del:"মুছুন",pending:"অনুমোদনের অপেক্ষায়",rejected:"অনুমোদন হয়নি",approved:"অনুমোদিত",approve:"অনুমোদন দিন",reject:"বাতিল করুন",back:"ফিরুন",share:"শেয়ার",allAreas:"সব এলাকা",category:"ক্যাটাগরি",area:"এলাকা",minPrice:"সর্বনিম্ন দাম",maxPrice:"সর্বোচ্চ দাম",sort:"সাজান",newFirst:"নতুন আগে",lowHigh:"দাম কম → বেশি",highLow:"দাম বেশি → কম",clearFilter:"ফিল্টার মুছুন",seeAllPosts:"সব পোস্ট দেখুন",sellCta:"পণ্য বেচুন, সেবা দিন, কাজ খুঁজুন",joined:"যোগ দিয়েছেন",email:"ইমেইল",fullName:"পুরো নাম",mobile:"মোবাইল নম্বর",password:"পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)",haveAccount:"অ্যাকাউন্ট আছে?",newHere:"নতুন?",forgot:"পাসওয়ার্ড ভুলে গেছেন?",google:"Google দিয়ে চালিয়ে যান",type:"ধরন",title:"শিরোনাম",priceLabel:"দাম / বেতন / বাজেট (৳)",unit:"একক",desc:"বিবরণ",photo:"ছবি",postBtn:"পোস্ট করুন",posting:"পোস্ট হচ্ছে...",saveChanges:"পরিবর্তন সেভ করুন",editPost:"পোস্ট এডিট করুন",noMsg:"এখনো কোনো মেসেজ নেই",writeMsg:"মেসেজ লিখুন...",send:"পাঠান",noPostsYet:"এখনো পোস্ট করেননি",noSaved:"সেভ করা পোস্ট নেই",noNotif:"কোনো নোটিফিকেশন নেই",users:"ইউজার",posts:"পোস্ট",reports:"রিপোর্ট",allPosts:"সব পোস্ট",block:"ব্লক করুন",unblock:"ব্লক তুলুন",blocked:"ব্লক",deleteUser:"অ্যাকাউন্ট স্থায়ীভাবে মুছুন",feature:"ফিচার্ড করুন",unfeature:"ফিচার্ড সরান",makeDemo:"ডেমো করুন",unDemo:"ডেমো সরান",pendingQueue:"অনুমোদনের অপেক্ষায় পোস্ট",adQueue:"বিজ্ঞাপনের অনুরোধ",myAds:"আমার বিজ্ঞাপন",duration:"কত সময়ের জন্য",hours:"ঘণ্টা",days:"দিন",price:"দাম",paymentSoon:"পেমেন্ট শীঘ্রই আসছে (Coming Soon) — এখন অনুরোধ পাঠান, অ্যাডমিন অনুমোদন দিলে বিজ্ঞাপন চালু হবে",sendRequest:"বিজ্ঞাপনের অনুরোধ পাঠান",expires:"মেয়াদ শেষ",active:"চলছে",bizPosts:"এই বিজনেসের পোস্ট",loginFirst:"আগে লগইন করুন",ownPost:"এটা আপনার নিজের পোস্ট",confirmDelete:"পোস্টটা মুছে ফেলবেন?",confirmDeleteUser:"এই অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলবেন? তার সব পোস্টও মুছে যাবে।",deleted:"মুছে ফেলা হয়েছে",done:"হয়ে গেছে",pendingMsg:"পোস্ট পাঠানো হয়েছে — অ্যাডমিন অনুমোদন দিলে প্রকাশ হবে",published:"পোস্ট প্রকাশ হয়েছে 🎉",adSent:"বিজ্ঞাপনের অনুরোধ পাঠানো হয়েছে",adLive:"বিজ্ঞাপন চালু হয়েছে 🎉",resetReq:"পাসওয়ার্ড রিসেট অনুরোধ",noReport:"কোনো রিপোর্ট নেই",onlyAdmin:"শুধু অ্যাডমিন এই পেজ দেখতে পারবেন।"},
-en:{home:"Home",explore:"Explore",post:"Post",messages:"Messages",profile:"Profile",product:"Product",service:"Service",job:"Job",task:"Task",business:"Business",all:"All",search:"What are you looking for?",hero:"Buy, sell & work in your area",heroSub:"Products, services, jobs and tasks — all in one place",featured:"Featured",latest:"Latest listings",services:"Services near you",jobs:"Latest jobs",biz:"Popular businesses",seeAll:"See all",freePost:"Post for free",demo:"Demo",call:"Call",message:"Message",save:"Save",saved:"Saved",report:"Report",related:"More like this",login:"Log in",register:"Create account",logout:"Log out",admin:"Admin panel",myPosts:"My posts",savedPosts:"Saved posts",notif:"Notifications",noPost:"No posts found",found:" posts found",ad:"Ad",promote:"Promote",edit:"Edit",del:"Delete",pending:"Pending approval",rejected:"Not approved",approved:"Approved",approve:"Approve",reject:"Reject",back:"Back",share:"Share",allAreas:"All areas",category:"Category",area:"Area",minPrice:"Min price",maxPrice:"Max price",sort:"Sort",newFirst:"Newest first",lowHigh:"Price low → high",highLow:"Price high → low",clearFilter:"Clear filters",seeAllPosts:"See all posts",sellCta:"Sell products, offer services, find work",joined:"Joined",email:"Email",fullName:"Full name",mobile:"Mobile number",password:"Password (min 6 characters)",haveAccount:"Already have an account?",newHere:"New here?",forgot:"Forgot password?",google:"Continue with Google",type:"Type",title:"Title",priceLabel:"Price / salary / budget (৳)",unit:"Unit",desc:"Description",photo:"Photo",postBtn:"Post",posting:"Posting...",saveChanges:"Save changes",editPost:"Edit post",noMsg:"No messages yet",writeMsg:"Write a message...",send:"Send",noPostsYet:"You have not posted yet",noSaved:"No saved posts",noNotif:"No notifications",users:"Users",posts:"Posts",reports:"Reports",allPosts:"All posts",block:"Block",unblock:"Unblock",blocked:"Blocked",deleteUser:"Permanently delete account",feature:"Feature",unfeature:"Remove feature",makeDemo:"Make demo",unDemo:"Remove demo",pendingQueue:"Posts pending approval",adQueue:"Ad requests",myAds:"My ads",duration:"Duration",hours:"hours",days:"days",price:"Price",paymentSoon:"Payment coming soon — send the request now, the ad goes live after admin approval",sendRequest:"Send ad request",expires:"Expires",active:"Active",bizPosts:"Posts from this business",loginFirst:"Please log in first",ownPost:"This is your own post",confirmDelete:"Delete this post?",confirmDeleteUser:"Permanently delete this account? All their posts will also be deleted.",deleted:"Deleted",done:"Done",pendingMsg:"Post sent — it will publish after admin approval",published:"Post published 🎉",adSent:"Ad request sent",adLive:"Ad is live 🎉",resetReq:"Password reset requests",noReport:"No reports",onlyAdmin:"Only the admin can view this page."}};
+const L={bn:{home:"হোম",explore:"এক্সপ্লোর",post:"পোস্ট",messages:"মেসেজ",profile:"প্রোফাইল",product:"পণ্য",service:"সেবা",job:"চাকরি",task:"কাজ",business:"বিজনেস",all:"সব",search:"কী খুঁজছেন?",hero:"আপনার এলাকায় কিনুন, বেচুন, কাজ করুন",heroSub:"পণ্য, সেবা, চাকরি আর কাজ — সব এক জায়গায়",featured:"ফিচার্ড",latest:"সর্বশেষ পোস্ট",services:"কাছের সেবা",jobs:"সর্বশেষ চাকরি",biz:"জনপ্রিয় বিজনেস",seeAll:"সব দেখুন",freePost:"ফ্রিতে পোস্ট করুন",demo:"ডেমো",call:"কল করুন",message:"মেসেজ",save:"সেভ",saved:"সেভ হয়েছে",report:"রিপোর্ট",related:"আরও দেখুন",login:"লগইন",register:"অ্যাকাউন্ট খুলুন",logout:"লগআউট",admin:"অ্যাডমিন প্যানেল",myPosts:"আমার পোস্ট",savedPosts:"সেভ করা পোস্ট",notif:"নোটিফিকেশন",noPost:"কোনো পোস্ট পাওয়া যায়নি",found:"টি পোস্ট পাওয়া গেছে",ad:"বিজ্ঞাপন",promote:"বিজ্ঞাপন করুন",edit:"এডিট",del:"মুছুন",pending:"অনুমোদনের অপেক্ষায়",rejected:"অনুমোদন হয়নি",approved:"অনুমোদিত",approve:"অনুমোদন দিন",reject:"বাতিল করুন",back:"ফিরুন",share:"শেয়ার",allAreas:"সব এলাকা",category:"ক্যাটাগরি",area:"এলাকা",minPrice:"সর্বনিম্ন দাম",maxPrice:"সর্বোচ্চ দাম",sort:"সাজান",newFirst:"নতুন আগে",lowHigh:"দাম কম → বেশি",highLow:"দাম বেশি → কম",clearFilter:"ফিল্টার মুছুন",seeAllPosts:"সব পোস্ট দেখুন",sellCta:"পণ্য বেচুন, সেবা দিন, কাজ খুঁজুন",joined:"যোগ দিয়েছেন",email:"ইমেইল",fullName:"পুরো নাম",mobile:"মোবাইল নম্বর",password:"পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)",haveAccount:"অ্যাকাউন্ট আছে?",newHere:"নতুন?",forgot:"পাসওয়ার্ড ভুলে গেছেন?",google:"Google দিয়ে চালিয়ে যান",type:"ধরন",title:"শিরোনাম",priceLabel:"দাম / বেতন / বাজেট (৳)",unit:"একক",desc:"বিবরণ",photo:"ছবি",postBtn:"পোস্ট করুন",posting:"পোস্ট হচ্ছে...",saveChanges:"পরিবর্তন সেভ করুন",editPost:"পোস্ট এডিট করুন",noMsg:"এখনো কোনো মেসেজ নেই",writeMsg:"মেসেজ লিখুন...",send:"পাঠান",noPostsYet:"এখনো পোস্ট করেননি",noSaved:"সেভ করা পোস্ট নেই",noNotif:"কোনো নোটিফিকেশন নেই",users:"ইউজার",posts:"পোস্ট",reports:"রিপোর্ট",allPosts:"সব পোস্ট",block:"ব্লক করুন",unblock:"ব্লক তুলুন",blocked:"ব্লক",deleteUser:"অ্যাকাউন্ট স্থায়ীভাবে মুছুন",feature:"ফিচার্ড করুন",unfeature:"ফিচার্ড সরান",makeDemo:"ডেমো করুন",unDemo:"ডেমো সরান",pendingQueue:"অনুমোদনের অপেক্ষায় পোস্ট",adQueue:"বিজ্ঞাপনের অনুরোধ",myAds:"আমার বিজ্ঞাপন",duration:"কত সময়ের জন্য",hours:"ঘণ্টা",days:"দিন",price:"দাম",paymentSoon:"পেমেন্ট শীঘ্রই আসছে (Coming Soon) — এখন অনুরোধ পাঠান, অ্যাডমিন অনুমোদন দিলে বিজ্ঞাপন চালু হবে",sendRequest:"বিজ্ঞাপনের অনুরোধ পাঠান",expires:"মেয়াদ শেষ",active:"চলছে",bizPosts:"এই বিজনেসের পোস্ট",loginFirst:"আগে লগইন করুন",ownPost:"এটা আপনার নিজের পোস্ট",confirmDelete:"পোস্টটা মুছে ফেলবেন?",confirmDeleteUser:"এই অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলবেন? তার সব পোস্টও মুছে যাবে।",deleted:"মুছে ফেলা হয়েছে",done:"হয়ে গেছে",pendingMsg:"পোস্ট পাঠানো হয়েছে — অ্যাডমিন অনুমোদন দিলে প্রকাশ হবে",published:"পোস্ট প্রকাশ হয়েছে ",adSent:"বিজ্ঞাপনের অনুরোধ পাঠানো হয়েছে",adLive:"বিজ্ঞাপন চালু হয়েছে ",resetReq:"পাসওয়ার্ড রিসেট অনুরোধ",noReport:"কোনো রিপোর্ট নেই",onlyAdmin:"শুধু অ্যাডমিন এই পেজ দেখতে পারবেন।"},
+en:{home:"Home",explore:"Explore",post:"Post",messages:"Messages",profile:"Profile",product:"Product",service:"Service",job:"Job",task:"Task",business:"Business",all:"All",search:"What are you looking for?",hero:"Buy, sell & work in your area",heroSub:"Products, services, jobs and tasks — all in one place",featured:"Featured",latest:"Latest listings",services:"Services near you",jobs:"Latest jobs",biz:"Popular businesses",seeAll:"See all",freePost:"Post for free",demo:"Demo",call:"Call",message:"Message",save:"Save",saved:"Saved",report:"Report",related:"More like this",login:"Log in",register:"Create account",logout:"Log out",admin:"Admin panel",myPosts:"My posts",savedPosts:"Saved posts",notif:"Notifications",noPost:"No posts found",found:" posts found",ad:"Ad",promote:"Promote",edit:"Edit",del:"Delete",pending:"Pending approval",rejected:"Not approved",approved:"Approved",approve:"Approve",reject:"Reject",back:"Back",share:"Share",allAreas:"All areas",category:"Category",area:"Area",minPrice:"Min price",maxPrice:"Max price",sort:"Sort",newFirst:"Newest first",lowHigh:"Price low → high",highLow:"Price high → low",clearFilter:"Clear filters",seeAllPosts:"See all posts",sellCta:"Sell products, offer services, find work",joined:"Joined",email:"Email",fullName:"Full name",mobile:"Mobile number",password:"Password (min 6 characters)",haveAccount:"Already have an account?",newHere:"New here?",forgot:"Forgot password?",google:"Continue with Google",type:"Type",title:"Title",priceLabel:"Price / salary / budget (৳)",unit:"Unit",desc:"Description",photo:"Photo",postBtn:"Post",posting:"Posting...",saveChanges:"Save changes",editPost:"Edit post",noMsg:"No messages yet",writeMsg:"Write a message...",send:"Send",noPostsYet:"You have not posted yet",noSaved:"No saved posts",noNotif:"No notifications",users:"Users",posts:"Posts",reports:"Reports",allPosts:"All posts",block:"Block",unblock:"Unblock",blocked:"Blocked",deleteUser:"Permanently delete account",feature:"Feature",unfeature:"Remove feature",makeDemo:"Make demo",unDemo:"Remove demo",pendingQueue:"Posts pending approval",adQueue:"Ad requests",myAds:"My ads",duration:"Duration",hours:"hours",days:"days",price:"Price",paymentSoon:"Payment coming soon — send the request now, the ad goes live after admin approval",sendRequest:"Send ad request",expires:"Expires",active:"Active",bizPosts:"Posts from this business",loginFirst:"Please log in first",ownPost:"This is your own post",confirmDelete:"Delete this post?",confirmDeleteUser:"Permanently delete this account? All their posts will also be deleted.",deleted:"Deleted",done:"Done",pendingMsg:"Post sent — it will publish after admin approval",published:"Post published ",adSent:"Ad request sent",adLive:"Ad is live ",resetReq:"Password reset requests",noReport:"No reports",onlyAdmin:"Only the admin can view this page."}};
 const t=k=>L[lang][k]||k;
 const divisions=["ঢাকা","চট্টগ্রাম","খুলনা","রাজশাহী","সিলেট","বরিশাল","রংপুর","ময়মনসিংহ"];
 const cats=["ইলেকট্রনিক্স","আসবাব","যানবাহন","ফ্যাশন","বাসা ও জীবন","মোবাইল","সৌন্দর্য","খাবার","শিক্ষা","স্বাস্থ্য","মেরামত","পরিবহন","পরিষ্কার","ডিজাইন","ডেলিভারি","অন্যান্য"];
@@ -56,26 +61,29 @@ const catEn={"ইলেকট্রনিক্স":"Electronics","আসবা�
 const divEn={"ঢাকা":"Dhaka","চট্টগ্রাম":"Chattogram","খুলনা":"Khulna","রাজশাহী":"Rajshahi","সিলেট":"Sylhet","বরিশাল":"Barishal","রংপুর":"Rangpur","ময়মনসিংহ":"Mymensingh"};
 const unitEn={"/মাস":"/month","/ঘণ্টা":"/hour","বাজেট":"budget","থেকে":"from"};
 const trCat=c=>lang==="en"?(catEn[c]||c):c, trLoc=c=>lang==="en"?(divEn[c]||c):c, trUnit=u=>lang==="en"?(unitEn[u]||u):u;
-const icons={product:"🛍️",service:"🛠️",job:"💼",task:"🧑‍🔧",business:"🏪"};
+const ICONS={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-4 1 2-5z"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',chat:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8 11h8M8 14h5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',wrench:'<path d="M14 7a4 4 0 0 1 5-4l-3 3 1 3 3-1a4 4 0 0 1-5 5L7 21l-3-3z"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',task:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',store:'<path d="M4 10l1-5h14l1 5"/><path d="M4 10a3 3 0 0 0 6 0 3 3 0 0 0 4 0 3 3 0 0 0 6 0"/><path d="M5 13v7h14v-7M9 20v-5h6v5"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 3H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="3"/>',phone:'<path d="M5 4h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>',heart:'<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',star:'<path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z"/>',mega:'<path d="M3 11v3l4 1 11 5V5L7 10z"/><path d="M7 15v4a2 2 0 0 0 4 0"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',edit:'<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M14 6l4 4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',check:'<path d="M4 12l5 5L20 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 3l10 17H2z"/><path d="M12 10v5M12 18h.01"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/><circle cx="17" cy="9" r="3"/><path d="M17 15c2.5.3 4 1.8 5 5"/>',tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.5"/>',share:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.5 10.5l7-4M8.5 13.5l7 4"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${ICONS[n]||ICONS.bag}</svg>`;
+const tick=v=>v?`<svg class="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1d9bf0"/><path fill="#fff" d="M10.6 15.6l-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4z"/></svg>`:"";
+const icons={product:"bag",service:"wrench",job:"brief",task:"task",business:"store"};
 const grads=["linear-gradient(135deg,#ccfbf1,#99f6e4)","linear-gradient(135deg,#fef3c7,#fde68a)","linear-gradient(135deg,#dbeafe,#bfdbfe)","linear-gradient(135deg,#fce7f3,#fbcfe8)","linear-gradient(135deg,#dcfce7,#bbf7d0)","linear-gradient(135deg,#ffedd5,#fed7aa)"];
 function seed(){return{users:[{id:"u1",name:"রাহিম উদ্দিন",email:"rahim@demo.bd",pass:"demo123",phone:"01711000001",joined:"জানুয়ারি ২০২৬",blocked:false},{id:"u2",name:"সুমাইয়া আক্তার",email:"sumaiya@demo.bd",pass:"demo123",phone:"01711000002",joined:"ফেব্রুয়ারি ২০২৬",blocked:false}],
 listings:[
-["l1","product","মোবাইল","iPhone 13 128GB — ভালো অবস্থা",45000,"","ঢাকা","ব্যাটারি হেলথ ৮৯%, বক্স-চার্জারসহ। কোনো দাগ নেই।","u1",1,1,"📱","২ ঘণ্টা আগে"],
-["l2","product","আসবাব","কাঠের সোফা সেট (৫ সিট)",28500,"","ঢাকা","সেগুন কাঠের মজবুত সোফা সেট, বাসা বদলের কারণে বিক্রি।","u2",1,0,"🛋️","৫ ঘণ্টা আগে"],
-["l3","service","মেরামত","এসি সার্ভিসিং ও গ্যাস রিফিল",1500,"থেকে","ঢাকা","বাসায় এসে এসি সার্ভিস, ৩০ দিনের গ্যারান্টি।","u1",1,1,"❄️","১ ঘণ্টা আগে"],
-["l4","service","শিক্ষা","বাসায় গণিত-বিজ্ঞান টিউশন (৬-১০)",500,"/ঘণ্টা","চট্টগ্রাম","অভিজ্ঞ শিক্ষক, সপ্তাহে ৩ দিন।","u2",1,0,"📚","৩ ঘণ্টা আগে"],
-["l5","service","মেরামত","প্লাম্বিং ও স্যানিটারি মেরামত",800,"থেকে","খুলনা","লিক, কল, বেসিন — সব ধরনের কাজ।","u1",1,0,"🔧","গতকাল"],
-["l6","job","অন্যান্য","সেলস অ্যাসিস্ট্যান্ট — শোরুম",18000,"/মাস","ঢাকা","এইচএসসি পাস, অভিজ্ঞতা থাকলে ভালো।","u2",1,1,"🧑‍💼","৪ ঘণ্টা আগে"],
-["l7","job","ডেলিভারি","ডেলিভারি রাইডার (বাইকসহ)",22000,"/মাস","ঢাকা","নিজের বাইক থাকতে হবে, জ্বালানি কোম্পানির।","u1",1,0,"🏍️","গতকাল"],
-["l8","job","ডিজাইন","গ্রাফিক ডিজাইনার (রিমোট)",30000,"/মাস","সিলেট","সোশ্যাল মিডিয়া ডিজাইন, পোর্টফোলিও পাঠান।","u2",1,0,"🎨","২ দিন আগে"],
-["l9","task","পরিবহন","বাসার আসবাব সরানো দরকার",8000,"বাজেট","ঢাকা","এক এলাকা থেকে অন্য এলাকায়, লেবারসহ।","u1",1,0,"🚚","৬ ঘণ্টা আগে"],
-["l10","task","মেরামত","বিল্ডিং রং করা দরকার",45000,"বাজেট","রাজশাহী","৩ তলা বিল্ডিং, রং আমি দেবো।","u2",1,0,"🎨","গতকাল"],
-["l11","product","যানবাহন","হোন্ডা সিবি শাইন 125cc",115000,"","বরিশাল","২০২২ মডেল, কাগজ আপডেট।","u1",1,0,"🏍️","৩ দিন আগে"],
-["l12","product","ইলেকট্রনিক্স","স্যামসাং ৪৩\" স্মার্ট টিভি",38000,"","ময়মনসিংহ","ওয়ারেন্টি ৮ মাস বাকি।","u2",1,0,"📺","৩ দিন আগে"]
+["l1","product","মোবাইল","iPhone 13 128GB — ভালো অবস্থা",45000,"","ঢাকা","ব্যাটারি হেলথ ৮৯%, বক্স-চার্জারসহ। কোনো দাগ নেই।","u1",1,1,"","২ ঘণ্টা আগে"],
+["l2","product","আসবাব","কাঠের সোফা সেট (৫ সিট)",28500,"","ঢাকা","সেগুন কাঠের মজবুত সোফা সেট, বাসা বদলের কারণে বিক্রি।","u2",1,0,"","৫ ঘণ্টা আগে"],
+["l3","service","মেরামত","এসি সার্ভিসিং ও গ্যাস রিফিল",1500,"থেকে","ঢাকা","বাসায় এসে এসি সার্ভিস, ৩০ দিনের গ্যারান্টি।","u1",1,1,"","১ ঘণ্টা আগে"],
+["l4","service","শিক্ষা","বাসায় গণিত-বিজ্ঞান টিউশন (৬-১০)",500,"/ঘণ্টা","চট্টগ্রাম","অভিজ্ঞ শিক্ষক, সপ্তাহে ৩ দিন।","u2",1,0,"","৩ ঘণ্টা আগে"],
+["l5","service","মেরামত","প্লাম্বিং ও স্যানিটারি মেরামত",800,"থেকে","খুলনা","লিক, কল, বেসিন — সব ধরনের কাজ।","u1",1,0,"","গতকাল"],
+["l6","job","অন্যান্য","সেলস অ্যাসিস্ট্যান্ট — শোরুম",18000,"/মাস","ঢাকা","এইচএসসি পাস, অভিজ্ঞতা থাকলে ভালো।","u2",1,1,"","৪ ঘণ্টা আগে"],
+["l7","job","ডেলিভারি","ডেলিভারি রাইডার (বাইকসহ)",22000,"/মাস","ঢাকা","নিজের বাইক থাকতে হবে, জ্বালানি কোম্পানির।","u1",1,0,"","গতকাল"],
+["l8","job","ডিজাইন","গ্রাফিক ডিজাইনার (রিমোট)",30000,"/মাস","সিলেট","সোশ্যাল মিডিয়া ডিজাইন, পোর্টফোলিও পাঠান।","u2",1,0,"","২ দিন আগে"],
+["l9","task","পরিবহন","বাসার আসবাব সরানো দরকার",8000,"বাজেট","ঢাকা","এক এলাকা থেকে অন্য এলাকায়, লেবারসহ।","u1",1,0,"","৬ ঘণ্টা আগে"],
+["l10","task","মেরামত","বিল্ডিং রং করা দরকার",45000,"বাজেট","রাজশাহী","৩ তলা বিল্ডিং, রং আমি দেবো।","u2",1,0,"","গতকাল"],
+["l11","product","যানবাহন","হোন্ডা সিবি শাইন 125cc",115000,"","বরিশাল","২০২২ মডেল, কাগজ আপডেট।","u1",1,0,"","৩ দিন আগে"],
+["l12","product","ইলেকট্রনিক্স","স্যামসাং ৪৩\" স্মার্ট টিভি",38000,"","ময়মনসিংহ","ওয়ারেন্টি ৮ মাস বাকি।","u2",1,0,"","৩ দিন আগে"]
 ].map(a=>({id:a[0],type:a[1],cat:a[2],title:a[3],price:a[4],unit:a[5],loc:a[6],desc:a[7],seller:a[8],demo:!!a[9],featured:!!a[10],emoji:a[11],time:a[12],phone:a[8]==="u1"?"01711000001":"01711000002"})),
-businesses:[{id:"b1",name:"Sohay Electronics",cat:"ইলেকট্রনিক্স",loc:"ঢাকা",desc:"মোবাইল, টিভি, ফ্রিজ — কিস্তিতে পাওয়া যায়।",phone:"01711000011",email:ADMIN_EMAIL,address:"মিরপুর ১০, ঢাকা",emoji:"🔌",demo:true,owner:"u1"},
-{id:"b2",name:"Fresh Mart",cat:"খাবার",loc:"চট্টগ্রাম",desc:"প্রতিদিনের বাজার, হোম ডেলিভারি।",phone:"01711000012",email:"fresh@demo.bd",address:"আগ্রাবাদ, চট্টগ্রাম",emoji:"🥬",demo:true,owner:"u2"},
-{id:"b3",name:"Shiksha Academy",cat:"শিক্ষা",loc:"ঢাকা",desc:"SSC-HSC কোচিং, অভিজ্ঞ শিক্ষক।",phone:"01711000013",email:"shiksha@demo.bd",address:"উত্তরা, ঢাকা",emoji:"🎓",demo:true,owner:"u2"}],
+businesses:[{id:"b1",name:"Sohay Electronics",cat:"ইলেকট্রনিক্স",loc:"ঢাকা",desc:"মোবাইল, টিভি, ফ্রিজ — কিস্তিতে পাওয়া যায়।",phone:"01711000011",email:ADMIN_EMAIL,address:"মিরপুর ১০, ঢাকা",emoji:"",demo:true,owner:"u1"},
+{id:"b2",name:"Fresh Mart",cat:"খাবার",loc:"চট্টগ্রাম",desc:"প্রতিদিনের বাজার, হোম ডেলিভারি।",phone:"01711000012",email:"fresh@demo.bd",address:"আগ্রাবাদ, চট্টগ্রাম",emoji:"",demo:true,owner:"u2"},
+{id:"b3",name:"Shiksha Academy",cat:"শিক্ষা",loc:"ঢাকা",desc:"SSC-HSC কোচিং, অভিজ্ঞ শিক্ষক।",phone:"01711000013",email:"shiksha@demo.bd",address:"উত্তরা, ঢাকা",emoji:"",demo:true,owner:"u2"}],
 messages:[],saved:[],notifs:[{id:"n1",text:"Sohay-তে স্বাগতম! ফ্রিতে পোস্ট করুন।",time:"এখন"}],reports:[],session:null}}
 let DB;try{DB=JSON.parse(localStorage.getItem("sohay_v1"))||seed()}catch(e){DB=seed()}
 const saveDB=()=>localStorage.setItem("sohay_v1",JSON.stringify(DB));
@@ -97,11 +105,11 @@ async function loadRemote(){if(!TOKEN){DB.listings=DB.listings.filter(isPublic);
   const [saved,msgs,notifs]=await Promise.all([api("/api/saved").catch(()=>[]),api("/api/messages").catch(()=>[]),api("/api/notifs").catch(()=>[])]);
   if(Array.isArray(saved))DB.saved=saved;
   if(Array.isArray(msgs))DB.messages=msgs.map(m=>({...m,msgs:typeof m.msgs==="string"?JSON.parse(m.msgs||"[]"):m.msgs}));
-  if(Array.isArray(notifs)&&notifs.length)DB.notifs=notifs.map(n=>({id:n.id,text:n.text,time:relTime(n.created_at)}));
+  if(Array.isArray(notifs))DB.notifs=notifs.map(n=>({id:n.id,text:n.text,is_read:!!n.is_read,time:relTime(n.created_at)}));
   const mine=await api("/api/listings?mine=1").catch(()=>[]);
   if(Array.isArray(mine))for(const m of mine.map(mapListing)){const i=DB.listings.findIndex(x=>x.id===m.id);i>=0?DB.listings[i]=m:DB.listings.unshift(m)}
-  DB.myAds=await api("/api/ads/mine").catch(()=>DB.myAds||[]);
-  if(ME&&ME.email.toLowerCase()===ADMIN_EMAIL){const[users,reports,all,ads]=await Promise.all([api("/api/admin/users").catch(()=>[]),api("/api/admin/reports").catch(()=>[]),api("/api/listings?all=1").catch(()=>[]),api("/api/admin/ads").catch(()=>[])]);
+  DB.myAds=await api("/api/ads/mine").catch(()=>DB.myAds||[]);DB.myBiz=await api("/api/businesses/mine").catch(()=>DB.myBiz||[]);
+  if(ME&&ME.email.toLowerCase()===ADMIN_EMAIL){const[users,reports,all,ads,abiz]=await Promise.all([api("/api/admin/users").catch(()=>[]),api("/api/admin/reports").catch(()=>[]),api("/api/listings?all=1").catch(()=>[]),api("/api/admin/ads").catch(()=>[]),api("/api/admin/businesses").catch(()=>[])]);if(Array.isArray(abiz))DB.adminBiz=abiz;
    if(Array.isArray(users)&&users.length)DB.users=users;
    if(Array.isArray(all)&&all.length)DB.listings=all.map(mapListing);
    if(Array.isArray(ads))DB.adminAds=ads;
@@ -119,24 +127,25 @@ function go(h){location.hash=h}
 function priceTxt(l){return "৳"+bn(l.price.toLocaleString("en-IN"))+(l.unit?" "+trUnit(l.unit):"")}
 const isAd=l=>l.ad_until>Date.now();
 const statusPill=l=>l.status==="pending"?`<span class="pill pend">${t("pending")}</span>`:l.status==="rejected"?`<span class="pill rej">${t("rejected")}</span>`:"";
-function card(l,i=0){return `<article class="card" onclick="go('#/listing/${l.id}')"><div class="thumb" style="background:${grads[i%grads.length]}">${l.image?`<img src="${esc(l.image)}" alt="" style="width:100%;height:100%;object-fit:cover">`:l.emoji||icons[l.type]}${l.demo?`<span class="pill">${t("demo")}</span>`:""}${l.featured?`<span class="pill feat">⭐</span>`:""}${isAd(l)?`<span class="pill ad">📣 ${t("ad")}</span>`:""}${statusPill(l)}</div><div class="cardBody"><div class="meta">${t(l.type)} · ${esc(trCat(l.cat))}</div><h3>${esc(l.title)}</h3><div class="price">${priceTxt(l)}</div><div class="loc">📍 ${esc(trLoc(l.loc))} · ${esc(l.time||"")}</div></div></article>`}
-function bizCard(b,i=0){return `<article class="card" onclick="go('#/business/${b.id}')"><div class="thumb" style="background:${grads[(i+2)%grads.length]}">${b.emoji}${b.demo?`<span class="pill">${t("demo")}</span>`:""}</div><div class="cardBody"><div class="meta">${esc(trCat(b.cat))}</div><h3>${esc(b.name)}</h3><div class="loc">📍 ${esc(trLoc(b.loc))}</div></div></article>`}
+function card(l,i=0){return `<article class="card" onclick="go('#/listing/${l.id}')"><div class="thumb" style="background:${grads[i%grads.length]}">${l.image?`<img src="${esc(l.image)}" alt="" style="width:100%;height:100%;object-fit:cover">`:ic(icons[l.type]||"bag")}${l.demo?`<span class="pill">${t("demo")}</span>`:""}${l.featured?`<span class="pill feat">${ic("star")}</span>`:""}${isAd(l)?`<span class="pill ad">${t("ad")}</span>`:""}${statusPill(l)}</div><div class="cardBody"><div class="meta">${t(l.type)} · ${esc(trCat(l.cat))}</div><h3>${esc(l.title)}</h3><div class="price">${priceTxt(l)}</div><div class="loc">${ic("pin")} ${esc(trLoc(l.loc))} · ${esc(l.time||"")}</div></div></article>`}
+function bizImg(b,k){return b[k]?API_BASE+"/img/"+b[k]:""}
+function bizCard(b,i=0){return `<article class="card" onclick="go('#/business/${b.id}')"><div class="thumb" style="background:${grads[(i+2)%grads.length]}">${bizImg(b,"cover_key")?`<img src="${bizImg(b,"cover_key")}" style="width:100%;height:100%;object-fit:cover">`:bizImg(b,"logo_key")?`<img src="${bizImg(b,"logo_key")}" style="width:100%;height:100%;object-fit:cover">`:ic("store")}${b.demo?`<span class="pill">${t("demo")}</span>`:""}</div><div class="cardBody"><div class="meta">${esc(trCat(b.cat))}</div><h3>${esc(b.name)} ${tick(b.verified)}</h3><div class="loc"><span class="stars">★ ${bn((+b.rating||0).toFixed(1))}</span> (${bn(b.review_count||0)}) · ${ic("users")} ${bn(b.followers||0)}</div><div class="loc">${ic("pin")} ${esc(trLoc(b.loc))}${b.hours?" · "+ic("clock")+" "+esc(b.hours):""}</div></div></article>`}
 function shell(active,inner){const u=me();$("#app").innerHTML=`
 <header><a class="logo" href="#/"><span class="logoMark">S</span><span>Sohay<small>সহায় · BANGLADESH</small></span></a><div class="spacer"></div>
 <div class="lang"><button class="${lang==="bn"?"on":""}" onclick="setLang('bn')">বাং</button><button class="${lang==="en"?"on":""}" onclick="setLang('en')">EN</button></div>
-<button class="iconBtn" onclick="go('#/notifications')" aria-label="${t("notif")}">🔔${DB.notifs.length?`<span class="badge">${bn(DB.notifs.length)}</span>`:""}</button></header>
+<button class="iconBtn" onclick="go('#/notifications')" aria-label="${t("notif")}">${ic("bell")}${DB.notifs.filter(n=>!n.is_read).length?`<span class="badge">${bn(DB.notifs.filter(n=>!n.is_read).length)}</span>`:""}</button></header>
 <main>${inner}</main>
-<nav>${[["home","🏠","#/"],["explore","🧭","#/explore"],["post","＋","#/post"],["messages","💬","#/messages"],["profile","👤","#/profile"]].map(x=>`<button class="${x[0]==="post"?"postBtn":active===x[0]?"on":""}" onclick="go('${x[2]}')"><span>${x[1]}</span>${t(x[0])}</button>`).join("")}</nav>`;
+<nav>${[["home","home","#/"],["explore","compass","#/explore"],["post","plus","#/post"],["messages","chat","#/messages"],["profile","user","#/profile"]].map(x=>`<button class="${x[0]==="post"?"postBtn":active===x[0]?"on":""}" onclick="go('${x[2]}')"><span>${ic(x[1])}</span>${t(x[0])}</button>`).join("")}</nav>`;
 window.scrollTo(0,0)}
 function setLang(l){lang=l;localStorage.setItem("sohay_lang",l);render()}
 function sec(title,items,link){return items.length?`<div class="secHead"><h2>${title}</h2><button onclick="go('${link}')">${t("seeAll")} ›</button></div><div class="grid">${items.slice(0,4).map(card).join("")}</div>`:""}
 function home(){const q=new URLSearchParams(location.hash.split("?")[1]||"");const loc=q.get("loc")||"";
 const list=publicListings().filter(l=>!loc||l.loc===loc);
 shell("home",`<section class="hero"><h1>${t("hero")}</h1><p>${t("heroSub")}</p>
-<form class="search" onsubmit="event.preventDefault();go('#/explore?q='+encodeURIComponent(this.q.value))"><input name="q" placeholder="${t("search")}"><button>🔍</button></form>
-<div class="areaRow"><select onchange="go(this.value?'#/?loc='+encodeURIComponent(this.value):'#/')"><option value="">📍 ${t("allAreas")}</option>${divisions.map(d=>`<option value="${d}" ${loc===d?"selected":""}>${trLoc(d)}</option>`).join("")}</select></div></section>
-<div class="tiles">${[["product","🛍️","#/explore?type=product"],["service","🛠️","#/explore?type=service"],["job","💼","#/explore?type=job"],["task","🧑‍🔧","#/explore?type=task"],["business","🏪","#/businesses"]].map(x=>`<button class="tile" onclick="go('${x[2]}')"><span>${x[1]}</span>${t(x[0])}</button>`).join("")}</div>
-${sec("⭐ "+t("featured"),list.filter(l=>l.featured),"#/explore")}
+<form class="search" onsubmit="event.preventDefault();go('#/explore?q='+encodeURIComponent(this.q.value))"><input name="q" placeholder="${t("search")}"><button>${ic("search")}</button></form>
+<div class="areaRow"><select onchange="go(this.value?'#/?loc='+encodeURIComponent(this.value):'#/')"><option value="">${t("allAreas")}</option>${divisions.map(d=>`<option value="${d}" ${loc===d?"selected":""}>${trLoc(d)}</option>`).join("")}</select></div></section>
+<div class="tiles">${[["product","bag","#/explore?type=product"],["service","wrench","#/explore?type=service"],["job","brief","#/explore?type=job"],["task","task","#/explore?type=task"],["business","store","#/businesses"]].map(x=>`<button class="tile" onclick="go('${x[2]}')"><span>${ic(x[1])}</span>${t(x[0])}</button>`).join("")}</div>
+${sec(t("featured"),list.filter(l=>l.featured),"#/explore")}
 ${sec(t("latest"),list,"#/explore")}
 ${sec(t("services"),list.filter(l=>l.type==="service"),"#/explore?type=service")}
 ${sec(t("jobs"),list.filter(l=>l.type==="job"),"#/explore?type=job")}
@@ -150,7 +159,7 @@ if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,
 const upd=(k,v)=>{const p=new URLSearchParams(location.hash.split("?")[1]||"");v?p.set(k,v):p.delete(k);go("#/explore?"+p)};
 window._upd=upd;
 shell("explore",`<h1 style="margin:4px 0 14px">${t("explore")}</h1>
-<form class="search" style="box-shadow:0 8px 20px #134e4a14;margin-bottom:14px" onsubmit="event.preventDefault();_upd('q',this.q.value)"><input name="q" value="${esc(q.get("q")||"")}" placeholder="${t("search")}"><button>🔍</button></form>
+<form class="search" style="box-shadow:0 8px 20px #134e4a14;margin-bottom:14px" onsubmit="event.preventDefault();_upd('q',this.q.value)"><input name="q" value="${esc(q.get("q")||"")}" placeholder="${t("search")}"><button>${ic("search")}</button></form>
 <div class="chips">${["all","product","service","job","task"].map(x=>`<button class="chip ${type===x?"on":""}" onclick="_upd('type','${x==="all"?"":x}')">${t(x)}</button>`).join("")}</div>
 <div class="filters">
 <div><label>${t("category")}</label><select onchange="_upd('cat',this.value)"><option value="">সব</option>${cats.map(c=>`<option value="${c}" ${cat===c?"selected":""}>${trCat(c)}</option>`).join("")}</select></div>
@@ -160,19 +169,19 @@ shell("explore",`<h1 style="margin:4px 0 14px">${t("explore")}</h1>
 <div><label>${t("sort")}</label><select onchange="_upd('sort',this.value)"><option value="new">${t("newFirst")}</option><option value="low" ${sort==="low"?"selected":""}>${t("lowHigh")}</option><option value="high" ${sort==="high"?"selected":""}>${t("highLow")}</option></select></div>
 <div style="align-self:end"><button class="ghost full" onclick="go('#/explore')">${t("clearFilter")}</button></div></div>
 <p style="font-weight:850;color:#52746d">${bn(list.length)}${t("found")}</p>
-${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><span>🔎</span>${t("noPost")}<br><br><button class="primary" onclick="go('#/explore')">${t("seeAllPosts")}</button></div>`}`)}
+${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><span>${ic("search")}</span>${t("noPost")}<br><br><button class="primary" onclick="go('#/explore')">${t("seeAllPosts")}</button></div>`}`)}
 function needLogin(next){if(me())return false;go("#/login?next="+encodeURIComponent(next));toast(t("loginFirst"));return true}
-function listing(id){const l=DB.listings.find(x=>x.id===id);if(!l||!canSee(l))return shell("explore",`<div class="empty"><span>😕</span>${t("noPost")}</div>`);
+function listing(id){api("/api/listings/"+id+"/view",{method:"POST",body:"{}"}).catch(()=>{});const l=DB.listings.find(x=>x.id===id);if(!l||!canSee(l))return shell("explore",`<div class="empty"><span>${ic("search")}</span>${t("noPost")}</div>`);
 const s=userById(l.seller),saved=DB.saved.includes(l.id);
-shell("explore",`<div class="topBtns"><button class="ghost" onclick="history.back()">‹ ${t("back")}</button><button class="ghost" onclick="sharePost('${l.id}')">↗ ${t("share")}</button><button class="ghost" onclick="toggleSave('${l.id}')">${saved?"❤️":"🤍"} ${t("save")}</button></div>
-<div class="detailThumb" style="background:${grads[2]};overflow:hidden">${l.image?`<img src="${esc(l.image)}" alt="" style="width:100%;height:100%;object-fit:cover">`:l.emoji||icons[l.type]}${l.demo?`<span class="pill">${t("demo")}</span>`:""}${isAd(l)?`<span class="pill ad">📣 ${t("ad")}</span>`:""}${statusPill(l)}</div>
+shell("explore",`<div class="topBtns"><button class="ghost" onclick="history.back()">‹ ${t("back")}</button><button class="ghost" onclick="sharePost('${l.id}')">${ic("share")} ${t("share")}</button><button class="ghost" onclick="toggleSave('${l.id}')">${ic("heart")} ${t("save")}</button></div>
+<div class="detailThumb" style="background:${grads[2]};overflow:hidden">${l.image?`<img src="${esc(l.image)}" alt="" style="width:100%;height:100%;object-fit:cover">`:ic(icons[l.type]||"bag")}${l.demo?`<span class="pill">${t("demo")}</span>`:""}${isAd(l)?`<span class="pill ad">${t("ad")}</span>`:""}${statusPill(l)}</div>
 <p class="meta" style="margin-top:16px">${t(l.type)} · ${esc(trCat(l.cat))} · ${esc(l.time||"")}</p>
 <h1 style="margin:6px 0">${esc(l.title)}</h1><div class="price" style="font-size:26px">${priceTxt(l)}</div>
-<p class="loc">📍 ${esc(trLoc(l.loc))}</p><p style="line-height:1.7">${esc(l.desc)}</p>
-<div class="seller"><div class="avatar">${esc(s.name[0]||"S")}</div><div style="flex:1"><b>${esc(s.name)}</b><div class="loc">${t("joined")} ${esc(s.joined||"")}</div></div><button class="ghost" onclick="go('#/businesses')">${t("business")}</button></div>
-<div class="actions"><a class="call" href="tel:${esc(l.phone)}">📞 ${t("call")}</a><a class="wa" target="_blank" href="https://wa.me/88${esc(l.phone)}">WhatsApp</a><button class="msg" onclick="startChat('${l.id}')">💬 ${t("message")}</button></div>
-${me()&&(l.seller===me().id||isAdmin())?`<div class="topBtns" style="margin-top:14px"><button class="ghost" onclick="go('#/edit/${l.id}')">✏️ ${t("edit")}</button><button class="ghost" onclick="go('#/promote/${l.id}')">📣 ${t("promote")}</button><button class="danger" onclick="deletePost('${l.id}')">🗑️ ${t("del")}</button></div>`:""}
-<button class="danger full" onclick="reportPost('${l.id}')">⚠️ ${t("report")}</button>
+<p class="loc">${ic("pin")} ${esc(trLoc(l.loc))}</p><p style="line-height:1.7">${esc(l.desc)}</p>
+<div class="seller"><div class="avatar">${esc(s.name[0]||"S")}</div><div style="flex:1"><b>${esc(s.name)} ${tick(l.seller_verified||s.verified)}</b><div class="loc">${t("joined")} ${esc(s.joined||"")}</div></div><button class="ghost" onclick="go('#/businesses')">${t("business")}</button></div>
+<div class="actions"><a class="call" href="tel:${esc(l.phone)}">${ic("phone")} ${t("call")}</a><a class="wa" target="_blank" href="https://wa.me/88${esc(l.phone)}">WhatsApp</a><button class="msg" onclick="startChat('${l.id}')">${ic("chat")} ${t("message")}</button></div>
+${me()&&(l.seller===me().id||isAdmin())?`<div class="topBtns" style="margin-top:14px"><button class="ghost" onclick="go('#/edit/${l.id}')">${ic("edit")} ${t("edit")}</button><button class="ghost" onclick="go('#/promote/${l.id}')">${ic("mega")} ${t("promote")}</button><button class="danger" onclick="deletePost('${l.id}')">${ic("trash")} ${t("del")}</button></div>`:""}
+<button class="danger full" onclick="reportPost('${l.id}')">${ic("warn")} ${t("report")}</button>
 ${sec(t("related"),publicListings().filter(x=>x.id!==l.id&&x.type===l.type),"#/explore?type="+l.type)}`)}
 function sharePost(id){const url=location.href;if(navigator.share)navigator.share({title:"Sohay",url});else{navigator.clipboard&&navigator.clipboard.writeText(url);toast(lang==="en"?"Link copied":"লিংক কপি হয়েছে")}}
 async function toggleSave(id){if(needLogin("#/listing/"+id))return;try{const r=await api("/api/saved",{method:"POST",body:JSON.stringify({listingId:id})});
@@ -181,17 +190,61 @@ async function reportPost(id){if(needLogin("#/listing/"+id))return;try{await api
  toast(lang==="en"?"Report sent, thank you":"রিপোর্ট পাঠানো হয়েছে, ধন্যবাদ")}catch(e){toast(e.message)}}
 function businesses(){const q=new URLSearchParams(location.hash.split("?")[1]||"");const query=(q.get("q")||"").toLowerCase();
 const list=DB.businesses.filter(b=>!query||(b.name+b.cat+b.loc).toLowerCase().includes(query));
-shell("explore",`<h1 style="margin:4px 0 14px">🏪 ${t("business")}</h1>
-<form class="search" style="box-shadow:0 8px 20px #134e4a14;margin-bottom:16px" onsubmit="event.preventDefault();go('#/businesses?q='+encodeURIComponent(this.q.value))"><input name="q" value="${esc(q.get("q")||"")}" placeholder="${t("search")}"><button>🔍</button></form>
-${list.length?`<div class="grid">${list.map(bizCard).join("")}</div>`:`<div class="empty"><span>🏪</span>${t("noPost")}</div>`}`)}
-function business(id){const b=DB.businesses.find(x=>x.id===id);if(!b)return businesses();
-shell("explore",`<button class="ghost" onclick="history.back()">‹ ${t("back")}</button>
-<div class="bizCover" style="margin-top:13px">${b.emoji}</div>
-<h1 style="margin:16px 0 4px">${esc(b.name)} ${b.demo?`<span class="pill" style="position:static">${t("demo")}</span>`:""}</h1>
-<p class="loc">${esc(trCat(b.cat))} · 📍 ${esc(trLoc(b.loc))}</p><p style="line-height:1.7">${esc(b.desc)}</p>
-<p>🏠 ${esc(b.address)}<br>✉️ ${esc(b.email)}</p>
-<div class="actions"><a class="call" href="tel:${esc(b.phone)}">📞 ${t("call")}</a><a class="wa" target="_blank" href="https://wa.me/88${esc(b.phone)}">WhatsApp</a><a class="msg" href="mailto:${esc(b.email)}">✉️ ${t("email")}</a></div>
-${sec(t("bizPosts"),publicListings().filter(l=>l.seller===b.owner),"#/explore")}`)}
+shell("explore",`<h1 style="margin:4px 0 14px">${t("business")}</h1>
+<form class="search" style="box-shadow:0 8px 20px #134e4a14;margin-bottom:16px" onsubmit="event.preventDefault();go('#/businesses?q='+encodeURIComponent(this.q.value))"><input name="q" value="${esc(q.get("q")||"")}" placeholder="${t("search")}"><button>${ic("search")}</button></form>
+${list.length?`<div class="grid">${list.map(bizCard).join("")}</div>`:`<div class="empty"><span>${ic("store")}</span>${t("noPost")}</div>`}`)}
+let BIZ=null;
+function business(id){const b0=DB.businesses.find(x=>x.id===id)||(DB.myBiz||[]).find(x=>x.id===id);
+ if(!BIZ||BIZ.business.id!==id){BIZ=null;api("/api/businesses/"+id).then(d=>{BIZ=d;if(location.hash==="#/business/"+id)business(id)}).catch(()=>{})}
+ const b=BIZ?BIZ.business:b0;if(!b)return businesses();
+ const catalog=BIZ?BIZ.catalog.map(mapListing):publicListings().filter(l=>l.business_id===id||(!l.business_id&&l.seller===b.owner));
+ const offers=BIZ?BIZ.offers:[],reviews=BIZ?BIZ.reviews:[],st=BIZ?BIZ.stats:{posts:catalog.length,views:0,followers:b.followers||0,rating:b.rating||0,reviews:b.review_count||0,orders:0};
+ const own=me()&&b.owner===me().id, cats=String(b.cats||b.cat||"").split(",").map(x=>x.trim()).filter(Boolean);
+ shell("explore",`<button class="ghost" onclick="history.back()">‹ ${t("back")}</button>
+ <div class="bizCover" style="margin-top:13px;overflow:hidden">${bizImg(b,"cover_key")?`<img src="${bizImg(b,"cover_key")}" style="width:100%;height:100%;object-fit:cover">`:ic("store")}</div>
+ <div class="bizLogo">${bizImg(b,"logo_key")?`<img src="${bizImg(b,"logo_key")}">`:ic("store")}</div>
+ <h1 style="margin:10px 0 4px">${esc(b.name)} ${tick(b.verified)} ${b.demo?`<span class="pill" style="position:static">${t("demo")}</span>`:""}</h1>
+ <p class="loc"><span class="stars">★ ${bn((+st.rating||0).toFixed(1))}</span> (${bn(st.reviews)} ${lang==="en"?"reviews":"রিভিউ"}) · ${ic("users")} ${bn(st.followers)} ${lang==="en"?"followers":"ফলোয়ার"}</p>
+ <div>${cats.map(c=>`<span class="catChip">${esc(trCat(c))}</span>`).join("")}</div>
+ <p style="line-height:1.7">${esc(b.desc||"")}</p>
+ <p class="loc" style="line-height:2">${b.hours?ic("clock")+" "+esc(b.hours)+"<br>":""}${ic("pin")} ${esc(b.address||"")} ${esc(trLoc(b.loc||""))}<br>${ic("mail")} ${esc(b.email||"")}</p>
+ <div class="stats"><div class="stat"><b>${bn(st.posts)}</b><small>${lang==="en"?"Products":"পণ্য/পোস্ট"}</small></div><div class="stat"><b>${bn(st.views||0)}</b><small>${lang==="en"?"Views":"দেখা"}</small></div><div class="stat"><b>${bn(st.followers)}</b><small>${lang==="en"?"Followers":"ফলোয়ার"}</small></div><div class="stat"><b>${bn(st.orders||0)}</b><small>${lang==="en"?"Orders":"অর্ডার"}</small></div></div>
+ <div class="actions"><a class="call" href="tel:${esc(b.phone)}">${ic("phone")} ${t("call")}</a><a class="wa" target="_blank" href="https://wa.me/88${esc(b.whatsapp||b.phone)}">WhatsApp</a><button class="msg" onclick="bizOrderChat('${b.id}')">${ic("chat")} ${t("message")}</button></div>
+ ${own?`<div class="topBtns"><button class="ghost" onclick="go('#/business-edit/${b.id}')">${ic("edit")} ${t("edit")}</button><button class="ghost" onclick="go('#/post')">${ic("plus")} ${t("post")}</button><button class="ghost" onclick="go('#/business-orders')">${lang==="en"?"Orders":"অর্ডারসমূহ"}</button></div>`
+ :`<button class="primary full" onclick="followBiz('${b.id}')">${BIZ&&BIZ.following?(lang==="en"?"Following ✓":"ফলো করছেন ✓"):(lang==="en"?"Follow":"ফলো করুন")}</button>`}
+ ${offers.length||own?`<div class="secHead"><h2>${ic("tag")} ${lang==="en"?"Offers / Coupons":"অফার / কুপন"}</h2></div>
+ ${offers.map(o=>`<div class="offer"><b>${esc(o.title)}</b> ${o.discount?`<span class="stars">${esc(o.discount)}</span>`:""}<div class="loc">${o.code?(lang==="en"?"Code":"কোড")+": <b>"+esc(o.code)+"</b> · ":""}${t("expires")}: ${new Date(o.expires_at).toLocaleDateString(lang==="en"?"en-GB":"bn-BD")}</div>${own?`<button class="danger small" onclick="delOffer('${o.id}','${b.id}')">${t("del")}</button>`:""}</div>`).join("")}
+ ${own?`<form class="form" onsubmit="addOffer(event,'${b.id}')"><div class="field"><label>${lang==="en"?"New offer":"নতুন অফার"}</label><input name="title" required placeholder="${lang==="en"?"e.g. Eid offer":"যেমন: ঈদ অফার"}"></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div class="field"><label>${lang==="en"?"Discount":"ছাড়"}</label><input name="discount" placeholder="10%"></div><div class="field"><label>${lang==="en"?"Code":"কোড"}</label><input name="code" placeholder="SOHAY10"></div><div class="field"><label>${t("days")}</label><input name="days" type="number" value="7" min="1"></div></div><button class="primary full">${lang==="en"?"Publish offer":"অফার প্রকাশ করুন"}</button></form>`:""}`:""}
+ <div class="secHead"><h2>${lang==="en"?"Catalog":"ক্যাটালগ"} (${bn(catalog.length)})</h2></div>
+ ${catalog.length?`<div class="grid">${catalog.map(card).join("")}</div>`:`<div class="empty"><span>${ic("bag")}</span>${t("noPost")}</div>`}
+ ${!own?`<div class="secHead"><h2>${lang==="en"?"Order request":"অর্ডার অনুরোধ"}</h2></div>
+ <form class="form" onsubmit="orderBiz(event,'${b.id}')"><div class="field"><label>${lang==="en"?"Product":"পণ্য"}</label><select name="listingId"><option value="">${lang==="en"?"General order":"সাধারণ অর্ডার"}</option>${catalog.map(l=>`<option value="${l.id}">${esc(l.title)} — ${priceTxt(l)}</option>`).join("")}</select></div>
+ <div class="field"><label>${lang==="en"?"Quantity":"পরিমাণ"}</label><input name="qty" type="number" value="1" min="1"></div>
+ <div class="field"><label>${lang==="en"?"Note / address":"নোট / ঠিকানা"}</label><textarea name="note" rows="2"></textarea></div>
+ <button class="primary full">${lang==="en"?"Send order request":"অর্ডার অনুরোধ পাঠান"}</button></form>`:""}
+ <div class="secHead"><h2>${lang==="en"?"Reviews":"রিভিউ"} (${bn(reviews.length)})</h2></div>
+ ${reviews.map(r=>`<div class="adminRow"><b>${esc(r.name||"Sohay")}</b> <span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span><div class="loc">${esc(r.comment||"")} · ${relTime(r.created_at)}</div></div>`).join("")||`<div class="empty"><span>${ic("star")}</span>${lang==="en"?"No reviews yet":"এখনো রিভিউ নেই"}</div>`}
+ ${!own?`<form class="form" onsubmit="reviewBiz(event,'${b.id}')"><div class="field"><label>${lang==="en"?"Your rating":"আপনার রেটিং"}</label><select name="rating">${[5,4,3,2,1].map(n=>`<option value="${n}">${"★".repeat(n)} (${bn(n)})</option>`).join("")}</select></div>
+ <div class="field"><label>${lang==="en"?"Comment":"মন্তব্য"}</label><textarea name="comment" rows="2"></textarea></div>
+ <button class="primary full">${lang==="en"?"Send review":"রিভিউ পাঠান"}</button></form>`:""}`)}
+async function followBiz(id){if(needLogin("#/business/"+id))return;try{const r=await api("/api/business-follow",{method:"POST",body:JSON.stringify({businessId:id})});
+ toast(r.following?(lang==="en"?"Following":"ফলো করা হয়েছে"):(lang==="en"?"Unfollowed":"ফলো সরানো হয়েছে"));BIZ=null;await loadRemote();business(id)}catch(e){toast(e.message)}}
+async function reviewBiz(e,id){e.preventDefault();if(needLogin("#/business/"+id))return;const f=new FormData(e.target);
+ try{await api("/api/business-review",{method:"POST",body:JSON.stringify({businessId:id,rating:+f.get("rating"),comment:f.get("comment")})});toast(t("done"));BIZ=null;business(id)}catch(err){toast(err.message)}}
+async function addOffer(e,id){e.preventDefault();const f=new FormData(e.target);
+ try{await api("/api/business-offers",{method:"POST",body:JSON.stringify({businessId:id,title:f.get("title"),discount:f.get("discount"),code:f.get("code"),days:+f.get("days")})});toast(t("done"));BIZ=null;business(id)}catch(err){toast(err.message)}}
+async function delOffer(oid,bid){if(!confirm(t("confirmDelete")))return;try{await api("/api/business-offers/delete",{method:"POST",body:JSON.stringify({offerId:oid})});BIZ=null;business(bid)}catch(e){toast(e.message)}}
+async function orderBiz(e,id){e.preventDefault();if(needLogin("#/business/"+id))return;const f=new FormData(e.target);
+ try{const o=await api("/api/business-order",{method:"POST",body:JSON.stringify({businessId:id,listingId:f.get("listingId"),qty:+f.get("qty"),note:f.get("note")})});
+ toast(lang==="en"?"Order request sent":"অর্ডার অনুরোধ পাঠানো হয়েছে");await loadRemote();if(o.threadId)go("#/chat/"+o.threadId)}catch(err){toast(err.message)}}
+function bizOrderChat(id){const b=DB.businesses.find(x=>x.id===id);if(needLogin("#/business/"+id))return;
+ api("/api/business-order",{method:"POST",body:JSON.stringify({businessId:id,qty:1,note:lang==="en"?"I want to know more":"আমি বিস্তারিত জানতে চাই"})}).then(async o=>{await loadRemote();if(o.threadId)go("#/chat/"+o.threadId)}).catch(e=>toast(e.message))}
+async function bizOrders(){if(needLogin("#/business-orders"))return;
+ const orders=await api("/api/business-orders/mine").catch(()=>[]);
+ shell("profile",`<button class="ghost" onclick="go('#/profile')">‹ ${t("profile")}</button><h1 style="margin:14px 0">${lang==="en"?"Business orders":"বিজনেস অর্ডারসমূহ"} (${bn(orders.length)})</h1>
+ ${orders.length?orders.map(o=>`<div class="adminRow"><b>${esc(o.title||o.biz_name)}</b> × ${bn(o.qty)}<div class="loc">${esc(o.biz_name)} · ${esc(o.buyer_name||"")} ${esc(o.buyer_phone||"")}<br>${esc(o.note||"")} · ${relTime(o.created_at)} · <b>${esc(o.status)}</b></div>
+ <div class="row">${["confirmed","delivered","cancelled"].map(st=>`<button class="ghost small" onclick="orderStatus('${o.id}','${st}')">${st}</button>`).join("")}</div></div>`).join(""):`<div class="empty"><span>${ic("bag")}</span>${lang==="en"?"No orders yet":"এখনো অর্ডার নেই"}</div>`}`)}
+async function orderStatus(id,st){try{await api("/api/business-order/status",{method:"POST",body:JSON.stringify({orderId:id,status:st})});toast(t("done"));bizOrders()}catch(e){toast(e.message)}}
 function auth(mode){const q=new URLSearchParams(location.hash.split("?")[1]||"");const next=q.get("next")||"#/profile";
 shell("profile",`<div style="text-align:center;padding:18px 0"><div class="logoMark" style="width:72px;height:72px;border-radius:24px;font-size:42px;margin:auto">S</div><h1>${mode==="register"?t("register"):t("login")}</h1><p class="loc">Sohay | সহায়</p></div>
 <form class="form" onsubmit="doAuth(event,'${mode}','${esc(next)}')">
@@ -216,9 +269,9 @@ shell("profile",`<h1>নতুন পাসওয়ার্ড দিন</h1><
 async function doReset(e,token){e.preventDefault();const pass=new FormData(e.target).get("pass");try{await api("/api/reset",{method:"POST",body:JSON.stringify({token,pass})});toast("পাসওয়ার্ড বদলে গেছে, এখন লগইন করুন");go("#/login")}catch(err){toast(err.message)}}
 function postForm(editId){if(needLogin(editId?"#/edit/"+editId:"#/post"))return;
 const l=editId?DB.listings.find(x=>x.id===editId):null;
-if(editId&&!l)return shell("post",`<div class="empty"><span>😕</span>${t("noPost")}</div>`);
-if(l&&l.seller!==me().id&&!isAdmin())return shell("post",`<div class="empty"><span>🚫</span>${t("ownPost")}</div>`);
-shell("post",`<h1 style="margin:4px 0 14px">${l?"✏️ "+t("editPost"):"＋ "+t("freePost")}</h1>
+if(editId&&!l)return shell("post",`<div class="empty"><span>${ic("search")}</span>${t("noPost")}</div>`);
+if(l&&l.seller!==me().id&&!isAdmin())return shell("post",`<div class="empty"><span></span>${t("ownPost")}</div>`);
+shell("post",`<h1 style="margin:4px 0 14px">${l?" "+t("editPost"):"＋ "+t("freePost")}</h1>
 <form class="form" onsubmit="doPost(event,'${editId||""}')">
 <div class="field"><label>${t("type")}</label><select name="type">${["product","service","job","task"].map(x=>`<option value="${x}" ${l&&l.type===x?"selected":""}>${t(x)}</option>`).join("")}</select></div>
 <div class="field"><label>${t("title")}</label><input name="title" required maxlength="90" value="${l?esc(l.title):""}" placeholder="${lang==="en"?"e.g. Fridge for sale, good condition":"যেমন: ভালো অবস্থার ফ্রিজ বিক্রি"}"></div>
@@ -227,6 +280,7 @@ shell("post",`<h1 style="margin:4px 0 14px">${l?"✏️ "+t("editPost"):"＋ "+t
 <div class="field"><label>${t("unit")}</label><select name="unit">${["","/মাস","/ঘণ্টা","বাজেট","থেকে"].map(u=>`<option value="${u}" ${l&&l.unit===u?"selected":""}>${u?trUnit(u):"—"}</option>`).join("")}</select></div></div>
 <div class="field"><label>${t("area")}</label><select name="loc">${divisions.map(d=>`<option value="${d}" ${l&&l.loc===d?"selected":""}>${trLoc(d)}</option>`).join("")}</select></div>
 <div class="field"><label>${t("desc")}</label><textarea name="desc" rows="4" required>${l?esc(l.desc):""}</textarea></div>
+${(DB.myBiz||[]).length?`<div class="field"><label>${t("business")} (${lang==="en"?"optional":"ঐচ্ছিক"})</label><select name="business_id"><option value="">${lang==="en"?"Personal post":"ব্যক্তিগত পোস্ট"}</option>${DB.myBiz.map(b=>`<option value="${b.id}" ${l&&l.business_id===b.id?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div>`:""}
 <div class="field"><label>${t("photo")}${l&&l.image?(lang==="en"?" (choose a new photo to change)":" (বদলাতে চাইলে নতুন ছবি দিন)"):""}</label><input name="photo" type="file" accept="image/*"></div>
 <button class="primary full">${l?t("saveChanges"):t("postBtn")}</button></form>`)}
 function compressPhoto(file){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);
@@ -238,24 +292,24 @@ async function doPost(e,editId){e.preventDefault();const f=new FormData(e.target
  try{const old=editId?DB.listings.find(x=>x.id===editId):null;let image_key=old?old.image_key||"":"";const file=f.get("photo");
   if(file&&file.size){const base64=await compressPhoto(file);
    image_key=(await api("/api/upload",{method:"POST",body:JSON.stringify({base64,mime:"image/jpeg"})})).key}
-  const payload={type:f.get("type"),cat:f.get("cat"),title:f.get("title"),price:+f.get("price"),unit:f.get("unit"),loc:f.get("loc"),desc:f.get("desc"),emoji:icons[f.get("type")],image_key};
+  const payload={type:f.get("type"),cat:f.get("cat"),title:f.get("title"),price:+f.get("price"),unit:f.get("unit"),loc:f.get("loc"),desc:f.get("desc"),emoji:"",image_key,business_id:f.get("business_id")||""};
   const l=editId?await api("/api/listings/"+editId,{method:"PUT",body:JSON.stringify(payload)})
                 :await api("/api/listings",{method:"POST",body:JSON.stringify(payload)});
   const m=mapListing(l);const i=DB.listings.findIndex(x=>x.id===m.id);i>=0?DB.listings[i]=m:DB.listings.unshift(m);saveDB();
-  toast(editId?t("done"):(m.status==="pending"?t("pendingMsg"):t("published")));go("#/listing/"+m.id);
+  toast(editId?t("done"):t("published"));go("#/listing/"+m.id);
  }catch(err){toast(err.message);btn.disabled=false;btn.textContent=editId?t("saveChanges"):t("postBtn")}}
 async function deletePost(id){if(!confirm(t("confirmDelete")))return;try{await api("/api/listings/"+id,{method:"DELETE"});
  DB.listings=DB.listings.filter(x=>x.id!==id);saveDB();toast(t("deleted"));go("#/profile")}catch(e){toast(e.message)}}
 const AD_PLANS=[[6,30],[12,50],[24,80],[72,200],[168,400],[720,1200]];
 function promote(id){if(needLogin("#/promote/"+id))return;const l=DB.listings.find(x=>x.id===id);
- if(!l)return shell("post",`<div class="empty"><span>😕</span>${t("noPost")}</div>`);
- shell("post",`<h1 style="margin:4px 0 14px">📣 ${t("promote")}</h1><div class="grid" style="margin-bottom:16px">${card(l)}</div>
+ if(!l)return shell("post",`<div class="empty"><span>${ic("search")}</span>${t("noPost")}</div>`);
+ shell("post",`<h1 style="margin:4px 0 14px">${t("promote")}</h1><div class="grid" style="margin-bottom:16px">${card(l)}</div>
  <form class="form" onsubmit="doPromote(event,'${id}')">
  <div class="field"><label>${t("duration")}</label><select name="hours" onchange="document.getElementById('adPrice').textContent=this.selectedOptions[0].dataset.price">
  ${AD_PLANS.map(a=>`<option value="${a[0]}" data-price="৳${bn(a[1])}">${a[0]<24?bn(a[0])+" "+t("hours"):bn(a[0]/24)+" "+t("days")} — ৳${bn(a[1])}</option>`).join("")}</select></div>
  <p style="font-weight:900">${t("price")}: <span id="adPrice" style="color:#0f766e">৳${bn(30)}</span></p>
- <p class="loc" style="line-height:1.7">💳 ${t("paymentSoon")}</p>
- <button class="primary full">📣 ${t("sendRequest")}</button></form>`)}
+ <p class="loc" style="line-height:1.7">${ic("wallet")} ${lang==="en"?"Wallet balance":"ওয়ালেট ব্যালেন্স"}: <b>৳${bn(me().balance||0)}</b><br>${lang==="en"?"Price is deducted from wallet. If balance is low, request goes to admin; recharge only by admin.":"দাম ওয়ালেট থেকে কাটবে। ব্যালেন্স কম হলে অনুরোধ অ্যাডমিনের কাছে যাবে; রিচার্জ শুধু অ্যাডমিন করতে পারবেন।"}</p>
+ <button class="primary full">${t("sendRequest")}</button></form>`)}
 async function doPromote(e,id){e.preventDefault();const hours=+new FormData(e.target).get("hours");
  try{const ad=await api("/api/ads",{method:"POST",body:JSON.stringify({listingId:id,hours})});
   toast(ad.status==="approved"?t("adLive"):t("adSent"));await loadRemote();go("#/listing/"+id)}catch(err){toast(err.message)}}
@@ -265,13 +319,13 @@ async function startChat(listingId){if(needLogin("#/listing/"+listingId))return;
   const m={...th,msgs:typeof th.msgs==="string"?JSON.parse(th.msgs||"[]"):th.msgs};
   DB.messages=[m,...DB.messages.filter(x=>x.id!==m.id)];saveDB();go("#/chat/"+m.id);
  }catch(e){toast(e.message)}}
-function messages(){if(needLogin("#/messages"))return;const mine=DB.messages.filter(m=>m.buyer===me().id||m.seller===me().id);
-shell("messages",`<h1 style="margin:4px 0 14px">💬 ${t("messages")}</h1>${mine.length?mine.map(m=>{const l=DB.listings.find(x=>x.id===m.listing)||{};const other=userById(m.buyer===me().id?m.seller:m.buyer);const last=m.msgs[m.msgs.length-1];
-return `<button class="thread" onclick="go('#/chat/${m.id}')"><div class="avatar">${esc((other.name||"S")[0])}</div><div style="flex:1"><b>${esc(other.name)}</b><div class="loc">${esc(l.title||"")}</div><div class="loc">${esc(last?last.text:"")}</div></div><span>›</span></button>`}).join(""):`<div class="empty"><span>💬</span>${t("noMsg")}</div>`}`)}
+function messages(){if(needLogin("#/messages"))return;const mine=DB.messages.filter(m=>m.buyer===me().id||m.seller===me().id).sort((a,b)=>(b.listing==="sohay-admin")-(a.listing==="sohay-admin"));
+shell("messages",`<h1 style="margin:4px 0 14px">${t("messages")}</h1>${mine.length?mine.map(m=>{const adm=m.listing==="sohay-admin";const l=DB.listings.find(x=>x.id===m.listing)||{};const other=adm?{name:"Sohay Admin",verified:1}:userById(m.buyer===me().id?m.seller:m.buyer);const last=m.msgs[m.msgs.length-1];
+return `<button class="thread" onclick="go('#/chat/${m.id}')"><div class="avatar">${adm?"S":esc((other.name||"S")[0])}</div><div style="flex:1"><b>${esc(other.name)} ${tick(adm||other.verified)}</b><div class="loc">${adm?(lang==="en"?"Official Sohay support":"Sohay অফিসিয়াল সাপোর্ট"):esc(l.title||"")}</div><div class="loc">${esc(last?last.text:"")}</div></div><span>›</span></button>`}).join(""):`<div class="empty"><span>${ic("chat")}</span>${t("noMsg")}</div>`}`)}
 function chat(id){if(needLogin("#/messages"))return;const th=DB.messages.find(m=>m.id===id);if(!th)return messages();
 const l=DB.listings.find(x=>x.id===th.listing)||{};const other=userById(th.buyer===me().id?th.seller:th.buyer);
 shell("messages",`<button class="ghost" onclick="go('#/messages')">‹ ${t("messages")}</button>
-<div class="seller" style="margin-top:12px"><div class="avatar">${esc((other.name||"S")[0])}</div><div><b>${esc(other.name)}</b><div class="loc">${esc(l.title||"")}</div></div></div>
+<div class="seller" style="margin-top:12px"><div class="avatar">${esc((other.name||"S")[0])}</div><div><b>${esc(th.listing==="sohay-admin"?"Sohay Admin":other.name)} ${tick(th.listing==="sohay-admin"||other.verified)}</b><div class="loc">${esc(l.title||"")}</div></div></div>
 <div class="chat">${th.msgs.map(m=>`<div class="bubble ${m.from===me().id?"me":""}">${esc(m.text)}</div>`).join("")}</div>
 <form class="chatBar" onsubmit="sendMsg(event,'${id}')"><input name="text" required placeholder="${t("writeMsg")}"><button class="primary">${t("send")}</button></form>`)}
 async function sendMsg(e,id){e.preventDefault();const text=new FormData(e.target).get("text");
@@ -280,41 +334,90 @@ async function sendMsg(e,id){e.preventDefault();const text=new FormData(e.target
   DB.messages=DB.messages.map(x=>x.id===id?m:x);saveDB();render();
  }catch(err){toast(err.message)}}
 function profile(){if(needLogin("#/profile"))return;const u=me();const mine=DB.listings.filter(l=>l.seller===u.id);const saved=DB.listings.filter(l=>DB.saved.includes(l.id)&&canSee(l));
-shell("profile",`<div class="seller"><div class="avatar" style="width:64px;height:64px;font-size:27px">${esc(u.name[0])}</div><div style="flex:1"><b style="font-size:19px">${esc(u.name)}</b><div class="loc">${esc(u.email)}<br>${esc(u.phone||"")}</div></div></div>
-${isAdmin()?`<button class="primary full" style="margin-top:14px;background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="go('#/admin')">🛡️ ${t("admin")}</button>`:""}
+shell("profile",`<div class="seller"><div class="avatar" style="width:64px;height:64px;font-size:27px">${esc(u.name[0])}</div><div style="flex:1"><b style="font-size:19px">${esc(u.name)} ${tick(u.verified||isAdmin())}</b><div class="loc">${esc(u.email)}<br>${esc(u.phone||"")}<br>ID: <b>${esc(u.public_id||"—")}</b></div></div></div>
+<div class="wallet"><div>${ic("wallet")} ${lang==="en"?"Wallet balance":"ওয়ালেট ব্যালেন্স"}</div><b>৳${bn(u.balance||0)}</b><div style="opacity:.9">${lang==="en"?"Recharge only by admin. Use balance for ads.":"রিচার্জ শুধু অ্যাডমিন করতে পারবেন। ব্যালেন্স দিয়ে বিজ্ঞাপন চালান।"}</div></div>
+${isAdmin()?`<button class="primary full" style="margin-top:14px;background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="go('#/admin')">${ic("shield")} ${t("admin")}</button>`:""}
+<div class="secHead"><h2>${t("business")}</h2><button onclick="go('#/business-edit')">${(DB.myBiz||[]).length?(lang==="en"?"Edit":"এডিট"):(lang==="en"?"Open business":"বিজনেস খুলুন")} ›</button></div>
+${(DB.myBiz||[]).length?DB.myBiz.map(b=>`<div class="adminRow"><b>${esc(b.name)} ${tick(b.verified)}</b><div class="loc">${esc(trCat(b.cat))} · ${esc(trLoc(b.loc))}</div><div class="row"><button class="ghost small" onclick="go('#/business/${b.id}')">${ic("eye")}</button><button class="ghost small" onclick="go('#/business-edit/${b.id}')">${ic("edit")} ${t("edit")}</button><button class="ghost small" onclick="go('#/post')">${ic("plus")} ${t("post")}</button></div></div>`).join(""):`<div class="empty"><span>${ic("store")}</span>${lang==="en"?"Open a separate business account like a Facebook Page":"ফেসবুক পেজের মতো আলাদা বিজনেস অ্যাকাউন্ট খুলুন"}</div>`}
+<div class="adminRow"><b>${lang==="en"?"Business facilities — live now":"বিজনেস সুবিধা — এখনই চালু"}</b><div class="loc" style="line-height:2">${["শপ প্রোফাইল (কভার/লোগো)","খোলার সময় ও ঠিকানা","WhatsApp যোগাযোগ","পণ্য ক্যাটালগ","অফার/কুপন","অর্ডার অনুরোধ (মেসেজে)","রিভিউ ও রেটিং","ফলোয়ার","সেলস/পোস্ট স্ট্যাটস"].join(" ✓<br>")} ✓</div><div class="row"><button class="ghost small" onclick="go('#/business-orders')">${lang==="en"?"My business orders":"আমার বিজনেস অর্ডার"}</button></div></div>
 <div class="secHead"><h2>${t("myPosts")} (${bn(mine.length)})</h2><button onclick="go('#/post')">＋ ${t("post")}</button></div>
-${mine.length?mine.map(l=>`<div class="adminRow"><b>${l.emoji||""} ${esc(l.title)}</b><div class="loc">${priceTxt(l)} · ${l.status==="pending"?"⏳ "+t("pending"):l.status==="rejected"?"🚫 "+t("rejected"):"✅ "+t("approved")}${isAd(l)?" · 📣 "+t("ad")+" ("+t("active")+")":""}</div>
-<div class="row"><button class="ghost small" onclick="go('#/listing/${l.id}')">👀</button><button class="ghost small" onclick="go('#/edit/${l.id}')">✏️ ${t("edit")}</button><button class="ghost small" onclick="go('#/promote/${l.id}')">📣 ${t("promote")}</button><button class="danger small" onclick="deletePost('${l.id}')">🗑️ ${t("del")}</button></div></div>`).join(""):`<div class="empty"><span>📭</span>${t("noPostsYet")}</div>`}
-<div class="secHead"><h2>📣 ${t("myAds")} (${bn((DB.myAds||[]).length)})</h2></div>
-${(DB.myAds||[]).length?DB.myAds.map(a=>`<div class="adminRow"><b>${esc(a.title||"")}</b><div class="loc">${bn(a.hours)} ${t("hours")} · ৳${bn(a.price)} · ${a.status==="approved"?"✅ "+t("active")+" · "+t("expires")+": "+new Date(a.expires_at).toLocaleString(lang==="en"?"en-GB":"bn-BD"):"⏳ "+t("pending")}</div></div>`).join(""):`<div class="empty"><span>📣</span>—</div>`}
-<div class="secHead"><h2>❤️ ${t("savedPosts")} (${bn(saved.length)})</h2></div>
-${saved.length?`<div class="grid">${saved.map(card).join("")}</div>`:`<div class="empty"><span>🤍</span>${t("noSaved")}</div>`}
+${mine.length?mine.map(l=>`<div class="adminRow"><b>${esc(l.title)}</b><div class="loc">${priceTxt(l)} · ${isAd(l)?t("ad")+" ("+t("active")+")":""}</div>
+<div class="row"><button class="ghost small" onclick="go('#/listing/${l.id}')">${ic("eye")}</button><button class="ghost small" onclick="go('#/edit/${l.id}')">${ic("edit")} ${t("edit")}</button><button class="ghost small" onclick="go('#/promote/${l.id}')">${ic("mega")} ${t("promote")}</button><button class="danger small" onclick="deletePost('${l.id}')">${ic("trash")} ${t("del")}</button></div></div>`).join(""):`<div class="empty"><span>${ic("bag")}</span>${t("noPostsYet")}</div>`}
+<div class="secHead"><h2>${t("myAds")} (${bn((DB.myAds||[]).length)})</h2></div>
+${(DB.myAds||[]).length?DB.myAds.map(a=>`<div class="adminRow"><b>${esc(a.title||"")}</b><div class="loc">${bn(a.hours)} ${t("hours")} · ৳${bn(a.price)} · ${a.status==="approved"?t("active")+" · "+t("expires")+": "+new Date(a.expires_at).toLocaleString(lang==="en"?"en-GB":"bn-BD"):t("pending")+" · "+(a.payment_status==="insufficient_balance"?(lang==="en"?"low balance":"ব্যালেন্স কম"):(lang==="en"?"paid from wallet":"ওয়ালেট থেকে কাটা হয়েছে"))}</div></div>`).join(""):`<div class="empty"><span>${ic("mega")}</span>—</div>`}
+<div class="secHead"><h2>${t("savedPosts")} (${bn(saved.length)})</h2></div>
+${saved.length?`<div class="grid">${saved.map(card).join("")}</div>`:`<div class="empty"><span>${ic("heart")}</span>${t("noSaved")}</div>`}
 <button class="danger full" style="padding:14px;margin-top:18px" onclick="DB.listings=DB.listings.filter(isPublic);saveDB();TOKEN='';ME=null;DB.session=null;localStorage.removeItem('sohay_token');localStorage.removeItem('sohay_user');saveDB();go('#/');toast(lang==='en'?'Logged out':'লগআউট হয়েছে')">${t("logout")}</button>`)}
-function notifications(){shell("home",`<h1 style="margin:4px 0 14px">🔔 ${t("notif")}</h1>${DB.notifs.length?DB.notifs.map(n=>`<div class="thread"><div class="avatar">🔔</div><div><b>${esc(n.text)}</b><div class="loc">${esc(n.time)}</div></div></div>`).join(""):`<div class="empty"><span>🔔</span>${t("noNotif")}</div>`}`)}
-function adminRow(l,extra=""){return `<div class="adminRow"><b>${l.emoji||""} ${esc(l.title)}</b><div class="loc">${t(l.type)} · ${esc(trLoc(l.loc))} · ${priceTxt(l)} ${l.demo?"· "+t("demo"):""} ${l.featured?"· ⭐":""} ${isAd(l)?"· 📣 "+t("ad"):""} · ${l.status==="pending"?"⏳ "+t("pending"):l.status==="rejected"?"🚫 "+t("rejected"):"✅ "+t("approved")}</div>
-<div class="row">${extra}<button class="ghost small" onclick="go('#/edit/${l.id}')">✏️ ${t("edit")}</button>
-<button class="ghost small" onclick="go('#/promote/${l.id}')">📣 ${t("promote")}</button>
-<button class="ghost small" onclick="adminToggle('${l.id}','featured')">${l.featured?t("unfeature"):"⭐ "+t("feature")}</button>
+function businessEdit(id){if(needLogin("#/business-edit"))return;const b=id?(DB.myBiz||[]).find(x=>x.id===id)||DB.businesses.find(x=>x.id===id):null;
+shell("profile",`<h1 style="margin:4px 0 14px">${b?t("edit"):lang==="en"?"Open business account":"বিজনেস অ্যাকাউন্ট খুলুন"}</h1>
+<form class="form" onsubmit="doBusiness(event,'${id||""}')">
+<div class="field"><label>${lang==="en"?"Business name":"বিজনেসের নাম"}</label><input name="name" required value="${b?esc(b.name):""}"></div>
+<div class="field"><label>${t("category")}</label><select name="cat">${cats.map(c=>`<option value="${c}" ${b&&b.cat===c?"selected":""}>${trCat(c)}</option>`).join("")}</select></div>
+<div class="field"><label>${t("area")}</label><select name="loc">${divisions.map(d=>`<option value="${d}" ${b&&b.loc===d?"selected":""}>${trLoc(d)}</option>`).join("")}</select></div>
+<div class="field"><label>${t("desc")}</label><textarea name="desc" rows="3">${b?esc(b.desc):""}</textarea></div>
+<div class="field"><label>${t("mobile")}</label><input name="phone" value="${b?esc(b.phone):esc(me().phone||"")}"></div>
+<div class="field"><label>${t("email")}</label><input name="email" type="email" value="${b?esc(b.email):esc(me().email)}"></div>
+<div class="field"><label>${lang==="en"?"Address":"ঠিকানা"}</label><input name="address" value="${b?esc(b.address):""}"></div>
+<div class="field"><label>WhatsApp ${t("mobile")}</label><input name="whatsapp" value="${b?esc(b.whatsapp||b.phone):esc(me().phone||"")}"></div>
+<div class="field"><label>${lang==="en"?"Opening hours":"খোলার সময়"}</label><input name="hours" placeholder="${lang==="en"?"e.g. Sat-Thu 9am-10pm":"যেমন: শনি-বৃহঃ সকাল ৯টা-রাত ১০টা"}" value="${b?esc(b.hours||""):""}"></div>
+<div class="field"><label>${lang==="en"?"Categories (comma separated)":"ক্যাটাগরি (কমা দিয়ে)"}</label><input name="cats" value="${b?esc(b.cats||b.cat):""}" placeholder="ইলেকট্রনিক্স, মোবাইল"></div>
+<div class="field"><label>${lang==="en"?"Shop logo":"শপ লোগো"}</label><input name="logo" type="file" accept="image/*"></div>
+<div class="field"><label>${lang==="en"?"Shop cover photo":"শপ কভার ছবি"}</label><input name="cover" type="file" accept="image/*"></div>
+<button class="primary full">${b?t("saveChanges"):(lang==="en"?"Open business":"বিজনেস খুলুন")}</button></form>
+<div class="adminRow" style="margin-top:14px"><b>${lang==="en"?"Live facilities":"চালু সুবিধা"}</b><div class="loc" style="line-height:2">ক্যাটালগ ✓ · অফার/কুপন ✓ · অর্ডার ✓ · রিভিউ ✓ · ফলোয়ার ✓ · স্ট্যাটস ✓</div></div>`)}
+async function doBusiness(e,id){e.preventDefault();const f=new FormData(e.target);
+ const body=Object.fromEntries(["name","cat","loc","desc","phone","email","address","whatsapp","hours","cats"].map(k=>[k,f.get(k)]));
+ const old=id?(DB.myBiz||[]).find(x=>x.id===id):null;body.logo_key=old?old.logo_key||"":"";body.cover_key=old?old.cover_key||"":"";
+ for(const [field,key] of [["logo","logo_key"],["cover","cover_key"]]){const file=f.get(field);
+  if(file&&file.size){const base64=await compressPhoto(file);body[key]=(await api("/api/upload",{method:"POST",body:JSON.stringify({base64,mime:"image/jpeg"})})).key}}
+ try{const b=id?await api("/api/businesses/"+id,{method:"PUT",body:JSON.stringify(body)}):await api("/api/businesses",{method:"POST",body:JSON.stringify(body)});
+  DB.myBiz=id?(DB.myBiz||[]).map(x=>x.id===id?b:x):[...(DB.myBiz||[]),b];saveDB();toast(t("done"));go("#/business/"+b.id)}catch(err){toast(err.message)}}
+function notifications(){const rows=DB.notifs.map(n=>`<div class="notifRow ${n.is_read?"":"unread"}"><b>${esc(n.text)}</b><div class="loc">${esc(n.time)}</div></div>`).join("");
+shell("home",`<h1 style="margin:4px 0 14px">${t("notif")}</h1>${DB.notifs.length?rows:`<div class="empty"><span>${ic("bell")}</span>${t("noNotif")}</div>`}`);
+if(DB.notifs.some(n=>!n.is_read)){DB.notifs.forEach(n=>n.is_read=true);saveDB();
+ if(TOKEN)api("/api/notifs/read",{method:"POST",body:"{}"}).then(()=>render()).catch(()=>{})}}
+function adminRow(l,extra=""){return `<div class="adminRow"><b>${esc(l.title)}</b><div class="loc">${t(l.type)} · ${esc(trLoc(l.loc))} · ${priceTxt(l)} ${l.demo?"· "+t("demo"):""} ${l.featured?"· "+t("featured"):""} ${isAd(l)?"· "+t("ad"):""}</div>
+<div class="row">${extra}<button class="ghost small" onclick="go('#/edit/${l.id}')">${ic("edit")} ${t("edit")}</button>
+<button class="ghost small" onclick="go('#/promote/${l.id}')">${ic("mega")} ${t("promote")}</button>
+<button class="ghost small" onclick="adminToggle('${l.id}','featured')">${l.featured?t("unfeature"):t("feature")}</button>
 <button class="ghost small" onclick="adminToggle('${l.id}','demo')">${l.demo?t("unDemo"):t("makeDemo")}</button>
-<button class="danger small" onclick="adminDelete('${l.id}')">🗑️ ${t("del")}</button></div></div>`}
-function admin(){if(!isAdmin()){shell("profile",`<div class="empty"><span>🛡️</span>${t("onlyAdmin")} (${ADMIN_EMAIL})<br><br><button class="primary" onclick="go('#/login')">${t("login")}</button></div>`);return}
-const pend=DB.listings.filter(l=>l.status==="pending"),ads=DB.adminAds||[];
-shell("profile",`<h1 style="margin:4px 0 6px">🛡️ ${t("admin")}</h1><p class="loc">${ADMIN_EMAIL}</p>
-<div class="stats"><div class="stat"><b>${bn(DB.listings.length)}</b><small>${t("posts")}</small></div><div class="stat"><b>${bn(DB.users.length)}</b><small>${t("users")}</small></div><div class="stat"><b>${bn(pend.length)}</b><small>⏳</small></div><div class="stat"><b>${bn(DB.reports.length)}</b><small>${t("reports")}</small></div></div>
-<div class="secHead"><h2>⏳ ${t("pendingQueue")} (${bn(pend.length)})</h2></div>
-${pend.length?pend.map(l=>adminRow(l,`<button class="primary small" onclick="adminApprove('${l.id}')">✅ ${t("approve")}</button><button class="danger small" onclick="adminReject('${l.id}')">🚫 ${t("reject")}</button>`)).join(""):`<div class="empty"><span>✅</span>—</div>`}
-<div class="secHead"><h2>📣 ${t("adQueue")} (${bn(ads.filter(a=>a.status==="pending").length)})</h2></div>
-${ads.length?ads.map(a=>`<div class="adminRow"><b>📣 ${esc(a.title||"")}</b><div class="loc">${esc(a.name||"")} · ${esc(a.email||"")} · ${bn(a.hours)} ${t("hours")} · ৳${bn(a.price)} · ${a.status==="approved"?"✅ "+t("active")+" · "+t("expires")+": "+new Date(a.expires_at).toLocaleString(lang==="en"?"en-GB":"bn-BD"):"⏳ "+t("pending")}</div>
-<div class="row">${a.status!=="approved"?`<button class="primary small" onclick="adminAdApprove('${a.id}')">✅ ${t("approve")}</button>`:""}<button class="danger small" onclick="adminAdDelete('${a.id}')">🗑️ ${t("del")}</button></div></div>`).join(""):`<div class="empty"><span>📣</span>—</div>`}
-<div class="secHead"><h2>${t("allPosts")}</h2></div>
-${DB.listings.map(l=>adminRow(l)).join("")}
-<div class="secHead"><h2>${t("users")}</h2></div>
-${DB.users.map(u=>`<div class="adminRow"><b>${esc(u.name)}</b><div class="loc">${esc(u.email)} ${u.blocked?"· 🚫 "+t("blocked"):""}</div>
-${u.email!==ADMIN_EMAIL?`<div class="row"><button class="${u.blocked?"ghost":"danger"} small" onclick="adminBlock('${u.id}')">${u.blocked?t("unblock"):"🚫 "+t("block")}</button>
-<button class="danger small" onclick="adminDeleteUser('${u.id}')">🗑️ ${t("deleteUser")}</button></div>`:""}</div>`).join("")}
-<div class="secHead"><h2>${t("resetReq")}</h2></div><div id="resetReqs"><div class="empty">…</div></div>
-<div class="secHead"><h2>${t("reports")} (${bn(DB.reports.length)})</h2></div>
-${DB.reports.length?DB.reports.map(r=>{const l=DB.listings.find(x=>x.id===r.listing);return `<div class="adminRow"><b>${esc(l?l.title:r.listing)}</b><div class="loc">${esc(userById(r.by).name)}</div></div>`}).join(""):`<div class="empty"><span>✅</span>${t("noReport")}</div>`}`);setTimeout(loadResetReqs,50)}
+<button class="danger small" onclick="adminDelete('${l.id}')">${ic("trash")} ${t("del")}</button></div></div>`}
+function admin(){if(!isAdmin()){shell("profile",`<div class="empty"><span>${ic("shield")}</span>${t("onlyAdmin")} (${ADMIN_EMAIL})<br><br><button class="primary" onclick="go('#/login')">${t("login")}</button></div>`);return}
+const q=new URLSearchParams(location.hash.split("?")[1]||"");const sec=q.get("sec")||"dashboard";
+const ads=DB.adminAds||[],pendAds=ads.filter(a=>a.status==="pending");
+const tabs=[["dashboard",lang==="en"?"Dashboard":"ড্যাশবোর্ড"],["users",t("users")],["posts",t("posts")],["ads",t("ad")+(pendAds.length?" ("+bn(pendAds.length)+")":"")],["reports",t("reports")],["businesses",t("business")],["settings",lang==="en"?"Settings":"সেটিংস"]];
+let body="";
+if(sec==="dashboard")body=`<div class="stats"><div class="stat"><b>${bn(DB.listings.length)}</b><small>${t("posts")}</small></div><div class="stat"><b>${bn(DB.users.length)}</b><small>${t("users")}</small></div><div class="stat"><b>${bn((DB.adminBiz||DB.businesses).length)}</b><small>${t("business")}</small></div><div class="stat"><b>${bn(pendAds.length)}</b><small>${t("ad")}</small></div></div>
+<div class="secHead"><h2>${t("adQueue")} (${bn(pendAds.length)})</h2></div>${pendAds.length?pendAds.map(adRow).join(""):`<div class="empty"><span>${ic("check")}</span>—</div>`}`;
+else if(sec==="users")body=DB.users.map(u=>`<div class="adminRow"><b>${esc(u.name)} ${tick(u.verified||u.email===ADMIN_EMAIL)}</b><div class="loc">ID: <b>${esc(u.public_id||"—")}</b><br>${esc(u.email)}<br>${esc(u.phone||"")}<br>${lang==="en"?"Balance":"ব্যালেন্স"}: <b>৳${bn(u.balance||0)}</b>${u.blocked?" · "+t("blocked"):""}</div>
+${u.email!==ADMIN_EMAIL?`<div class="row"><button class="ghost small" onclick="adminRecharge('${u.id}')">${ic("wallet")} ${lang==="en"?"Recharge":"রিচার্জ"}</button>
+<button class="ghost small" onclick="adminVerify('${u.id}',${u.verified?0:1})">${u.verified?(lang==="en"?"Remove blue tick":"ব্লু টিক সরান"):(lang==="en"?"Give blue tick":"ব্লু টিক দিন")}</button>
+<button class="${u.blocked?"ghost":"danger"} small" onclick="adminBlock('${u.id}')">${u.blocked?t("unblock"):t("block")}</button>
+<button class="danger small" onclick="adminDeleteUser('${u.id}')">${ic("trash")} ${t("deleteUser")}</button></div>`:""}</div>`).join("");
+else if(sec==="posts")body=DB.listings.map(l=>adminRow(l)).join("");
+else if(sec==="ads")body=ads.length?ads.map(adRow).join(""):`<div class="empty"><span>${ic("mega")}</span>—</div>`;
+else if(sec==="reports")body=DB.reports.length?DB.reports.map(r=>{const l=DB.listings.find(x=>x.id===r.listing);return `<div class="adminRow"><b>${esc(l?l.title:r.listing)}</b><div class="loc">${esc(userById(r.by).name)}</div></div>`}).join(""):`<div class="empty"><span>${ic("check")}</span>${t("noReport")}</div>`;
+else if(sec==="businesses")body=(DB.adminBiz||DB.businesses).map(b=>`<div class="adminRow"><b>${esc(b.name)} ${tick(b.verified)}</b><div class="loc">${esc(trCat(b.cat))} · ${esc(trLoc(b.loc))}<br>${esc(b.owner_name||"")} ${b.owner_public_id?"· ID: "+esc(b.owner_public_id):""}<br>${esc(b.phone||"")} · ${esc(b.email||"")}</div>
+<div class="row"><button class="ghost small" onclick="go('#/business/${b.id}')">${ic("eye")}</button>
+<button class="ghost small" onclick="adminBizVerify('${b.id}',${b.verified?0:1})">${b.verified?(lang==="en"?"Remove blue tick":"ব্লু টিক সরান"):(lang==="en"?"Give blue tick":"ব্লু টিক দিন")}</button>
+<button class="danger small" onclick="adminBizDelete('${b.id}')">${ic("trash")} ${t("del")}</button></div></div>`).join("");
+else body=`<div class="adminRow"><b>${lang==="en"?"Post approval":"পোস্ট অ্যাপ্রুভাল"}</b><div class="loc">${lang==="en"?"Off for now — posts publish instantly (new app). Ad approval stays on.":"এখন বন্ধ — পোস্ট সরাসরি প্রকাশ হবে (নতুন অ্যাপ)। বিজ্ঞাপনের অ্যাপ্রুভাল চালু আছে।"}</div></div>
+<div class="secHead"><h2>${t("resetReq")}</h2></div><div id="resetReqs"><div class="empty">…</div></div>`;
+shell("profile",`<div class="adminHead"><h1 style="margin:0">${ic("shield")} ${t("admin")}</h1><div style="opacity:.92">Sohay Admin ${tick(1)} · ${ADMIN_EMAIL}</div>
+<div style="margin-top:8px"><button class="ghost small" onclick="go('#/profile')">${lang==="en"?"My personal profile":"আমার ব্যক্তিগত প্রোফাইল"}</button></div></div>
+<div class="secTabs">${tabs.map(x=>`<button class="${sec===x[0]?"on":""}" onclick="go('#/admin?sec=${x[0]}')">${x[1]}</button>`).join("")}</div>${body}`);
+if(sec==="settings")setTimeout(loadResetReqs,50)}
+function adRow(a){return `<div class="adminRow"><b>${esc(a.title||"")}</b><div class="loc">${esc(a.name||"")} · ${esc(a.email||"")} · ${bn(a.hours)} ${t("hours")} · ৳${bn(a.price)} · ${a.payment_status==="paid_wallet"?(lang==="en"?"paid from wallet":"ওয়ালেট থেকে কাটা হয়েছে"):a.payment_status==="insufficient_balance"?(lang==="en"?"low balance":"ব্যালেন্স কম"):esc(a.payment_status||"")} · ${a.status==="approved"?t("active")+" · "+t("expires")+": "+new Date(a.expires_at).toLocaleString(lang==="en"?"en-GB":"bn-BD"):t("pending")}</div>
+<div class="row">${a.status!=="approved"?`<button class="primary small" onclick="adminAdApprove('${a.id}')">${ic("check")} ${t("approve")}</button>`:""}<button class="danger small" onclick="adminAdDelete('${a.id}')">${ic("trash")} ${t("del")}</button></div></div>`}
+async function adminVerify(id,v){try{await api("/api/admin/verify",{method:"POST",body:JSON.stringify({userId:id,verified:!!v})});
+ const u=DB.users.find(x=>x.id===id);if(u)u.verified=v;saveDB();render();toast(t("done"))}catch(e){toast(e.message)}}
+async function adminRecharge(id){const amt=prompt(lang==="en"?"Recharge amount (৳)":"রিচার্জের পরিমাণ (৳)");if(!amt)return;
+ try{await api("/api/admin/recharge",{method:"POST",body:JSON.stringify({userId:id,amount:+amt})});
+ const u=DB.users.find(x=>x.id===id);if(u)u.balance=(u.balance||0)+(+amt);saveDB();render();toast(t("done"))}catch(e){toast(e.message)}}
+async function adminBizVerify(id,v){try{await api("/api/admin/business-verify",{method:"POST",body:JSON.stringify({businessId:id,verified:!!v})});
+ const b=(DB.adminBiz||[]).find(x=>x.id===id);if(b)b.verified=v;saveDB();render();toast(t("done"))}catch(e){toast(e.message)}}
+async function adminBizDelete(id){if(!confirm(t("confirmDelete")))return;try{await api("/api/admin/business-delete",{method:"POST",body:JSON.stringify({businessId:id})});
+ DB.adminBiz=(DB.adminBiz||[]).filter(x=>x.id!==id);DB.businesses=DB.businesses.filter(x=>x.id!==id);saveDB();render();toast(t("deleted"))}catch(e){toast(e.message)}}
 async function adminApprove(id){try{await api("/api/admin/approve",{method:"POST",body:JSON.stringify({listingId:id})});
  const l=DB.listings.find(x=>x.id===id);if(l)l.status="approved";saveDB();render();toast(t("done"))}catch(e){toast(e.message)}}
 async function adminReject(id){try{await api("/api/admin/reject",{method:"POST",body:JSON.stringify({listingId:id})});
@@ -326,7 +429,7 @@ async function adminAdDelete(id){if(!confirm(t("confirmDelete")))return;try{awai
 async function adminDeleteUser(id){if(!confirm(t("confirmDeleteUser")))return;try{await api("/api/admin/delete-user",{method:"POST",body:JSON.stringify({userId:id})});
  DB.users=DB.users.filter(u=>u.id!==id);DB.listings=DB.listings.filter(l=>l.seller!==id);saveDB();render();toast(t("deleted"))}catch(e){toast(e.message)}}
 async function loadResetReqs(){const el=document.getElementById("resetReqs");if(!el)return;try{const rows=await api("/api/admin/reset-requests");
-el.innerHTML=rows.length?rows.map(r=>`<div class="adminRow"><b>${esc(r.name||"")} · ${esc(r.email)}</b><div class="loc">${esc(r.phone||"")} ${r.done?"· ✅ হয়ে গেছে":"· ⏳ বাকি"}</div>${r.done?"":`<div class="row"><button class="ghost small" onclick="makeResetLink('${esc(r.email)}')">🔗 রিসেট লিংক বানান</button></div>`}</div>`).join(""):`<div class="empty"><span>✅</span>কোনো অনুরোধ নেই</div>`}catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+el.innerHTML=rows.length?rows.map(r=>`<div class="adminRow"><b>${esc(r.name||"")} · ${esc(r.email)}</b><div class="loc">${esc(r.phone||"")} ${r.done?"· হয়ে গেছে":"· বাকি"}</div>${r.done?"":`<div class="row"><button class="ghost small" onclick="makeResetLink('${esc(r.email)}')">রিসেট লিংক বানান</button></div>`}</div>`).join(""):`<div class="empty"><span></span>কোনো অনুরোধ নেই</div>`}catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 async function makeResetLink(email){try{const r=await api("/api/admin/reset-token",{method:"POST",body:JSON.stringify({email})});
 const link=location.origin+location.pathname+r.resetPath;await navigator.clipboard.writeText(link).catch(()=>{});
 prompt("এই লিংকটা ইউজারকে পাঠান (১ ঘণ্টা চলবে, কপি করা হয়েছে):",link)}catch(e){toast(e.message)}}
@@ -342,6 +445,8 @@ if(path===""||path==="/")home();
 else if(parts[0]==="explore")explore();
 else if(parts[0]==="listing")listing(parts[1]);
 else if(parts[0]==="businesses")businesses();
+else if(parts[0]==="business-edit")businessEdit(parts[1]);
+else if(parts[0]==="business-orders")bizOrders();
 else if(parts[0]==="business")business(parts[1]);
 else if(parts[0]==="post")postForm();
 else if(parts[0]==="edit")postForm(parts[1]);

@@ -19,7 +19,7 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY,listing_id TEXT,user_id TEXT,hours INTEGER,price INTEGER,status TEXT DEFAULT 'pending',payment_status TEXT DEFAULT 'coming_soon',starts_at INTEGER,expires_at INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS wallet_tx(id TEXT PRIMARY KEY,user_id TEXT,amount INTEGER,kind TEXT,note TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT)",
- "ALTER TABLE businesses ADD COLUMN whatsapp TEXT","ALTER TABLE businesses ADD COLUMN hours TEXT","ALTER TABLE businesses ADD COLUMN cover_key TEXT","ALTER TABLE businesses ADD COLUMN logo_key TEXT","ALTER TABLE businesses ADD COLUMN cats TEXT","ALTER TABLE listings ADD COLUMN views INTEGER DEFAULT 0",
+ "ALTER TABLE businesses ADD COLUMN whatsapp TEXT","ALTER TABLE businesses ADD COLUMN hours TEXT","ALTER TABLE businesses ADD COLUMN cover_key TEXT","ALTER TABLE businesses ADD COLUMN logo_key TEXT","ALTER TABLE businesses ADD COLUMN cats TEXT","ALTER TABLE listings ADD COLUMN views INTEGER DEFAULT 0","ALTER TABLE listings ADD COLUMN image_keys TEXT",
  "CREATE TABLE IF NOT EXISTS biz_follows(user_id TEXT,business_id TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,business_id))",
  "CREATE TABLE IF NOT EXISTS biz_reviews(id TEXT PRIMARY KEY,business_id TEXT,user_id TEXT,rating INTEGER,comment TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,UNIQUE(business_id,user_id))",
  "CREATE TABLE IF NOT EXISTS biz_offers(id TEXT PRIMARY KEY,business_id TEXT,title TEXT,code TEXT,discount TEXT,expires_at INTEGER,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
@@ -103,17 +103,17 @@ try{await migrate(env);
   const status="approved";let bizId=body.business_id||"";
   if(bizId){const b=await env.DB.prepare("SELECT id FROM businesses WHERE id=? AND owner=?").bind(bizId,user.id).first();if(!b)bizId=""}
   const l={id:id(),...body,seller:user.id,phone:user.phone,status,business_id:bizId};
-  await env.DB.prepare("INSERT INTO listings(id,type,cat,title,price,unit,loc,desc,seller,phone,emoji,image_key,status,business_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-  .bind(l.id,l.type,l.cat,l.title,l.price,l.unit||"",l.loc,l.desc,l.seller,l.phone,l.emoji||"",l.image_key||"",status,bizId).run();
+  await env.DB.prepare("INSERT INTO listings(id,type,cat,title,price,unit,loc,desc,seller,phone,emoji,image_key,image_keys,status,business_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+  .bind(l.id,l.type,l.cat,l.title,l.price,l.unit||"",l.loc,l.desc,l.seller,l.phone,l.emoji||"",l.image_key||"",typeof l.image_keys==="string"?l.image_keys:JSON.stringify(l.image_keys||[]),status,bizId).run();
   return json(l,201)}
  if(path.startsWith("/api/listings/")&&req.method==="PUT"){await seedDemo(env);if(!user)return json({error:"login"},401);const lid=path.split("/")[3];
   const l=await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first();
   if(!l)return json({error:"not found"},404);
   if(l.seller!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
-  const f=["type","cat","title","price","unit","loc","desc","emoji","image_key","phone"];
+  const f=["type","cat","title","price","unit","loc","desc","emoji","image_key","image_keys","phone"];
   const vals=f.map(k=>body[k]!==undefined?body[k]:l[k]);
   let status=l.status||"approved";if(!isAdmin(user,env)&&status==="rejected")status="pending";
-  await env.DB.prepare("UPDATE listings SET type=?,cat=?,title=?,price=?,unit=?,loc=?,desc=?,emoji=?,image_key=?,phone=?,status=? WHERE id=?").bind(...vals,status,lid).run();
+  await env.DB.prepare("UPDATE listings SET type=?,cat=?,title=?,price=?,unit=?,loc=?,desc=?,emoji=?,image_key=?,image_keys=?,phone=?,status=? WHERE id=?").bind(...vals,status,lid).run();
   return json(await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first())}
  if(path.startsWith("/api/listings/")&&req.method==="DELETE"){if(!user)return json({error:"login"},401);const lid=path.split("/")[3];
   const l=await env.DB.prepare("SELECT seller,image_key FROM listings WHERE id=?").bind(lid).first();
@@ -272,10 +272,10 @@ try{await migrate(env);
   if(path==="/api/admin/verify"&&req.method==="POST"){await env.DB.prepare("UPDATE users SET verified=? WHERE id=?").bind(body.verified?1:0,body.userId).run();
    await notify(env,body.userId,body.verified?"আপনার অ্যাকাউন্টে ব্লু টিক দেওয়া হয়েছে":"ব্লু টিক সরানো হয়েছে");return json({ok:true})}
   if(path==="/api/admin/recharge"&&req.method==="POST"){const amt=Math.floor(+body.amount||0);if(amt<=0)return json({error:"সঠিক পরিমাণ দিন"},400);
-   const u=await env.DB.prepare("SELECT id FROM users WHERE id=?").bind(body.userId).first();if(!u)return json({error:"not found"},404);
+   const u=await env.DB.prepare("SELECT id,public_id,balance FROM users WHERE id=? OR UPPER(public_id)=UPPER(?)").bind(body.userId||"",String(body.publicId||body.userId||"").trim()).first();if(!u)return json({error:"User ID not found"},404);
    await env.DB.prepare("UPDATE users SET balance=COALESCE(balance,0)+? WHERE id=?").bind(amt,u.id).run();
    await env.DB.prepare("INSERT INTO wallet_tx(id,user_id,amount,kind,note) VALUES(?,?,?,?,?)").bind(id(),u.id,amt,"recharge","admin");
-   await notify(env,u.id,"আপনার ওয়ালেটে ৳"+amt+" রিচার্জ হয়েছে");return json({ok:true})}
+   await notify(env,u.id,"আপনার ওয়ালেটে ৳"+amt+" রিচার্জ হয়েছে");return json({ok:true,public_id:u.public_id,balance:(u.balance||0)+amt})}
   if(path==="/api/admin/businesses"){const{results}=await env.DB.prepare("SELECT b.*,u.name owner_name,u.public_id owner_public_id FROM businesses b LEFT JOIN users u ON u.id=b.owner").all();return json(results)}
   if(path==="/api/admin/business-verify"&&req.method==="POST"){await env.DB.prepare("UPDATE businesses SET verified=? WHERE id=?").bind(body.verified?1:0,body.businessId).run();return json({ok:true})}
   if(path==="/api/admin/business-delete"&&req.method==="POST"){await env.DB.prepare("DELETE FROM businesses WHERE id=?").bind(body.businessId).run();return json({ok:true})}

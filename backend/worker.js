@@ -23,10 +23,19 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "CREATE TABLE IF NOT EXISTS biz_follows(user_id TEXT,business_id TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,business_id))",
  "CREATE TABLE IF NOT EXISTS biz_reviews(id TEXT PRIMARY KEY,business_id TEXT,user_id TEXT,rating INTEGER,comment TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,UNIQUE(business_id,user_id))",
  "CREATE TABLE IF NOT EXISTS biz_offers(id TEXT PRIMARY KEY,business_id TEXT,title TEXT,code TEXT,discount TEXT,expires_at INTEGER,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
- "CREATE TABLE IF NOT EXISTS biz_orders(id TEXT PRIMARY KEY,business_id TEXT,listing_id TEXT,buyer TEXT,qty INTEGER,note TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP)"])
+ "CREATE TABLE IF NOT EXISTS biz_orders(id TEXT PRIMARY KEY,business_id TEXT,listing_id TEXT,buyer TEXT,qty INTEGER,note TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
+ "CREATE TABLE IF NOT EXISTS blood_donors(id TEXT PRIMARY KEY,user_id TEXT,name TEXT,blood TEXT,district TEXT,area TEXT,phone TEXT,last_donate TEXT,available INTEGER DEFAULT 1,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
+ "CREATE TABLE IF NOT EXISTS exam_results(id TEXT PRIMARY KEY,title TEXT,board TEXT,year TEXT,link TEXT,info TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
+ "CREATE TABLE IF NOT EXISTS free_courses(id TEXT PRIMARY KEY,title TEXT,provider TEXT,category TEXT,link TEXT,desc TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)"])
  try{await env.DB.prepare(q).run()}catch(e){}
  try{const{results}=await env.DB.prepare("SELECT id,email FROM users WHERE public_id IS NULL OR public_id=''").all();
   for(const u of results)await env.DB.prepare("UPDATE users SET public_id=?,verified=CASE WHEN email=? THEN 1 ELSE COALESCE(verified,0) END,balance=COALESCE(balance,0) WHERE id=?").bind(pubId(),(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase(),u.id).run()}catch(e){}}
+async function seedInfo(env){try{const c=await env.DB.prepare("SELECT COUNT(*) c FROM exam_results").first();
+ if(!c.c)for(const a of [["SSC / HSC / JSC Result","All Education Boards","","https://eboardresults.com","রোল ও রেজিস্ট্রেশন নম্বর দিয়ে বোর্ড পরীক্ষার রেজাল্ট দেখুন।"],
+ ["Education Board Results (Official)","Ministry of Education","","https://educationboardresults.gov.bd","সরকারি ওয়েবসাইটে বোর্ড পরীক্ষার রেজাল্ট।"],
+ ["National University Result","National University","","http://www.nubd.info","অনার্স, ডিগ্রি, মাস্টার্স রেজাল্ট।"],
+ ["NU Admission & Notices","National University","","https://www.nu.ac.bd","ভর্তি ও নোটিশের তথ্য।"]])
+  await env.DB.prepare("INSERT INTO exam_results(id,title,board,year,link,info) VALUES(?,?,?,?,?,?)").bind(id(),...a).run()}catch(e){}}
 async function ensureAdminThread(env,uid){try{const aid=await adminId(env);if(!aid||aid===uid)return;
  let th=await env.DB.prepare("SELECT * FROM messages WHERE listing='sohay-admin' AND buyer=?").bind(uid).first();
  if(!th){const msgs=JSON.stringify([{from:aid,text:"আসসালামু আলাইকুম! Sohay-তে স্বাগতম। যেকোনো সাহায্যে এখানে মেসেজ করুন। — Sohay টিম"}]);
@@ -264,6 +273,33 @@ try{await migrate(env);
   if(recip&&recip!==user.id){const fromAdmin=isAdmin(user,env);const label=fromAdmin?"Sohay Admin":(user.name+" (ID: "+(user.public_id||"—")+")");
    try{await env.DB.prepare("INSERT INTO notifs(id,user_id,text) VALUES(?,?,?)").bind(id(),recip,"নতুন মেসেজ — "+label+": "+String(body.text||"").slice(0,120)).run()}catch(e){}}
   return json({...th,msgs})}
+ // Blood donors / exam results / free courses
+ if(path==="/api/blood"&&req.method==="GET"){const bg=url.searchParams.get("blood")||"",dist=url.searchParams.get("district")||"",q=(url.searchParams.get("q")||"").toLowerCase();
+  const{results}=await env.DB.prepare("SELECT id,name,blood,district,area,phone,last_donate,available,created_at FROM blood_donors WHERE status='approved' ORDER BY available DESC,created_at DESC LIMIT 500").all();
+  return json(results.filter(d=>(!bg||d.blood===bg)&&(!dist||d.district===dist)&&(!q||(d.name+" "+d.district+" "+d.area).toLowerCase().includes(q))))}
+ if(path==="/api/blood"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
+  const groups=["A+","A-","B+","B-","AB+","AB-","O+","O-"];const blood=String(body.blood||"").toUpperCase();
+  const name=String(body.name||user.name||"").trim(),district=String(body.district||"").trim(),area=String(body.area||"").trim();
+  const phone=String(body.phone||user.phone||"").replace(/[\s-]/g,"");
+  if(!groups.includes(blood))return json({error:"সঠিক রক্তের গ্রুপ বেছে নিন"},400);
+  if(!name||!district)return json({error:"নাম ও জেলা দিন"},400);
+  if(!/^01[3-9]\d{8}$/.test(phone))return json({error:"সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)"},400);
+  const dup=await env.DB.prepare("SELECT id FROM blood_donors WHERE user_id=? AND status!='rejected'").bind(user.id).first();
+  if(dup)return json({error:"আপনার রক্তদাতা তথ্য আগেই দেওয়া আছে"},400);
+  const st=isAdmin(user,env)?"approved":"pending";const did=id();
+  await env.DB.prepare("INSERT INTO blood_donors(id,user_id,name,blood,district,area,phone,last_donate,available,status) VALUES(?,?,?,?,?,?,?,?,?,?)")
+   .bind(did,user.id,name,blood,district,area,phone,String(body.last_donate||""),body.available===false?0:1,st).run();
+  const aid=await adminId(env);if(aid&&aid!==user.id)await notify(env,aid,"নতুন রক্তদাতা অনুমোদনের অপেক্ষায়: "+name+" ("+blood+", "+district+")");
+  return json({ok:true,id:did,status:st})}
+ if(path==="/api/blood/mine"&&req.method==="GET"){if(!user)return json({error:"login"},401);
+  const{results}=await env.DB.prepare("SELECT * FROM blood_donors WHERE user_id=? ORDER BY created_at DESC").bind(user.id).all();return json(results)}
+ if(path==="/api/blood/delete"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  const d=await env.DB.prepare("SELECT * FROM blood_donors WHERE id=?").bind(body.id).first();if(!d)return json({error:"not found"},404);
+  if(d.user_id!==user.id&&!isAdmin(user,env))return json({error:"forbidden"},403);
+  await env.DB.prepare("DELETE FROM blood_donors WHERE id=?").bind(d.id).run();return json({ok:true})}
+ if(path==="/api/results"&&req.method==="GET"){await seedInfo(env);
+  const{results}=await env.DB.prepare("SELECT * FROM exam_results WHERE COALESCE(active,1)=1 ORDER BY created_at DESC").all();return json(results)}
+ if(path==="/api/courses"&&req.method==="GET"){const{results}=await env.DB.prepare("SELECT * FROM free_courses WHERE COALESCE(active,1)=1 ORDER BY created_at DESC").all();return json(results)}
  // Admin — only sahayapp.global@gmail.com
  if(path.startsWith("/api/admin/")){if(!isAdmin(user,env))return json({error:"admin only"},403);
   if(path==="/api/admin/stats"){const c=async q=>(await env.DB.prepare(q).first()).c;
@@ -314,6 +350,18 @@ try{await migrate(env);
    await env.DB.prepare("UPDATE ads SET status='approved',starts_at=?,expires_at=? WHERE id=?").bind(now,exp,a.id).run();
    await env.DB.prepare("UPDATE listings SET ad_until=?,featured=1,status='approved' WHERE id=?").bind(exp,a.listing_id).run();
    await notify(env,a.user_id,"আপনার বিজ্ঞাপন চালু হয়েছে");return json({ok:true,expires_at:exp})}
+  if(path==="/api/admin/blood"){const{results}=await env.DB.prepare("SELECT d.*,u.name user_name,u.public_id,u.email FROM blood_donors d LEFT JOIN users u ON u.id=d.user_id ORDER BY (d.status='pending') DESC,d.created_at DESC LIMIT 500").all();return json(results)}
+  if(path==="/api/admin/blood-approve"&&req.method==="POST"){const st=body.status==="rejected"?"rejected":"approved";
+   const d=await env.DB.prepare("SELECT * FROM blood_donors WHERE id=?").bind(body.id).first();if(!d)return json({error:"not found"},404);
+   await env.DB.prepare("UPDATE blood_donors SET status=? WHERE id=?").bind(st,d.id).run();
+   await notify(env,d.user_id,st==="approved"?"আপনার রক্তদাতা তথ্য প্রকাশ হয়েছে, ধন্যবাদ":"রক্তদাতা তথ্য অনুমোদন হয়নি");return json({ok:true,status:st})}
+  if(path==="/api/admin/blood-delete"&&req.method==="POST"){await env.DB.prepare("DELETE FROM blood_donors WHERE id=?").bind(body.id).run();return json({ok:true})}
+  if(path==="/api/admin/results"&&req.method==="POST"){if(!String(body.title||"").trim()||!/^https?:\/\//.test(String(body.link||"")))return json({error:"শিরোনাম ও সঠিক লিংক দিন"},400);
+   const rid=id();await env.DB.prepare("INSERT INTO exam_results(id,title,board,year,link,info) VALUES(?,?,?,?,?,?)").bind(rid,String(body.title).trim(),String(body.board||""),String(body.year||""),String(body.link).trim(),String(body.info||"")).run();return json({ok:true,id:rid})}
+  if(path==="/api/admin/results-delete"&&req.method==="POST"){await env.DB.prepare("DELETE FROM exam_results WHERE id=?").bind(body.id).run();return json({ok:true})}
+  if(path==="/api/admin/courses"&&req.method==="POST"){if(!String(body.title||"").trim()||!/^https?:\/\//.test(String(body.link||"")))return json({error:"শিরোনাম ও সঠিক লিংক দিন"},400);
+   const cid=id();await env.DB.prepare("INSERT INTO free_courses(id,title,provider,category,link,desc) VALUES(?,?,?,?,?,?)").bind(cid,String(body.title).trim(),String(body.provider||""),String(body.category||"অন্যান্য"),String(body.link).trim(),String(body.desc||"")).run();return json({ok:true,id:cid})}
+  if(path==="/api/admin/courses-delete"&&req.method==="POST"){await env.DB.prepare("DELETE FROM free_courses WHERE id=?").bind(body.id).run();return json({ok:true})}
   if(path==="/api/admin/ad-delete"&&req.method==="POST"){const a=await env.DB.prepare("SELECT * FROM ads WHERE id=?").bind(body.adId).first();if(!a)return json({error:"not found"},404);
    await env.DB.prepare("DELETE FROM ads WHERE id=?").bind(a.id).run();
    await env.DB.prepare("UPDATE listings SET ad_until=0 WHERE id=? AND ad_until<=?").bind(a.listing_id,a.expires_at||0).run();

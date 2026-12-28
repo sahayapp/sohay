@@ -27,3 +27,8 @@ CREATE TABLE IF NOT EXISTS biz_reviews(id TEXT PRIMARY KEY,business_id TEXT,user
 CREATE TABLE IF NOT EXISTS biz_offers(id TEXT PRIMARY KEY,business_id TEXT,title TEXT,code TEXT,discount TEXT,expires_at INTEGER,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS biz_orders(id TEXT PRIMARY KEY,business_id TEXT,listing_id TEXT,buyer TEXT,qty INTEGER,note TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 -- businesses extra: whatsapp,hours,cover_key,logo_key,cats ; listings.views (worker auto-migrates)
+
+CREATE TABLE IF NOT EXISTS blood_donors(id TEXT PRIMARY KEY,user_id TEXT,name TEXT,blood TEXT,district TEXT,area TEXT,phone TEXT,last_donate TEXT,available INTEGER DEFAULT 1,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS exam_results(id TEXT PRIMARY KEY,title TEXT,board TEXT,year TEXT,link TEXT,info TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS free_courses(id TEXT PRIMARY KEY,title TEXT,provider TEXT,category TEXT,link TEXT,desc TEXT,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+-- blood_donors: only self-submitted with consent, admin approval before public; never scrape personal data.

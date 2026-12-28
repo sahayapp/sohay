@@ -43,7 +43,7 @@ label{font-size:12px;font-weight:850;color:#52746d;display:block;margin-bottom:5
 </style></head><body><div id="app"></div><div class="toast" id="toast"></div>
 <script>
 const ADMIN_EMAIL="sahayapp.global@gmail.com";
-const API_BASE=""; // Cloudflare Worker URL বসালে লাইভ মোড, খালি থাকলে ডেমো মোড
+const API_BASE="https://sohay-api.sahayapp.workers.dev"; // live Worker (adjust if subdomain differs)
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 let lang=localStorage.getItem("sohay_lang")||"bn";
@@ -75,13 +75,36 @@ businesses:[{id:"b1",name:"Sohay Electronics",cat:"ইলেকট্রনি�
 messages:[],saved:[],notifs:[{id:"n1",text:"Sohay-তে স্বাগতম! ফ্রিতে পোস্ট করুন।",time:"এখন"}],reports:[],session:null}}
 let DB;try{DB=JSON.parse(localStorage.getItem("sohay_v1"))||seed()}catch(e){DB=seed()}
 const saveDB=()=>localStorage.setItem("sohay_v1",JSON.stringify(DB));
-const me=()=>DB.users.find(u=>u.id===DB.session)||null;
+let TOKEN=localStorage.getItem("sohay_token")||"";
+let ME=null;try{ME=JSON.parse(localStorage.getItem("sohay_user"))}catch(e){}
+async function api(path,opt={}){const r=await fetch(API_BASE+path,{...opt,headers:{"Content-Type":"application/json",...(TOKEN?{Authorization:"Bearer "+TOKEN}:{})}});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"সার্ভারে সমস্যা হয়েছে");return d}
+const relTime=ts=>{if(!ts)return"";const m=Math.max(0,(Date.now()-new Date(ts.replace(" ","T")+"Z"))/6e4);
+ return m<2?"এইমাত্র":m<60?bn(Math.floor(m))+" মিনিট আগে":m<1440?bn(Math.floor(m/60))+" ঘণ্টা আগে":bn(Math.floor(m/1440))+" দিন আগে"};
+const mapListing=l=>({...l,price:+l.price||0,demo:!!l.demo,featured:!!l.featured,time:l.time||relTime(l.created_at),
+ image:l.image_key?API_BASE+"/img/"+l.image_key:""});
+async function loadRemote(){try{
+ const [listings,businesses]=await Promise.all([api("/api/listings"),api("/api/businesses")]);
+ if(Array.isArray(listings))DB.listings=listings.map(mapListing);
+ if(Array.isArray(businesses)&&businesses.length)DB.businesses=businesses.map(b=>({...b,demo:!!b.demo}));
+ if(TOKEN){const meRes=await api("/api/me").catch(()=>null);
+  if(meRes&&meRes.user){ME=meRes.user;localStorage.setItem("sohay_user",JSON.stringify(ME))}
+  const [saved,msgs,notifs]=await Promise.all([api("/api/saved").catch(()=>[]),api("/api/messages").catch(()=>[]),api("/api/notifs").catch(()=>[])]);
+  if(Array.isArray(saved))DB.saved=saved;
+  if(Array.isArray(msgs))DB.messages=msgs.map(m=>({...m,msgs:typeof m.msgs==="string"?JSON.parse(m.msgs||"[]"):m.msgs}));
+  if(Array.isArray(notifs)&&notifs.length)DB.notifs=notifs.map(n=>({id:n.id,text:n.text,time:relTime(n.created_at)}));
+  if(ME&&ME.email.toLowerCase()===ADMIN_EMAIL){const[users,reports]=await Promise.all([api("/api/admin/users").catch(()=>[]),api("/api/admin/reports").catch(()=>[])]);
+   if(Array.isArray(users)&&users.length)DB.users=users;
+   if(Array.isArray(reports))DB.reports=reports.map(r=>({id:r.id,listing:r.listing,by:r.by_user,time:relTime(r.created_at)}));}}
+ saveDB();render();
+}catch(e){console.warn("API offline, showing cached/demo",e)}}
+const me=()=>ME||DB.users.find(u=>u.id===DB.session)||null;
 const isAdmin=()=>me()&&me().email.toLowerCase()===ADMIN_EMAIL;
 const userById=id=>DB.users.find(u=>u.id===id)||{name:"Sohay ইউজার",joined:""};
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2400)}
 function go(h){location.hash=h}
 function priceTxt(l){return "৳"+bn(l.price.toLocaleString("en-IN"))+(l.unit?" "+l.unit:"")}
-function card(l,i=0){return `<article class="card" onclick="go('#/listing/${l.id}')"><div class="thumb" style="background:${grads[i%grads.length]}">${l.emoji||icons[l.type]}${l.demo?`<span class="pill">${t("demo")}</span>`:""}${l.featured?`<span class="pill feat">⭐</span>`:""}</div><div class="cardBody"><div class="meta">${t(l.type)} · ${esc(l.cat)}</div><h3>${esc(l.title)}</h3><div class="price">${priceTxt(l)}</div><div class="loc">📍 ${esc(l.loc)} · ${esc(l.time||"")}</div></div></article>`}
+function card(l,i=0){return `<article class="card" onclick="go('#/listing/${l.id}')"><div class="thumb" style="background:${grads[i%grads.length]}">${l.image?`<img src="${esc(l.image)}" alt="" style="width:100%;height:100%;object-fit:cover">`:l.emoji||icons[l.type]}${l.demo?`<span class="pill">${t("demo")}</span>`:""}${l.featured?`<span class="pill feat">⭐</span>`:""}</div><div class="cardBody"><div class="meta">${t(l.type)} · ${esc(l.cat)}</div><h3>${esc(l.title)}</h3><div class="price">${priceTxt(l)}</div><div class="loc">📍 ${esc(l.loc)} · ${esc(l.time||"")}</div></div></article>`}
 function bizCard(b,i=0){return `<article class="card" onclick="go('#/business/${b.id}')"><div class="thumb" style="background:${grads[(i+2)%grads.length]}">${b.emoji}${b.demo?`<span class="pill">${t("demo")}</span>`:""}</div><div class="cardBody"><div class="meta">${esc(b.cat)}</div><h3>${esc(b.name)}</h3><div class="loc">📍 ${esc(b.loc)}</div></div></article>`}
 function shell(active,inner){const u=me();$("#app").innerHTML=`
 <header><a class="logo" href="#/"><span class="logoMark">S</span><span>Sohay<small>সহায় · BANGLADESH</small></span></a><div class="spacer"></div>
@@ -127,7 +150,7 @@ function needLogin(next){if(me())return false;go("#/login?next="+encodeURICompon
 function listing(id){const l=DB.listings.find(x=>x.id===id);if(!l)return shell("explore",`<div class="empty"><span>😕</span>${t("noPost")}</div>`);
 const s=userById(l.seller),saved=DB.saved.includes(l.id);
 shell("explore",`<div class="topBtns"><button class="ghost" onclick="history.back()">‹ ফিরুন</button><button class="ghost" onclick="sharePost('${l.id}')">↗ শেয়ার</button><button class="ghost" onclick="toggleSave('${l.id}')">${saved?"❤️":"🤍"} ${t("save")}</button></div>
-<div class="detailThumb" style="background:${grads[2]}">${l.emoji||icons[l.type]}${l.demo?`<span class="pill">${t("demo")}</span>`:""}</div>
+<div class="detailThumb" style="background:${grads[2]};overflow:hidden">${l.image?`<img src="${esc(l.image)}" alt="" style="width:100%;height:100%;object-fit:cover">`:l.emoji||icons[l.type]}${l.demo?`<span class="pill">${t("demo")}</span>`:""}</div>
 <p class="meta" style="margin-top:16px">${t(l.type)} · ${esc(l.cat)} · ${esc(l.time||"")}</p>
 <h1 style="margin:6px 0">${esc(l.title)}</h1><div class="price" style="font-size:26px">${priceTxt(l)}</div>
 <p class="loc">📍 ${esc(l.loc)}</p><p style="line-height:1.7">${esc(l.desc)}</p>
@@ -136,8 +159,10 @@ shell("explore",`<div class="topBtns"><button class="ghost" onclick="history.bac
 <button class="danger full" onclick="reportPost('${l.id}')">⚠️ ${t("report")}</button>
 ${sec(t("related"),DB.listings.filter(x=>x.id!==l.id&&x.type===l.type),"#/explore?type="+l.type)}`)}
 function sharePost(id){const url=location.href;if(navigator.share)navigator.share({title:"Sohay",url});else{navigator.clipboard&&navigator.clipboard.writeText(url);toast("লিংক কপি হয়েছে")}}
-function toggleSave(id){if(needLogin("#/listing/"+id))return;DB.saved=DB.saved.includes(id)?DB.saved.filter(x=>x!==id):[...DB.saved,id];saveDB();render();toast(t("saved"))}
-function reportPost(id){if(needLogin("#/listing/"+id))return;DB.reports.push({id:"r"+Date.now(),listing:id,by:me().id,time:"এখন"});saveDB();toast("রিপোর্ট পাঠানো হয়েছে, ধন্যবাদ")}
+async function toggleSave(id){if(needLogin("#/listing/"+id))return;try{const r=await api("/api/saved",{method:"POST",body:JSON.stringify({listingId:id})});
+ DB.saved=r.saved?[...new Set([...DB.saved,id])]:DB.saved.filter(x=>x!==id);saveDB();render();toast(t("saved"))}catch(e){toast(e.message)}}
+async function reportPost(id){if(needLogin("#/listing/"+id))return;try{await api("/api/report",{method:"POST",body:JSON.stringify({listingId:id})});
+ toast("রিপোর্ট পাঠানো হয়েছে, ধন্যবাদ")}catch(e){toast(e.message)}}
 function businesses(){const q=new URLSearchParams(location.hash.split("?")[1]||"");const query=(q.get("q")||"").toLowerCase();
 const list=DB.businesses.filter(b=>!query||(b.name+b.cat+b.loc).toLowerCase().includes(query));
 shell("explore",`<h1 style="margin:4px 0 14px">🏪 ${t("business")}</h1>
@@ -158,16 +183,16 @@ ${mode==="register"?`<div class="field"><label>পুরো নাম</label><in
 <div class="field"><label>ইমেইল</label><input name="email" type="email" required></div>
 <div class="field"><label>পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input name="pass" type="password" minlength="6" required></div>
 <button class="primary full">${mode==="register"?t("register"):t("login")}</button>
-<button type="button" class="ghost full" style="margin-top:10px" onclick="toast('লাইভ মোডে Google লগইন চালু হবে')">G &nbsp;Google দিয়ে চালিয়ে যান</button>
+<button type="button" class="ghost full" style="margin-top:10px" onclick="toast('Google লগইন শীঘ্রই চালু হবে — এখন ইমেইল দিয়ে লগইন করুন')">G &nbsp;Google দিয়ে চালিয়ে যান</button>
 <p style="text-align:center">${mode==="register"?`অ্যাকাউন্ট আছে? <a href="#/login" style="color:#0d9488;font-weight:900">${t("login")}</a>`:`নতুন? <a href="#/register" style="color:#0d9488;font-weight:900">${t("register")}</a><br><br><a href="#/forgot" style="color:#71918a">পাসওয়ার্ড ভুলে গেছেন?</a>`}</p></form>
-<p class="loc" style="text-align:center">ডেমো অ্যাডমিন: ${ADMIN_EMAIL} দিয়ে লগইন করলেই অ্যাডমিন প্যানেল আসবে</p>`)}
-function doAuth(e,mode,next){e.preventDefault();const f=new FormData(e.target);const email=String(f.get("email")).trim().toLowerCase(),pass=String(f.get("pass"));
-let u=DB.users.find(x=>x.email.toLowerCase()===email);
-if(mode==="register"){if(u)return toast("এই ইমেইলে অ্যাকাউন্ট আছে");u={id:"u"+Date.now(),name:f.get("name"),phone:f.get("phone"),email,pass,joined:"আজ",blocked:false};DB.users.push(u)}
-else if(!u){if(email===ADMIN_EMAIL){u={id:"admin",name:"Sohay Admin",phone:"",email,pass,joined:"আজ",blocked:false};DB.users.push(u)}else return toast("অ্যাকাউন্ট পাওয়া যায়নি, আগে রেজিস্টার করুন")}
-else if(u.pass!==pass)return toast("পাসওয়ার্ড মেলেনি");
-if(u.blocked)return toast("এই অ্যাকাউন্ট ব্লক করা হয়েছে");
-DB.session=u.id;saveDB();toast("স্বাগতম, "+u.name);go(next)}
+<p class="loc" style="text-align:center">অ্যাডমিন (${ADMIN_EMAIL}) লগইন করলেই অ্যাডমিন প্যানেল আসবে</p>`)}
+async function doAuth(e,mode,next){e.preventDefault();const f=new FormData(e.target);
+ const body={email:String(f.get("email")).trim().toLowerCase(),pass:String(f.get("pass"))};
+ if(mode==="register"){body.name=f.get("name");body.phone=f.get("phone")}
+ try{const r=await api(mode==="register"?"/api/register":"/api/login",{method:"POST",body:JSON.stringify(body)});
+  TOKEN=r.token;ME=r.user;localStorage.setItem("sohay_token",TOKEN);localStorage.setItem("sohay_user",JSON.stringify(ME));
+  DB.session=ME.id;saveDB();toast("স্বাগতম, "+ME.name);await loadRemote();go(next);
+ }catch(err){toast(err.message)}}
 function forgot(){shell("profile",`<h1>পাসওয়ার্ড ভুলে গেছেন?</h1><form class="form" onsubmit="event.preventDefault();toast('রিসেট লিংক পাঠানো হয়েছে (লাইভ মোডে ইমেইলে যাবে)');go('#/login')"><div class="field"><label>ইমেইল</label><input type="email" required></div><button class="primary full">রিসেট লিংক পাঠান</button></form>`)}
 function postForm(){if(needLogin("#/post"))return;
 shell("post",`<h1 style="margin:4px 0 14px">＋ ${t("freePost")}</h1>
@@ -179,15 +204,27 @@ shell("post",`<h1 style="margin:4px 0 14px">＋ ${t("freePost")}</h1>
 <div class="field"><label>একক</label><select name="unit"><option value="">—</option><option>/মাস</option><option>/ঘণ্টা</option><option>বাজেট</option><option>থেকে</option></select></div></div>
 <div class="field"><label>এলাকা</label><select name="loc">${divisions.map(d=>`<option>${d}</option>`).join("")}</select></div>
 <div class="field"><label>বিবরণ</label><textarea name="desc" rows="4" required></textarea></div>
-<div class="field"><label>ছবি (লাইভ মোডে আপলোড হবে)</label><input type="file" accept="image/*"></div>
+<div class="field"><label>ছবি</label><input name="photo" type="file" accept="image/*"></div>
 <button class="primary full">পোস্ট করুন</button></form>`)}
-function doPost(e){e.preventDefault();const f=new FormData(e.target);const u=me();
-const l={id:"l"+Date.now(),type:f.get("type"),cat:f.get("cat"),title:f.get("title"),price:+f.get("price"),unit:f.get("unit"),loc:f.get("loc"),desc:f.get("desc"),seller:u.id,demo:false,featured:false,emoji:icons[f.get("type")],time:"এইমাত্র",phone:u.phone||""};
-DB.listings.unshift(l);DB.notifs.unshift({id:"n"+Date.now(),text:"আপনার পোস্ট প্রকাশ হয়েছে: "+l.title,time:"এখন"});saveDB();toast("পোস্ট প্রকাশ হয়েছে 🎉");go("#/listing/"+l.id)}
-function startChat(listingId){if(needLogin("#/listing/"+listingId))return;const l=DB.listings.find(x=>x.id===listingId);
-let th=DB.messages.find(m=>m.listing===listingId&&m.buyer===me().id);
-if(!th){th={id:"m"+Date.now(),listing:listingId,buyer:me().id,seller:l.seller,msgs:[{from:me().id,text:"আসসালামু আলাইকুম, এটা কি এখনো আছে?"}]};DB.messages.push(th);saveDB()}
-go("#/chat/"+th.id)}
+function compressPhoto(file){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);
+ img.onload=()=>{const scale=Math.min(1,900/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  res(c.toDataURL("image/jpeg",.72).split(",")[1])};img.onerror=rej;img.src=url})}
+async function doPost(e){e.preventDefault();const f=new FormData(e.target);const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="পোস্ট হচ্ছে...";
+ try{let image_key="";const file=f.get("photo");
+  if(file&&file.size){toast("ছবি আপলোড হচ্ছে...");const base64=await compressPhoto(file);
+   image_key=(await api("/api/upload",{method:"POST",body:JSON.stringify({base64,mime:"image/jpeg"})})).key}
+  const l=await api("/api/listings",{method:"POST",body:JSON.stringify({type:f.get("type"),cat:f.get("cat"),title:f.get("title"),
+   price:+f.get("price"),unit:f.get("unit"),loc:f.get("loc"),desc:f.get("desc"),emoji:icons[f.get("type")],image_key})});
+  DB.listings.unshift(mapListing(l));saveDB();toast("পোস্ট প্রকাশ হয়েছে 🎉");go("#/listing/"+l.id);
+ }catch(err){toast(err.message);btn.disabled=false;btn.textContent="পোস্ট করুন"}}
+async function startChat(listingId){if(needLogin("#/listing/"+listingId))return;const l=DB.listings.find(x=>x.id===listingId);
+ if(l&&l.seller===me().id)return toast("এটা আপনার নিজের পোস্ট");
+ try{const th=await api("/api/messages",{method:"POST",body:JSON.stringify({listing:listingId,seller:l?l.seller:"",text:"আসসালামু আলাইকুম, এটা কি এখনো আছে?"})});
+  const m={...th,msgs:typeof th.msgs==="string"?JSON.parse(th.msgs||"[]"):th.msgs};
+  DB.messages=[m,...DB.messages.filter(x=>x.id!==m.id)];saveDB();go("#/chat/"+m.id);
+ }catch(e){toast(e.message)}}
 function messages(){if(needLogin("#/messages"))return;const mine=DB.messages.filter(m=>m.buyer===me().id||m.seller===me().id);
 shell("messages",`<h1 style="margin:4px 0 14px">💬 ${t("messages")}</h1>${mine.length?mine.map(m=>{const l=DB.listings.find(x=>x.id===m.listing)||{};const other=userById(m.buyer===me().id?m.seller:m.buyer);const last=m.msgs[m.msgs.length-1];
 return `<button class="thread" onclick="go('#/chat/${m.id}')"><div class="avatar">${esc((other.name||"S")[0])}</div><div style="flex:1"><b>${esc(other.name)}</b><div class="loc">${esc(l.title||"")}</div><div class="loc">${esc(last?last.text:"")}</div></div><span>›</span></button>`}).join(""):`<div class="empty"><span>💬</span>এখনো কোনো মেসেজ নেই</div>`}`)}
@@ -197,9 +234,11 @@ shell("messages",`<button class="ghost" onclick="go('#/messages')">‹ ${t("mess
 <div class="seller" style="margin-top:12px"><div class="avatar">${esc((other.name||"S")[0])}</div><div><b>${esc(other.name)}</b><div class="loc">${esc(l.title||"")}</div></div></div>
 <div class="chat">${th.msgs.map(m=>`<div class="bubble ${m.from===me().id?"me":""}">${esc(m.text)}</div>`).join("")}</div>
 <form class="chatBar" onsubmit="sendMsg(event,'${id}')"><input name="text" required placeholder="মেসেজ লিখুন..."><button class="primary">পাঠান</button></form>`)}
-function sendMsg(e,id){e.preventDefault();const th=DB.messages.find(m=>m.id===id);const text=new FormData(e.target).get("text");
-th.msgs.push({from:me().id,text});saveDB();render();
-setTimeout(()=>{th.msgs.push({from:th.buyer===me().id?th.seller:th.buyer,text:"ধন্যবাদ! কল করলেই বিস্তারিত বলবো ইনশাআল্লাহ।"});saveDB();if(location.hash==="#/chat/"+id)render()},900)}
+async function sendMsg(e,id){e.preventDefault();const text=new FormData(e.target).get("text");
+ try{const th=await api("/api/messages",{method:"POST",body:JSON.stringify({threadId:id,text})});
+  const m={...th,msgs:typeof th.msgs==="string"?JSON.parse(th.msgs||"[]"):th.msgs};
+  DB.messages=DB.messages.map(x=>x.id===id?m:x);saveDB();render();
+ }catch(err){toast(err.message)}}
 function profile(){if(needLogin("#/profile"))return;const u=me();const mine=DB.listings.filter(l=>l.seller===u.id);const saved=DB.listings.filter(l=>DB.saved.includes(l.id));
 shell("profile",`<div class="seller"><div class="avatar" style="width:64px;height:64px;font-size:27px">${esc(u.name[0])}</div><div style="flex:1"><b style="font-size:19px">${esc(u.name)}</b><div class="loc">${esc(u.email)}<br>${esc(u.phone||"")}</div></div></div>
 ${isAdmin()?`<button class="primary full" style="margin-top:14px;background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="go('#/admin')">🛡️ ${t("admin")}</button>`:""}
@@ -207,7 +246,7 @@ ${isAdmin()?`<button class="primary full" style="margin-top:14px;background:line
 ${mine.length?`<div class="grid">${mine.map(card).join("")}</div>`:`<div class="empty"><span>📭</span>এখনো পোস্ট করেননি</div>`}
 <div class="secHead"><h2>❤️ ${t("savedPosts")} (${bn(saved.length)})</h2></div>
 ${saved.length?`<div class="grid">${saved.map(card).join("")}</div>`:`<div class="empty"><span>🤍</span>সেভ করা পোস্ট নেই</div>`}
-<button class="danger full" style="padding:14px;margin-top:18px" onclick="DB.session=null;saveDB();go('#/');toast('লগআউট হয়েছে')">${t("logout")}</button>`)}
+<button class="danger full" style="padding:14px;margin-top:18px" onclick="TOKEN='';ME=null;DB.session=null;localStorage.removeItem('sohay_token');localStorage.removeItem('sohay_user');saveDB();go('#/');toast('লগআউট হয়েছে')">${t("logout")}</button>`)}
 function notifications(){shell("home",`<h1 style="margin:4px 0 14px">🔔 ${t("notif")}</h1>${DB.notifs.length?DB.notifs.map(n=>`<div class="thread"><div class="avatar">🔔</div><div><b>${esc(n.text)}</b><div class="loc">${esc(n.time)}</div></div></div>`).join(""):`<div class="empty"><span>🔔</span>কোনো নোটিফিকেশন নেই</div>`}`)}
 function admin(){if(!isAdmin()){shell("profile",`<div class="empty"><span>🛡️</span>শুধু অ্যাডমিন (${ADMIN_EMAIL}) এই পেজ দেখতে পারবেন।<br><br><button class="primary" onclick="go('#/login')">লগইন করুন</button></div>`);return}
 shell("profile",`<h1 style="margin:4px 0 6px">🛡️ ${t("admin")}</h1><p class="loc">${ADMIN_EMAIL}</p>
@@ -222,9 +261,12 @@ ${DB.users.map(u=>`<div class="adminRow"><b>${esc(u.name)}</b><div class="loc">$
 ${u.email!==ADMIN_EMAIL?`<div class="row"><button class="${u.blocked?"ghost":"danger"} small" onclick="adminBlock('${u.id}')">${u.blocked?"ব্লক তুলুন":"🚫 ব্লক করুন"}</button></div>`:""}</div>`).join("")}
 <div class="secHead"><h2>রিপোর্ট (${bn(DB.reports.length)})</h2></div>
 ${DB.reports.length?DB.reports.map(r=>{const l=DB.listings.find(x=>x.id===r.listing);return `<div class="adminRow"><b>${esc(l?l.title:r.listing)}</b><div class="loc">রিপোর্ট করেছেন ${esc(userById(r.by).name)}</div></div>`}).join(""):`<div class="empty"><span>✅</span>কোনো রিপোর্ট নেই</div>`}`)}
-function adminToggle(id,k){const l=DB.listings.find(x=>x.id===id);l[k]=!l[k];saveDB();render();toast("হয়ে গেছে")}
-function adminDelete(id){if(!confirm("পোস্টটা মুছে ফেলবেন?"))return;DB.listings=DB.listings.filter(x=>x.id!==id);saveDB();render();toast("মুছে ফেলা হয়েছে")}
-function adminBlock(id){const u=DB.users.find(x=>x.id===id);u.blocked=!u.blocked;saveDB();render();toast(u.blocked?"ব্লক করা হয়েছে":"ব্লক তোলা হয়েছে")}
+async function adminToggle(id,k){try{await api("/api/admin/"+(k==="featured"?"feature":"demo"),{method:"POST",body:JSON.stringify({listingId:id})});
+ const l=DB.listings.find(x=>x.id===id);if(l)l[k]=!l[k];saveDB();render();toast("হয়ে গেছে")}catch(e){toast(e.message)}}
+async function adminDelete(id){if(!confirm("পোস্টটা মুছে ফেলবেন?"))return;try{await api("/api/listings/"+id,{method:"DELETE"});
+ DB.listings=DB.listings.filter(x=>x.id!==id);saveDB();render();toast("মুছে ফেলা হয়েছে")}catch(e){toast(e.message)}}
+async function adminBlock(id){try{await api("/api/admin/block",{method:"POST",body:JSON.stringify({userId:id})});
+ const u=DB.users.find(x=>x.id===id);if(u)u.blocked=!u.blocked;saveDB();render();toast(u&&u.blocked?"ব্লক করা হয়েছে":"ব্লক তোলা হয়েছে")}catch(e){toast(e.message)}}
 function render(){const h=location.hash||"#/";const path=h.slice(2).split("?")[0];const parts=path.split("/");
 if(path===""||path==="/")home();
 else if(parts[0]==="explore")explore();
@@ -241,6 +283,6 @@ else if(parts[0]==="forgot")forgot();
 else if(parts[0]==="notifications")notifications();
 else if(parts[0]==="admin")admin();
 else home()}
-addEventListener("hashchange",render);render();
+addEventListener("hashchange",render);render();loadRemote();
 </script>
 </body></html>

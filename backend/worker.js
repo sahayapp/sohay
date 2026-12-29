@@ -19,7 +19,7 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "CREATE TABLE IF NOT EXISTS ads(id TEXT PRIMARY KEY,listing_id TEXT,user_id TEXT,hours INTEGER,price INTEGER,status TEXT DEFAULT 'pending',payment_status TEXT DEFAULT 'coming_soon',starts_at INTEGER,expires_at INTEGER,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS wallet_tx(id TEXT PRIMARY KEY,user_id TEXT,amount INTEGER,kind TEXT,note TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT)",
- "ALTER TABLE businesses ADD COLUMN whatsapp TEXT","ALTER TABLE businesses ADD COLUMN hours TEXT","ALTER TABLE businesses ADD COLUMN cover_key TEXT","ALTER TABLE businesses ADD COLUMN logo_key TEXT","ALTER TABLE businesses ADD COLUMN cats TEXT","ALTER TABLE listings ADD COLUMN views INTEGER DEFAULT 0","ALTER TABLE listings ADD COLUMN image_keys TEXT","ALTER TABLE listings ADD COLUMN stock_status TEXT DEFAULT 'available'","ALTER TABLE listings ADD COLUMN stock_qty INTEGER","ALTER TABLE listings ADD COLUMN size TEXT",
+ "ALTER TABLE businesses ADD COLUMN whatsapp TEXT","ALTER TABLE businesses ADD COLUMN hours TEXT","ALTER TABLE businesses ADD COLUMN cover_key TEXT","ALTER TABLE businesses ADD COLUMN logo_key TEXT","ALTER TABLE businesses ADD COLUMN cats TEXT","ALTER TABLE listings ADD COLUMN views INTEGER DEFAULT 0","ALTER TABLE listings ADD COLUMN image_keys TEXT","ALTER TABLE listings ADD COLUMN stock_status TEXT DEFAULT 'available'","ALTER TABLE listings ADD COLUMN stock_qty INTEGER","ALTER TABLE listings ADD COLUMN size TEXT","ALTER TABLE listings ADD COLUMN delivery_available INTEGER","ALTER TABLE listings ADD COLUMN delivery_method TEXT","ALTER TABLE listings ADD COLUMN delivery_charge INTEGER","ALTER TABLE listings ADD COLUMN delivery_note TEXT",
  "CREATE TABLE IF NOT EXISTS biz_follows(user_id TEXT,business_id TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(user_id,business_id))",
  "CREATE TABLE IF NOT EXISTS biz_reviews(id TEXT PRIMARY KEY,business_id TEXT,user_id TEXT,rating INTEGER,comment TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,UNIQUE(business_id,user_id))",
  "CREATE TABLE IF NOT EXISTS biz_offers(id TEXT PRIMARY KEY,business_id TEXT,title TEXT,code TEXT,discount TEXT,expires_at INTEGER,active INTEGER DEFAULT 1,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
@@ -141,6 +141,26 @@ const normStock=(b,old={})=>{let qty=b.stock_qty===undefined?old.stock_qty:b.sto
  if(qty===0&&st==="available")st="stock_out";
  if(st==="available"&&qty!==null&&qty<1)qty=1;
  return{stock_status:st,stock_qty:qty,size:String(b.size===undefined?(old.size||""):b.size||"").trim().slice(0,60)}};
+
+const DELIVERY_METHODS=["seller","courier","pickup"];
+const deliveryError=b=>{
+ if(b.delivery_available!==undefined&&b.delivery_available!==null&&b.delivery_available!==""&&![0,1,true,false,"0","1","yes","no"].includes(b.delivery_available))return "ডেলিভারি আছে কিনা ঠিকমতো বাছুন";
+ if(b.delivery_method!==undefined&&b.delivery_method!==null&&b.delivery_method!==""&&!DELIVERY_METHODS.includes(b.delivery_method))return "ডেলিভারির ধরন ঠিকমতো বাছুন";
+ if(b.delivery_charge!==undefined&&b.delivery_charge!==null&&b.delivery_charge!==""){const c=+b.delivery_charge;if(!Number.isFinite(c)||c<0||c>1000000)return "ডেলিভারি চার্জ ঠিকমতো লিখুন (ফ্রি হলে ০)"}
+ if(b.delivery_note!==undefined&&String(b.delivery_note||"").length>200)return "ডেলিভারির এলাকা/সময় ছোট করে লিখুন";
+ return ""};
+const normDelivery=(b,old={})=>{
+ let av=b.delivery_available===undefined?old.delivery_available:b.delivery_available;
+ av=(av===null||av===undefined||av==="")?null:([1,true,"1","yes"].includes(av)?1:0);
+ let method=b.delivery_method===undefined?(old.delivery_method||""):String(b.delivery_method||"");
+ if(!DELIVERY_METHODS.includes(method))method="";
+ let charge=b.delivery_charge===undefined?old.delivery_charge:b.delivery_charge;
+ charge=(charge===null||charge===undefined||charge==="")?null:Math.max(0,Math.min(1000000,Math.floor(+charge)||0));
+ const note=String(b.delivery_note===undefined?(old.delivery_note||""):b.delivery_note||"").trim().slice(0,200);
+ if(av===0){method="pickup";charge=null}
+ else if(av===1){if(method!=="seller"&&method!=="courier")method="seller"}
+ else{method="";charge=null}
+ return{delivery_available:av,delivery_method:method,delivery_charge:charge,delivery_note:av===null?"":note}};
 const profileDone=u=>u.email==="sahayapp.global@gmail.com"||u.profile_complete===1||!!(u.district&&u.thana&&u.area)||!!(u.address&&u.address.length>=5&&u.profile_complete!==0);
 
 // Analytics: random visitor/session IDs only (no IP/user-agent stored). Day = Asia/Dhaka (UTC+6).
@@ -278,10 +298,11 @@ try{await migrate(env);
   const status="approved";let bizId=body.business_id||"";
   if(bizId){const b=await env.DB.prepare("SELECT id FROM businesses WHERE id=? AND owner=?").bind(bizId,user.id).first();if(!b)bizId=""}
   if(body.type==="business"&&!bizId)return json({error:"বিজনেস পোস্টের জন্য আপনার বিজনেস বাছুন"},400);
-  const stk=normStock(body);
-  const l={id:id(),...body,...stk,seller:user.id,phone:user.phone,status,business_id:bizId};
-  await env.DB.prepare("INSERT INTO listings(id,type,cat,title,price,unit,loc,desc,seller,phone,emoji,image_key,image_keys,status,business_id,stock_status,stock_qty,size) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
-  .bind(l.id,l.type,l.cat,l.title,l.price,l.unit||"",l.loc,l.desc,l.seller,l.phone,l.emoji||"",l.image_key||"",typeof l.image_keys==="string"?l.image_keys:JSON.stringify(l.image_keys||[]),status,bizId,stk.stock_status,stk.stock_qty,stk.size).run();
+  const dErr=deliveryError(body);if(dErr)return json({error:dErr},400);
+  const stk=normStock(body),dlv=normDelivery(body);
+  const l={id:id(),...body,...stk,...dlv,seller:user.id,phone:user.phone,status,business_id:bizId};
+  await env.DB.prepare("INSERT INTO listings(id,type,cat,title,price,unit,loc,desc,seller,phone,emoji,image_key,image_keys,status,business_id,stock_status,stock_qty,size,delivery_available,delivery_method,delivery_charge,delivery_note) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+  .bind(l.id,l.type,l.cat,l.title,l.price,l.unit||"",l.loc,l.desc,l.seller,l.phone,l.emoji||"",l.image_key||"",typeof l.image_keys==="string"?l.image_keys:JSON.stringify(l.image_keys||[]),status,bizId,stk.stock_status,stk.stock_qty,stk.size,dlv.delivery_available,dlv.delivery_method,dlv.delivery_charge,dlv.delivery_note).run();
   return json(l,201)}
  if(path.startsWith("/api/listings/")&&req.method==="PUT"){await seedDemo(env);if(!user)return json({error:"login"},401);const lid=path.split("/")[3];
   const l=await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first();
@@ -291,9 +312,10 @@ try{await migrate(env);
   if(!validPostCat(newType,newCat)&&!(newType===l.type&&newCat===l.cat))return json({error:"ক্যাটাগরি ও সাব-ক্যাটাগরি বাছুন"},400);
   const f=["type","cat","title","price","unit","loc","desc","emoji","image_key","image_keys","phone"];
   const vals=f.map(k=>body[k]!==undefined?body[k]:l[k]);
-  const stk=normStock(body,l);
+  const dErr=deliveryError(body);if(dErr)return json({error:dErr},400);
+  const stk=normStock(body,l),dlv=normDelivery(body,l);
   let status=l.status||"approved";if(!isAdmin(user,env)&&status==="rejected")status="pending";
-  await env.DB.prepare("UPDATE listings SET type=?,cat=?,title=?,price=?,unit=?,loc=?,desc=?,emoji=?,image_key=?,image_keys=?,phone=?,status=?,stock_status=?,stock_qty=?,size=? WHERE id=?").bind(...vals,status,stk.stock_status,stk.stock_qty,stk.size,lid).run();
+  await env.DB.prepare("UPDATE listings SET type=?,cat=?,title=?,price=?,unit=?,loc=?,desc=?,emoji=?,image_key=?,image_keys=?,phone=?,status=?,stock_status=?,stock_qty=?,size=?,delivery_available=?,delivery_method=?,delivery_charge=?,delivery_note=? WHERE id=?").bind(...vals,status,stk.stock_status,stk.stock_qty,stk.size,dlv.delivery_available,dlv.delivery_method,dlv.delivery_charge,dlv.delivery_note,lid).run();
   return json(await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first())}
  if(path.startsWith("/api/listings/")&&path.endsWith("/stock")&&req.method==="POST"){if(!user)return json({error:"login"},401);const lid=path.split("/")[3];
   const l=await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(lid).first();

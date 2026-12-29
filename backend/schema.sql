@@ -55,3 +55,5 @@ CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY,user_id TEXT,p256
 CREATE TABLE IF NOT EXISTS recharge_requests(id TEXT PRIMARY KEY,user_id TEXT,amount INTEGER,method TEXT,txn_id TEXT,note TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP,decided_at TEXT);
 CREATE INDEX IF NOT EXISTS idx_recharge_status ON recharge_requests(status,created_at);
 CREATE INDEX IF NOT EXISTS idx_recharge_user ON recharge_requests(user_id,created_at);
+
+CREATE TABLE IF NOT EXISTS reminder_log(slot TEXT PRIMARY KEY,sent_at INTEGER,subs INTEGER DEFAULT 0);

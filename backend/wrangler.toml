@@ -1,0 +1,17 @@
+name = "sohay-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ADMIN_EMAIL = "sahayapp.global@gmail.com"
+# JWT_SECRET: `wrangler secret put JWT_SECRET` দিয়ে বসাতে হবে
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sohay-db"
+database_id = "REPLACE_WITH_D1_ID"
+# No R2: photos are compressed JPEGs in D1 images table.
+
+[triggers]
+# 10:00 & 19:00 Asia/Dhaka (UTC+6)
+crons = ["0 4 * * *", "0 13 * * *"]

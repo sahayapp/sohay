@@ -329,6 +329,45 @@ html[data-theme="dark"] nav button.on,html[data-theme="night"] nav button.on{col
 .setLink:first-of-type{border-top:0}
 .setLink .ic{color:var(--teal)}
 .setLink span{margin-left:auto;color:var(--muted)}
+
+/* profile + admin polish */
+.profWrap{position:relative;margin-bottom:14px}
+.profCover{height:150px;border-radius:26px;background:linear-gradient(135deg,#0b7a6e,#14b8a6 55%,#38bdf8);position:relative;overflow:hidden;box-shadow:0 16px 34px rgba(11,122,110,.25);display:grid;place-items:center;color:#ffffffcc}
+.profCover img{width:100%;height:100%;object-fit:cover;display:block}
+.profCover .ic{width:64px;height:64px}
+.profCover:after{content:"Sohay";position:absolute;right:14px;bottom:8px;font-weight:900;font-size:26px;color:#ffffff55;letter-spacing:.5px}
+.acctSwitch{position:absolute;top:12px;right:12px;z-index:3;display:flex;background:rgba(255,255,255,.92);border-radius:99px;padding:4px;gap:3px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.acctSwitch button{border:0;background:transparent;padding:7px 12px;border-radius:99px;font-weight:850;font-size:12.5px;color:#52746d;cursor:pointer;white-space:nowrap}
+.acctSwitch button.on{background:linear-gradient(135deg,#14b8a6,#0b7a6e);color:#fff}
+.acctSwitch button .ic{width:15px;height:15px;vertical-align:-3px}
+.profHead{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:0 16px 16px;margin-top:-34px;position:relative;z-index:2;box-shadow:var(--shadow-sm)}
+.profAvatar{width:92px;height:92px;border-radius:50%;border:5px solid var(--surface);background:linear-gradient(135deg,#99f6e4,#14b8a6);display:grid;place-items:center;font-weight:950;color:#134e4a;font-size:38px;margin:-46px 0 4px;overflow:hidden;box-shadow:0 10px 24px rgba(15,80,70,.22)}
+.profAvatar img{width:100%;height:100%;object-fit:cover}
+.profName{margin:2px 0 2px;font-size:23px;line-height:1.25}
+.profMeta{color:var(--muted);font-size:13px;line-height:1.65}
+.profMeta .idChip{background:var(--soft);color:var(--teal);border:1px solid var(--line);padding:2px 9px;border-radius:99px;font-weight:850}
+.profStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
+.profStats div{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px 2px;text-align:center}
+.profStats b{display:block;font-size:18px;color:var(--teal)}
+.profStats small{color:var(--muted);font-weight:800;font-size:11px}
+.profActions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.profActions button{flex:1;white-space:nowrap}
+.bizLogo{border-radius:50%}
+@media(max-width:380px){.profCover{height:128px}.profAvatar{width:80px;height:80px;font-size:32px;margin-top:-40px}.profName{font-size:20px}.acctSwitch button{padding:6px 9px;font-size:11.5px}}
+/* admin: distinct soft colour per section */
+.secTab-dashboard{--tc:#0d9488}.secTab-users{--tc:#2563eb}.secTab-posts{--tc:#7c3aed}.secTab-ads{--tc:#db2777}.secTab-wallet{--tc:#d97706}.secTab-reports{--tc:#dc2626}.secTab-businesses{--tc:#0891b2}.secTab-blood{--tc:#e11d48}.secTab-results{--tc:#16a34a}.secTab-courses{--tc:#9333ea}.secTab-settings{--tc:#475569}
+.secTabs button{box-shadow:inset 0 3px 0 var(--tc,#0d9488),var(--shadow-sm)}
+.secTabs button.on{background:var(--tc,#0d9488);border-color:var(--tc,#0d9488)}
+.sec-dashboard{--secC:#0d9488}.sec-users{--secC:#2563eb}.sec-posts{--secC:#7c3aed}.sec-ads{--secC:#db2777}.sec-wallet{--secC:#d97706}.sec-reports{--secC:#dc2626}.sec-businesses{--secC:#0891b2}.sec-blood{--secC:#e11d48}.sec-results{--secC:#16a34a}.sec-courses{--secC:#9333ea}.sec-settings{--secC:#64748b}
+.secBanner{background:linear-gradient(120deg,color-mix(in srgb,var(--secC) 20%,var(--surface)),var(--surface) 70%);border:1px solid var(--line);border-left:6px solid var(--secC);border-radius:20px;padding:14px 16px;margin-bottom:14px}
+.secBanner h2{margin:0;font-size:20px;color:var(--secC)}
+.secBanner p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.adminSec .adminRow{border-left:5px solid var(--secC);background:linear-gradient(120deg,color-mix(in srgb,var(--secC) 10%,var(--surface)),var(--surface) 55%)}
+.adminSec .form{border-top:5px solid var(--secC)}
+.adminSec .secHead h2{color:var(--secC)}
+.adminSec .dashCard:before{background:var(--secC)}
+.adminSec .dashCard b{color:var(--secC)}
+.sec-dashboard .dashGrid .dashCard:nth-child(1){--secC:#0d9488}.sec-dashboard .dashGrid .dashCard:nth-child(2){--secC:#2563eb}.sec-dashboard .dashGrid .dashCard:nth-child(3){--secC:#0891b2}.sec-dashboard .dashGrid .dashCard:nth-child(4){--secC:#db2777}.sec-dashboard .dashGrid .dashCard:nth-child(5){--secC:#dc2626}.sec-dashboard .dashGrid .dashCard:nth-child(6){--secC:#d97706}.sec-dashboard .dashGrid .dashCard:nth-child(7){--secC:#7c3aed}.sec-dashboard .dashGrid .dashCard:nth-child(8){--secC:#16a34a}
 </style><script>try{document.documentElement.dataset.theme=localStorage.getItem("sohay_theme")||"white"}catch(e){}</script></head><body><div id="app"></div><div class="toast" id="toast"></div><div class="shareSheet" id="shareSheet" onclick="if(event.target===this)closeShare()"><div class="shareCard" id="shareCard"></div></div>
 <script>
 const ADMIN_EMAIL="sahayapp.global@gmail.com";
@@ -477,6 +516,8 @@ const fmtCount=n=>{n=Math.max(0,Math.floor(+n||0));if(n<1000)return bn(n);
  const u=[[1e9,"B"],[1e6,"M"],[1e3,"K"]];for(const[v,suf]of u){if(n>=v){let x=n/v;let t=x>=100?String(Math.round(x)):x.toFixed(1).replace(/\.0$/,"");return bn(t)+suf}}return bn(n)};
 const bizKey=b=>b.public_id||b.id;
 const bizFollowersTxt=b=>(b.followers===null||b.followers===undefined||(b.followers_hidden&&!(me()&&(b.owner===me().id||isAdmin()))))?tx("Followers hidden","ফলোয়ার লুকানো"):fmtCount(b.followers)+" "+tx("followers","ফলোয়ার");
+function acctSwitcher(active,curBiz){const biz=curBiz||(DB.myBiz||[])[0];const bizGo=biz?"#/business/"+bizKey(biz):"#/business-edit";
+ return `<div class="acctSwitch"><button class="${active==="personal"?"on":""}" onclick="go('#/profile')">${ic("user")} ${tx("Personal","ব্যক্তিগত")}</button><button class="${active==="business"?"on":""}" onclick="go('${bizGo}')">${ic("store")} ${biz?tx("Business","বিজনেস"):tx("Open business","বিজনেস খুলুন")}</button></div>`}
 async function copyText(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){prompt(tx("Copy this:","এটা কপি করুন:"),txt)}}
 function copyBizId(pid){copyText(String(pid),tx("Business ID copied: ","বিজনেস আইডি কপি হয়েছে: ")+pid)}
 function shareBiz(pid,name){const url=location.origin+location.pathname+"#/business/"+pid;
@@ -619,9 +660,11 @@ function business(id){const b0=DB.businesses.find(x=>x.id===id||String(x.public_
  const offers=BIZ?BIZ.offers:[],reviews=BIZ?BIZ.reviews:[],st=BIZ?BIZ.stats:{posts:catalog.length,views:0,followers:b.followers||0,rating:b.rating||0,reviews:b.review_count||0,orders:0};
  const own=me()&&b.owner===me().id, cats=String(b.cats||b.cat||"").split(",").map(x=>x.trim()).filter(Boolean);
  shell("explore",`<button class="ghost" onclick="history.back()">‹ ${t("back")}</button>
- <div class="bizCover" style="margin-top:13px;overflow:hidden">${bizImg(b,"cover_key")?`<img src="${bizImg(b,"cover_key")}" style="width:100%;height:100%;object-fit:cover">`:ic("store")}</div>
- <div class="bizLogo">${bizImg(b,"logo_key")?`<img src="${bizImg(b,"logo_key")}">`:ic("store")}</div>
- <h1 style="margin:10px 0 4px">${esc(b.name)} ${tick(b.verified)} ${b.demo?`<span class="pill" style="position:static">${t("demo")}</span>`:""}</h1>
+ <div class="profWrap" style="margin-top:13px"><div class="profCover">${bizImg(b,"cover_key")?`<img src="${bizImg(b,"cover_key")}" alt="">`:ic("store")}</div>${own?acctSwitcher("business",b):""}
+ <div class="profHead"><div class="profAvatar">${bizImg(b,"logo_key")?`<img src="${bizImg(b,"logo_key")}" alt="">`:ic("store")}</div>
+ <h1 class="profName">${esc(b.name)} ${tick(b.verified)} ${b.demo?`<span class="pill" style="position:static">${t("demo")}</span>`:""}</h1>
+ <div class="profMeta">${b.public_id?`<span class="idChip">${tx("Business ID","বিজনেস আইডি")}: ${esc(b.public_id)}</span> `:""}${tx("Business account","বিজনেস অ্যাকাউন্ট")}</div>
+ </div></div>
  <p class="loc"><span class="stars">★ ${bn((+st.rating||0).toFixed(1))}</span> (${bn(st.reviews)} ${lang==="en"?"reviews":"রিভিউ"}) · ${ic("users")} ${bizFollowersTxt({...b,followers:st.followers,followers_hidden:st.followers_hidden})}${own&&b.hide_followers?" · "+tx("(hidden from public)","(সবার কাছে লুকানো)"):""}</p>
  ${b.public_id?`<div class="adminRow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${tx("Business ID","বিজনেস আইডি")}: <b style="font-size:18px;letter-spacing:1px">${esc(b.public_id)}</b></span><span style="flex:1"></span><button class="ghost small" onclick="copyBizId('${esc(b.public_id)}')">${ic("tag")} ${tx("Copy ID","আইডি কপি")}</button><button class="ghost small" onclick="shareBiz('${esc(b.public_id)}','${esc(b.name).replace(/'/g,"")}')">${ic("share")} ${t("share")}</button></div>`:""}
  <div>${cats.map(c=>`<span class="catChip">${esc(trCat(c))}</span>`).join("")}</div>
@@ -854,7 +897,13 @@ async function adminRechargeDecide(id,approve){if(!confirm(approve?tx("Approve a
  try{await api("/api/admin/recharge-"+(approve?"approve":"reject"),{method:"POST",body:JSON.stringify({id})});
   toast(t("done"));await loadRemote();render()}catch(err){toast(err.message);await loadRemote();render()}}
 function profile(){if(needLogin("#/profile"))return;const u=me();const mine=DB.listings.filter(l=>l.seller===u.id);const saved=DB.listings.filter(l=>DB.saved.includes(l.id)&&canSee(l));
-shell("profile",`<div class="seller"><div class="avatar" style="width:64px;height:64px;font-size:27px">${isAdmin()?'<img src="logo-icon.png?v=4" alt="Sohay Admin">':esc(u.name[0])}</div><div style="flex:1"><b style="font-size:19px">${esc(u.name)} ${tick(u.verified||isAdmin())}</b><div class="loc">${esc(u.email)}<br>${esc(u.phone||"")}${u.address?"<br>"+esc(u.address):""}<br>ID: <b>${esc(u.public_id||"—")}</b></div></div></div>
+shell("profile",`<div class="profWrap"><div class="profCover">${ic("user")}</div>${acctSwitcher("personal")}
+<div class="profHead"><div class="profAvatar">${isAdmin()?'<img src="logo-icon.png?v=4" alt="Sohay Admin">':esc((u.name||"S")[0])}</div>
+<h1 class="profName">${esc(u.name)} ${tick(u.verified||isAdmin())}</h1>
+<div class="profMeta"><span class="idChip">ID: ${esc(u.public_id||"—")}</span> ${isAdmin()?tx("Sohay Admin","Sohay অ্যাডমিন"):tx("Personal account","ব্যক্তিগত অ্যাকাউন্ট")}<br>${esc(u.email)}${u.phone?"<br>"+esc(u.phone):""}${u.address?"<br>"+esc(u.address):""}</div>
+<div class="profStats"><div><b>${bn(mine.length)}</b><small>${t("posts")}</small></div><div><b>${bn(saved.length)}</b><small>${tx("Saved","সেভ")}</small></div><div><b>${bn((DB.myFollowing||[]).length)}</b><small>${tx("Following","ফলো করছি")}</small></div><div><b>${bn((DB.myBiz||[]).length)}</b><small>${t("business")}</small></div></div>
+<div class="profActions"><button class="primary" onclick="go('#/post')">${ic("plus")} ${t("post")}</button><button class="ghost" onclick="copyText('${esc(u.public_id||"")}',tx('ID copied','আইডি কপি হয়েছে'))">${ic("tag")} ${tx("Copy ID","আইডি কপি")}</button><button class="ghost" onclick="go('#/settings')">${ic("gear")} ${tx("Settings","সেটিংস")}</button></div>
+</div></div>
 <div class="wallet"><div>${ic("wallet")} ${lang==="en"?"Wallet balance":"ওয়ালেট ব্যালেন্স"}</div><b>৳${bn(u.balance||0)}</b><div style="opacity:.9">${lang==="en"?"Use balance for ads. Recharge by request — admin approves, then balance is added.":"ব্যালেন্স দিয়ে বিজ্ঞাপন চালান। রিচার্জের অনুরোধ পাঠান — অ্যাডমিন অনুমোদন দিলে ব্যালেন্স যোগ হবে।"}</div><button class="primary" style="margin-top:12px;background:#facc15;color:#422006;padding:11px 22px;border-radius:99px;font-weight:900" onclick="rechargeSheet()">${ic("wallet")} ${tx("Recharge","রিচার্জ করুন")}</button></div>
 ${(DB.myRecharge||[]).length?`<div class="secHead"><h2>${tx("My recharge requests","আমার রিচার্জ অনুরোধ")} (${bn(DB.myRecharge.length)})</h2></div>${DB.myRecharge.map(rechargeRow).join("")}`:""}
 ${pushBar()}${!profileComplete()?`<div class="adminRow" style="margin-top:14px;border-left:5px solid #f59e0b"><b>${lang==="en"?"Address incomplete":"ঠিকানা বাকি আছে"}</b><div class="loc">${lang==="en"?"Add name, district, thana & area to post or order.":"পোস্ট বা অর্ডার করতে নাম, জেলা, থানা ও এলাকা দিন।"}</div><div class="row"><button class="primary small" onclick="pendingNext='#/profile';go('#/complete-profile')">${lang==="en"?"Complete now":"এখনই সম্পূর্ণ করুন"}</button></div></div>`:""}
@@ -975,6 +1024,7 @@ function adminRow(l,extra=""){return `<div class="adminRow"><b>${esc(l.title)}</
 <button class="ghost small" onclick="adminToggle('${l.id}','featured')">${l.featured?t("unfeature"):t("feature")}</button>
 <button class="ghost small" onclick="adminToggle('${l.id}','demo')">${l.demo?t("unDemo"):t("makeDemo")}</button>
 <button class="danger small" onclick="adminDelete('${l.id}')">${ic("trash")} ${t("del")}</button></div></div>`}
+function secDesc(sec){const m={dashboard:tx("Visitors, totals and pending work at a glance.","ভিজিটর, মোট হিসাব আর অপেক্ষমাণ কাজ এক নজরে।"),users:tx("All users — blue tick, recharge, block, delete.","সব ইউজার — ব্লু টিক, রিচার্জ, ব্লক, মুছুন।"),posts:tx("All posts — edit, promote, feature, delete.","সব পোস্ট — এডিট, বিজ্ঞাপন, ফিচার্ড, মুছুন।"),ads:tx("Ad requests — approve or delete.","বিজ্ঞাপনের অনুরোধ — অনুমোদন দিন বা মুছুন।"),wallet:tx("Recharge requests — approve adds balance.","রিচার্জ অনুরোধ — অনুমোদন দিলে ব্যালেন্স যোগ হবে।"),reports:tx("Reported posts.","রিপোর্ট করা পোস্ট।"),businesses:tx("Businesses — followers by ID, blue tick, delete.","বিজনেস — আইডি দিয়ে ফলোয়ার, ব্লু টিক, মুছুন।"),blood:tx("Blood donors — approve, reject, delete.","রক্তদাতা — অনুমোদন, বাতিল, মুছুন।"),results:tx("Exam result links.","পরীক্ষার রেজাল্টের লিংক।"),courses:tx("Free course links.","ফ্রি কোর্সের লিংক।"),settings:tx("Broadcast, ad slots, reminder and codes.","ব্রডকাস্ট, বিজ্ঞাপনের জায়গা, রিমাইন্ডার ও কোড।")};return m[sec]||""}
 function admin(){if(!isAdmin()){shell("profile",`<div class="empty"><span>${ic("shield")}</span>${t("onlyAdmin")} (${ADMIN_EMAIL})<br><br><button class="primary" onclick="go('#/login')">${t("login")}</button></div>`);return}
 const q=new URLSearchParams(location.hash.split("?")[1]||"");const sec=q.get("sec")||"dashboard";
 const ads=DB.adminAds||[],pendAds=ads.filter(a=>a.status==="pending");
@@ -1008,7 +1058,7 @@ else body=`<form class="form" onsubmit="adminBroadcast(event)"><b style="font-si
 <div class="secHead"><h2>${tx("Email codes (waiting)","ইমেইল কোড (অপেক্ষমাণ)")}</h2></div><div id="emailCodes"><div class="empty">…</div></div><div class="secHead"><h2>${t("resetReq")}</h2></div><div id="resetReqs"><div class="empty">…</div></div>`;
 shell("profile",`<div class="adminHead"><div class="logoMark" style="width:56px;height:56px;border-radius:18px;margin-bottom:8px"><img src="logo-header.png?v=4" alt="Sohay"></div><h1 style="margin:0">${ic("shield")} ${t("admin")}</h1><div style="opacity:.92">Sohay Admin ${tick(1)} · ${ADMIN_EMAIL}</div>
 <div style="margin-top:8px"><button class="ghost small" onclick="go('#/profile')">${lang==="en"?"My personal profile":"আমার ব্যক্তিগত প্রোফাইল"}</button></div></div>
-<div class="secTabs">${tabs.map(x=>`<button class="${sec===x[0]?"on":""}" onclick="go('#/admin?sec=${x[0]}')">${x[1]}</button>`).join("")}</div>${body}`);
+<div class="secTabs">${tabs.map(x=>`<button class="secTab-${x[0]} ${sec===x[0]?"on":""}" onclick="go('#/admin?sec=${x[0]}')">${x[1]}</button>`).join("")}</div><div class="adminSec sec-${sec}"><div class="secBanner"><h2>${(tabs.find(x=>x[0]===sec)||tabs[0])[1]}</h2><p>${secDesc(sec)}</p></div>${body}</div>`);
 if(sec==="settings")setTimeout(()=>{loadResetReqs();loadEmailCodes();loadAdminAdSlots()},50);
 if(sec==="dashboard")setTimeout(loadAdminAnalytics,50)}
 function adRow(a){return `<div class="adminRow"><b>${esc(a.title||"")}</b><div class="loc">${esc(a.name||"")} · ${esc(a.email||"")} · ${bn(a.hours)} ${t("hours")} · ৳${bn(a.price)} · ${a.payment_status==="paid_wallet"?(lang==="en"?"paid from wallet":"ওয়ালেট থেকে কাটা হয়েছে"):a.payment_status==="insufficient_balance"?(lang==="en"?"low balance":"ব্যালেন্স কম"):esc(a.payment_status||"")} · ${a.status==="approved"?t("active")+" · "+t("expires")+": "+new Date(a.expires_at).toLocaleString(lang==="en"?"en-GB":"bn-BD"):t("pending")}</div>

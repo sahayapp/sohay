@@ -1,5 +1,5 @@
 // Sohay service worker v3: push + installability + always-fresh app shell.
-const CACHE = 'sohay-v3';
+const CACHE = 'sohay-v4';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {

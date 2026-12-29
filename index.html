@@ -67,7 +67,7 @@ main{padding:18px 16px 8px}
 .cardBody{padding:13px 14px 15px}.meta{color:var(--muted);font-size:11.5px}.card h3{font-size:15.5px;font-weight:600;color:var(--ink);min-height:42px}
 .price{color:var(--teal);font-size:18px}.loc{color:var(--muted);font-size:12.5px}.loc .ic{width:14px;height:14px;vertical-align:-2px}
 nav{background:rgba(255,255,255,.94);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(15,80,70,.10);padding-top:9px}
-nav button{color:#55736b;transition:.18s}nav button.on{color:var(--teal)}nav button.on span{transform:translateY(-1px)}
+nav button{color:var(--muted);transition:.18s}nav button.on{color:var(--teal)}nav button.on span{transform:translateY(-1px)}
 nav .postBtn{background:linear-gradient(145deg,#14b8a6,#0b7a6e);border:4px solid #f8fbf9;box-shadow:0 14px 28px rgba(13,148,136,.45)}
 .chip,.secTabs button{border:1px solid var(--line);color:var(--muted);box-shadow:var(--shadow-sm)}.chip.on,.secTabs button.on{background:var(--teal2);border-color:var(--teal2);color:#fff}
 .filters,.form,.seller,.thread,.adminRow,.notifRow,.stat{border:1px solid var(--line);box-shadow:var(--shadow-sm)}
@@ -252,7 +252,84 @@ main{padding-top:12px}
 .resBtn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#047857,#0f766e);color:#fff!important;text-decoration:none;font-weight:900;padding:10px 16px;border-radius:99px;box-shadow:0 8px 18px rgba(4,120,87,.30)}
 .adAdmin textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:10px;font-family:ui-monospace,monospace;font-size:12px;min-height:74px;resize:vertical}
 @media(max-width:380px){.resEmblem{width:54px;height:54px}.resCard{padding:13px;gap:11px}.resCard h3{font-size:16px}}
-</style></head><body><div id="app"></div><div class="toast" id="toast"></div><div class="shareSheet" id="shareSheet" onclick="if(event.target===this)closeShare()"><div class="shareCard" id="shareCard"></div></div>
+
+/* ===== Big UI update: cards, settings, themes ===== */
+:root{--bg:#eef6f3;--surface:#ffffff;--surface2:#f2faf7;--band:linear-gradient(135deg,#e6f6f1,#eef7ff)}
+html[data-theme="dark"]{--ink:#e8f3f0;--muted:#a7c2bb;--line:#2a423c;--soft:#1d2f2a;--bg:#0d1714;--surface:#16231f;--surface2:#1a2a25;--teal:#2dd4bf;--teal2:#14b8a6;--band:linear-gradient(135deg,#17352e,#16283a);--shadow:0 10px 30px rgba(0,0,0,.45);--shadow-sm:0 4px 16px rgba(0,0,0,.35)}
+html[data-theme="night"]{--ink:#e6ecff;--muted:#9aa8cc;--line:#232c4a;--soft:#141b31;--bg:#04060e;--surface:#0b1122;--surface2:#101830;--teal:#5eead4;--teal2:#2dd4bf;--band:linear-gradient(135deg,#0e2a33,#141b3d);--shadow:0 10px 30px rgba(0,0,0,.6);--shadow-sm:0 4px 16px rgba(0,0,0,.5)}
+html[data-theme="dark"] body,html[data-theme="night"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="dark"] #app,html[data-theme="night"] #app{background:var(--bg)}
+html[data-theme="dark"] header,html[data-theme="night"] header{background:color-mix(in srgb,var(--surface) 92%,transparent)}
+html[data-theme="dark"] nav,html[data-theme="night"] nav{background:color-mix(in srgb,var(--surface) 94%,transparent)}
+html[data-theme="dark"] .card,html[data-theme="night"] .card,
+html[data-theme="dark"] .tile,html[data-theme="night"] .tile,
+html[data-theme="dark"] .adminRow,html[data-theme="night"] .adminRow,
+html[data-theme="dark"] .form,html[data-theme="night"] .form,
+html[data-theme="dark"] .filters,html[data-theme="night"] .filters,
+html[data-theme="dark"] .seller,html[data-theme="night"] .seller,
+html[data-theme="dark"] .thread,html[data-theme="night"] .thread,
+html[data-theme="dark"] .notifRow,html[data-theme="night"] .notifRow,
+html[data-theme="dark"] .dashCard,html[data-theme="night"] .dashCard,
+html[data-theme="dark"] .analyticsCard,html[data-theme="night"] .analyticsCard,
+html[data-theme="dark"] .resCard,html[data-theme="night"] .resCard,
+html[data-theme="dark"] .deliveryBox,html[data-theme="night"] .deliveryBox,
+html[data-theme="dark"] .stockBox,html[data-theme="night"] .stockBox,
+html[data-theme="dark"] .shareCard,html[data-theme="night"] .shareCard,
+html[data-theme="dark"] .adSlot,html[data-theme="night"] .adSlot,
+html[data-theme="dark"] .chip,html[data-theme="night"] .chip,
+html[data-theme="dark"] .secTabs button,html[data-theme="night"] .secTabs button{background:var(--surface);color:var(--ink)}
+html[data-theme="dark"] .dashCard,html[data-theme="night"] .dashCard,
+html[data-theme="dark"] .adminRow,html[data-theme="night"] .adminRow,
+html[data-theme="dark"] .analyticsCard,html[data-theme="night"] .analyticsCard,
+html[data-theme="dark"] .resCard,html[data-theme="night"] .resCard{background:linear-gradient(160deg,var(--surface),var(--surface2))}
+html[data-theme="dark"] input,html[data-theme="night"] input,
+html[data-theme="dark"] select,html[data-theme="night"] select,
+html[data-theme="dark"] textarea,html[data-theme="night"] textarea{background:var(--surface2);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .ghost,html[data-theme="night"] .ghost{background:var(--soft);color:var(--teal)}
+html[data-theme="dark"] .cardActions button,html[data-theme="night"] .cardActions button{background:var(--surface2);color:var(--teal)}
+html[data-theme="dark"] .spec,html[data-theme="night"] .spec,
+html[data-theme="dark"] .catChip,html[data-theme="night"] .catChip{background:var(--soft);color:var(--teal)}
+html[data-theme="dark"] .sharePrev,html[data-theme="night"] .sharePrev{background:var(--surface2)}
+html[data-theme="dark"] .bubble,html[data-theme="night"] .bubble{background:var(--surface);color:var(--ink)}
+html[data-theme="dark"] .formBox,html[data-theme="night"] .formBox{background:var(--surface2)}
+html[data-theme="dark"] .resCard h3,html[data-theme="night"] .resCard h3{color:var(--ink)}
+html[data-theme="dark"] .deliveryBox .dVal,html[data-theme="night"] .deliveryBox .dVal{color:var(--ink)}
+html[data-theme="dark"] nav button,html[data-theme="night"] nav button{color:var(--muted)}
+html[data-theme="dark"] nav button.on,html[data-theme="night"] nav button.on{color:var(--teal)}
+/* cards: bigger clearer photo, distinct profile band, clear separation */
+.grid{gap:15px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;box-shadow:0 12px 28px rgba(15,80,70,.14)}
+.thumb{aspect-ratio:16/9}
+.cardBody{padding:11px 12px 12px}
+.sellerRow{background:var(--band);border:1px solid var(--line);border-radius:13px;padding:7px 9px;margin-bottom:9px}
+.card h3{font-size:15px;line-height:1.42;min-height:43px}
+@media(min-width:640px){.card h3{font-size:16px;min-height:46px}.grid{gap:18px}}
+@media(max-width:380px){.card h3{font-size:14px;min-height:40px}.grid{gap:11px}}
+/* header: smaller notification + settings gear */
+.iconBtn.smallBtn{width:34px;height:34px;border-radius:11px}
+.iconBtn.smallBtn .ic{width:18px;height:18px}
+.iconBtn.smallBtn .badge{min-width:16px;height:16px;font-size:9.5px}
+/* detail: main post distinct from related */
+.detailMain{background:linear-gradient(165deg,var(--surface),var(--surface2));border:1.5px solid var(--line);border-radius:26px;padding:14px;box-shadow:0 16px 36px rgba(15,80,70,.14)}
+.relatedWrap{background:var(--soft);border:1px solid var(--line);border-radius:24px;padding:4px 12px 16px;margin-top:26px}
+.relatedWrap .secHead{margin-top:16px}
+/* settings page */
+.setCard{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow-sm)}
+.setCard h2{margin:0 0 4px;font-size:17px}
+.setRow{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px dashed var(--line)}
+.setRow:first-of-type{border-top:0}
+.seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px;margin-left:auto}
+.seg button{border:0;background:transparent;padding:8px 15px;border-radius:99px;font-weight:850;color:var(--muted);cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,#14b8a6,#0b7a6e);color:#fff;box-shadow:0 5px 14px rgba(13,148,136,.35)}
+.themeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:11px}
+.themeOpt{border:2px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:17px;padding:12px 6px;font-weight:850;cursor:pointer}
+.themeOpt .sw{display:block;height:34px;border-radius:11px;margin-bottom:8px;border:1px solid var(--line)}
+.themeOpt.on{border-color:var(--teal2);box-shadow:0 8px 20px rgba(13,148,136,.25)}
+.setLink{display:flex;align-items:center;gap:11px;padding:13px 2px;border-top:1px dashed var(--line);text-decoration:none;color:var(--ink);font-weight:800;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;cursor:pointer;text-align:left;font-size:15px}
+.setLink:first-of-type{border-top:0}
+.setLink .ic{color:var(--teal)}
+.setLink span{margin-left:auto;color:var(--muted)}
+</style><script>try{document.documentElement.dataset.theme=localStorage.getItem("sohay_theme")||"white"}catch(e){}</script></head><body><div id="app"></div><div class="toast" id="toast"></div><div class="shareSheet" id="shareSheet" onclick="if(event.target===this)closeShare()"><div class="shareCard" id="shareCard"></div></div>
 <script>
 const ADMIN_EMAIL="sahayapp.global@gmail.com";
 const FB_PAGE="https://www.facebook.com/profile.php?id=61598122592991";
@@ -274,7 +351,7 @@ const POST_TYPES=["product","service","job","task","business"];
 const SUBCATS={product:["মোবাইল","ইলেকট্রনিক্স","ফ্যাশন","আসবাব","যানবাহন","বাসা ও জীবন","বাসা ভাড়া","সৌন্দর্য","খাবার","অন্যান্য"],service:["মেরামত","টিউশন","শিক্ষা","স্বাস্থ্য","সৌন্দর্য","পরিষ্কার","পরিবহন","ডিজাইন","ডেলিভারি","অন্যান্য"],job:["বিক্রয়","ডেলিভারি","শিক্ষা","স্বাস্থ্য","খাবার","পরিবহন","ডিজাইন","অফিস","অন্যান্য"],task:["মেরামত","পরিবহন","পরিষ্কার","ডেলিভারি","ডিজাইন","শিক্ষা","অন্যান্য"],business:["খাবার","ফ্যাশন","মোবাইল","ইলেকট্রনিক্স","সৌন্দর্য","স্বাস্থ্য","শিক্ষা","মেরামত","বাসা ও জীবন","অন্যান্য"]};
 const subOptions=(type,sel)=>{const list=[...(SUBCATS[type]||[])];if(sel&&!list.includes(sel))list.unshift(sel);return `<option value="">${lang==="en"?"— Select subcategory —":"— সাব-ক্যাটাগরি বাছুন —"}</option>`+list.map(c=>`<option value="${c}" ${sel===c?"selected":""}>${trCat(c)}</option>`).join("")};
 function onPostTypeChange(sel){const f=sel.form;f.cat.innerHTML=subOptions(sel.value,"");const biz=f.business_id;if(biz){biz.required=sel.value==="business";const note=document.getElementById("bizReqNote");if(note)note.style.display=sel.value==="business"?"block":"none"}}
-const ICONS={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-4 1 2-5z"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',chat:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8 11h8M8 14h5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',wrench:'<path d="M14 7a4 4 0 0 1 5-4l-3 3 1 3 3-1a4 4 0 0 1-5 5L7 21l-3-3z"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',task:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',store:'<path d="M4 10l1-5h14l1 5"/><path d="M4 10a3 3 0 0 0 6 0 3 3 0 0 0 4 0 3 3 0 0 0 6 0"/><path d="M5 13v7h14v-7M9 20v-5h6v5"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 3H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="3"/>',phone:'<path d="M5 4h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>',heart:'<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',star:'<path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z"/>',mega:'<path d="M3 11v3l4 1 11 5V5L7 10z"/><path d="M7 15v4a2 2 0 0 0 4 0"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',edit:'<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M14 6l4 4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',check:'<path d="M4 12l5 5L20 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 3l10 17H2z"/><path d="M12 10v5M12 18h.01"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/><circle cx="17" cy="9" r="3"/><path d="M17 15c2.5.3 4 1.8 5 5"/>',tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.5"/>',drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-3 5 3-1.5-7"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',share:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.5 10.5l7-4M8.5 13.5l7 4"/>'};
+const ICONS={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-4 1 2-5z"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',chat:'<path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8 11h8M8 14h5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',wrench:'<path d="M14 7a4 4 0 0 1 5-4l-3 3 1 3 3-1a4 4 0 0 1-5 5L7 21l-3-3z"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',task:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',store:'<path d="M4 10l1-5h14l1 5"/><path d="M4 10a3 3 0 0 0 6 0 3 3 0 0 0 4 0 3 3 0 0 0 6 0"/><path d="M5 13v7h14v-7M9 20v-5h6v5"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 3H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',pin:'<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="3"/>',phone:'<path d="M5 4h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>',heart:'<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',star:'<path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z"/>',mega:'<path d="M3 11v3l4 1 11 5V5L7 10z"/><path d="M7 15v4a2 2 0 0 0 4 0"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',edit:'<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M14 6l4 4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',wallet:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',check:'<path d="M4 12l5 5L20 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 3l10 17H2z"/><path d="M12 10v5M12 18h.01"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/><circle cx="17" cy="9" r="3"/><path d="M17 15c2.5.3 4 1.8 5 5"/>',tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.5"/>',drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-3 5 3-1.5-7"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/>',share:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.5 10.5l7-4M8.5 13.5l7 4"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${ICONS[n]||ICONS.bag}</svg>`;
 const tick=v=>v?`<svg class="tick" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1d9bf0"/><path fill="#fff" d="M10.6 15.6l-3-3 1.4-1.4 1.6 1.6 4.4-4.4 1.4 1.4z"/></svg>`:"";
 const icons={product:"bag",service:"wrench",job:"brief",task:"task",business:"store"};
@@ -439,9 +516,9 @@ function bizImg(b,k){return b[k]?API_BASE+"/img/"+b[k]:""}
 function bizCard(b,i=0){return `<article class="card" onclick="go('#/business/${bizKey(b)}')"><div class="thumb" style="background:${grads[(i+2)%grads.length]}">${bizImg(b,"cover_key")?`<img src="${bizImg(b,"cover_key")}" style="width:100%;height:100%;object-fit:cover">`:bizImg(b,"logo_key")?`<img src="${bizImg(b,"logo_key")}" style="width:100%;height:100%;object-fit:cover">`:ic("store")}${b.demo?`<span class="pill">${t("demo")}</span>`:""}</div><div class="cardBody"><div class="meta">${esc(trCat(b.cat))}${b.public_id?" · ID: "+esc(b.public_id):""}</div><h3>${esc(b.name)} ${tick(b.verified)}</h3><div class="loc"><span class="stars">★ ${bn((+b.rating||0).toFixed(1))}</span> (${bn(b.review_count||0)}) · ${ic("users")} ${bizFollowersTxt(b)}</div><div class="loc">${ic("pin")} ${esc(trLoc(b.loc))}${b.hours?" · "+ic("clock")+" "+esc(b.hours):""}</div></div></article>`}
 function shell(active,inner){const u=me();$("#app").innerHTML=`${installBar()}
 <header><a class="logo" href="#/"><span class="logoMark"><img src="logo-header.png?v=4" alt="Sohay"></span><span>Sohay<small>সহায় · BANGLADESH</small></span></a><div class="spacer"></div>
-<div class="lang"><button class="${lang==="bn"?"on":""}" onclick="setLang('bn')">বাং</button><button class="${lang==="en"?"on":""}" onclick="setLang('en')">EN</button></div>
-<button class="iconBtn" onclick="go('#/notifications')" aria-label="${t("notif")}">${ic("bell")}${DB.notifs.filter(n=>!n.is_read).length?`<span class="badge">${bn(DB.notifs.filter(n=>!n.is_read).length)}</span>`:""}</button></header>
-<main>${inner}<footer style="text-align:center;padding:26px 10px 18px;color:#55736b;font-size:13.5px;line-height:1.9"><div><b style="color:#0b7a6e">Sohay | সহায়</b></div><a href="${FB_PAGE}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 18px;border-radius:99px;background:#1877f2;color:#fff;font-weight:700;text-decoration:none"><span style="font-size:17px;font-weight:900">f</span> ${lang==="en"?"Our Facebook Page":"আমাদের ফেসবুক পেজ"}</a><div style="margin-top:8px"><a href="mailto:${ADMIN_EMAIL}?subject=Sohay%20Support" style="color:#0b7a6e;font-weight:700;text-decoration:none">✉ ${ADMIN_EMAIL}</a></div></footer></main>
+<button class="iconBtn smallBtn" onclick="go('#/settings')" aria-label="${tx("Settings","সেটিংস")}">${ic("gear")}</button>
+<button class="iconBtn smallBtn" onclick="go('#/notifications')" aria-label="${t("notif")}">${ic("bell")}${DB.notifs.filter(n=>!n.is_read).length?`<span class="badge">${bn(DB.notifs.filter(n=>!n.is_read).length)}</span>`:""}</button></header>
+<main>${inner}<footer style="text-align:center;padding:26px 10px 18px;color:var(--muted);font-size:13.5px;line-height:1.9"><div><b style="color:#0b7a6e">Sohay | সহায়</b></div><a href="${FB_PAGE}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 18px;border-radius:99px;background:#1877f2;color:#fff;font-weight:700;text-decoration:none"><span style="font-size:17px;font-weight:900">f</span> ${lang==="en"?"Our Facebook Page":"আমাদের ফেসবুক পেজ"}</a><div style="margin-top:8px"><a href="mailto:${ADMIN_EMAIL}?subject=Sohay%20Support" style="color:#0b7a6e;font-weight:700;text-decoration:none">✉ ${ADMIN_EMAIL}</a></div></footer></main>
 <nav>${[["home","home","#/"],["explore","compass","#/explore"],["post","plus","#/post"],["messages","chat","#/messages"],["profile","user","#/profile"]].map(x=>`<button class="${x[0]==="post"?"postBtn":active===x[0]?"on":""}" onclick="go('${x[2]}')"><span>${ic(x[1])}</span>${t(x[0])}</button>`).join("")}</nav>`;
 window.scrollTo(0,0);mountAdSlots()}
 function setLang(l){lang=l;localStorage.setItem("sohay_lang_v2",l);render()}
@@ -483,7 +560,7 @@ function needLogin(next){if(me())return false;go("#/login?next="+encodeURICompon
 function listing(id){api("/api/listings/"+id+"/view",{method:"POST",body:"{}"}).catch(()=>{});const l=DB.listings.find(x=>x.id===id);if(!l||!canSee(l))return shell("explore",`<div class="empty"><span>${ic("search")}</span>${t("noPost")}</div>`);
 const s=userById(l.seller),saved=DB.saved.includes(l.id);
 shell("explore",`<div class="topBtns"><button class="ghost" onclick="history.back()">‹ ${t("back")}</button><button class="ghost" onclick="sharePost('${l.id}')">${ic("share")} ${t("share")}</button><button class="ghost" onclick="toggleSave('${l.id}')">${ic("heart")} ${t("save")}</button></div>
-<div class="detailThumb" style="background:${grads[2]};overflow:hidden">${carousel(l,true)}${l.demo?`<span class="pill">${t("demo")}</span>`:""}${isAd(l)&&!isGone(l)?`<span class="pill ad">${t("ad")}</span>`:""}${statusPill(l)}${stockPill(l)}</div>
+<div class="detailMain"><div class="detailThumb" style="background:${grads[2]};overflow:hidden">${carousel(l,true)}${l.demo?`<span class="pill">${t("demo")}</span>`:""}${isAd(l)&&!isGone(l)?`<span class="pill ad">${t("ad")}</span>`:""}${statusPill(l)}${stockPill(l)}</div>
 ${isGone(l)?`<div class="soldBanner">${l.stock_status==="sold"?tx("SOLD — this item is sold","বিক্রি হয়ে গেছে"):tx("Stock out — not available now","স্টক শেষ — এখন পাওয়া যাচ্ছে না")}</div>`:""}
 <p class="meta" style="margin-top:16px">${t(l.type)} · ${esc(trCat(l.cat))} · ${esc(l.time||"")}</p>
 <h1 style="margin:6px 0">${esc(l.title)}</h1><div class="price" style="font-size:26px">${priceTxt(l)}</div>
@@ -500,7 +577,7 @@ ${isGone(l)?`<button class="primary" onclick="setStock('${l.id}',{stock_status:'
 </div></div>`:""}
 ${me()&&(l.seller===me().id||isAdmin())?`<div class="topBtns" style="margin-top:14px"><button class="ghost" onclick="go('#/edit/${l.id}')">${ic("edit")} ${t("edit")}</button><button class="ghost" onclick="go('#/promote/${l.id}')">${ic("mega")} ${t("promote")}</button><button class="danger" onclick="deletePost('${l.id}')">${ic("trash")} ${t("del")}</button></div>`:""}
 <button class="danger full" onclick="reportPost('${l.id}')">${ic("warn")} ${t("report")}</button>
-${sec(t("related"),publicListings().filter(x=>x.id!==l.id&&x.type===l.type),"#/explore?type="+l.type)} ${adSlot("listing")}`)}
+</div><div class="relatedWrap">${sec(t("related"),publicListings().filter(x=>x.id!==l.id&&x.type===l.type),"#/explore?type="+l.type)}</div> ${adSlot("listing")}`)}
 let _share=null;
 function sharePost(id){const l=DB.listings.find(x=>x.id===id);
  const url=location.origin+location.pathname+"#/listing/"+id;
@@ -740,7 +817,7 @@ async function startChat(listingId){if(needLogin("#/listing/"+listingId))return;
   DB.messages=[m,...DB.messages.filter(x=>x.id!==m.id)];saveDB();go("#/chat/"+m.id);
  }catch(e){toast(e.message)}}
 function supportBar(){return `<div class="adminRow" style="text-align:center"><b>${lang==="en"?"Support":"সাপোর্ট"}</b><div class="loc">${lang==="en"?"Message admin in the app, or contact us:":"অ্যাপে অ্যাডমিনকে মেসেজ করুন, অথবা যোগাযোগ করুন:"}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="ghost small" onclick="openSupport()">${ic("chat")} ${lang==="en"?"Message admin":"অ্যাডমিনকে মেসেজ"}</button><a class="ghost small" style="padding:8px 12px;border-radius:99px;text-decoration:none" href="mailto:${ADMIN_EMAIL}?subject=Sohay%20Support">✉ Gmail</a><a class="ghost small" style="padding:8px 12px;border-radius:99px;text-decoration:none" href="${FB_PAGE}" target="_blank" rel="noopener">f Facebook</a></div></div>`}
-function openSupport(){const th=DB.messages.find(m=>m.listing==="sohay-admin"&&(m.buyer===me().id||m.seller===me().id));go(th?"#/chat/"+th.id:"#/messages")}
+function openSupport(){if(!me()){go("#/login");return}const th=DB.messages.find(m=>m.listing==="sohay-admin"&&(m.buyer===me().id||m.seller===me().id));go(th?"#/chat/"+th.id:"#/messages")}
 function messages(){if(needLogin("#/messages"))return;const mine=DB.messages.filter(m=>m.buyer===me().id||m.seller===me().id).sort((a,b)=>(b.listing==="sohay-admin")-(a.listing==="sohay-admin"));
 shell("messages",`<h1 style="margin:4px 0 14px">${t("messages")}</h1>${supportBar()}${mine.length?mine.map(m=>{const adm=m.listing==="sohay-admin";const l=DB.listings.find(x=>x.id===m.listing)||{};const other=(adm&&!isAdmin())?{name:"Sohay Admin",verified:1}:(adm?{name:m.buyer_name||userById(m.buyer).name,verified:m.buyer_verified,public_id:m.buyer_public_id,email:m.buyer_email}:userById(m.buyer===me().id?m.seller:m.buyer));const last=m.msgs[m.msgs.length-1];
 return `<button class="thread" onclick="go('#/chat/${m.id}')"><div class="avatar">${adm?'<img src="logo-icon.png?v=4" alt="Sohay Admin">':esc((other.name||"S")[0])}</div><div style="flex:1"><b>${esc(other.name)} ${tick(adm||other.verified)}</b><div class="loc">${adm?(isAdmin()?("ID: "+esc(other.public_id||"—")+" · "+esc(other.email||"")):(lang==="en"?"Official Sohay support":"Sohay অফিসিয়াল সাপোর্ট")):esc(l.title||"")}</div><div class="loc">${esc(last?last.text:"")}</div></div><span>›</span></button>`}).join(""):`<div class="empty"><span>${ic("chat")}</span>${t("noMsg")}</div>`}`)}
@@ -793,7 +870,7 @@ ${mine.length?`<div class="profileGrid">${mine.map(l=>`<button class="profileTil
 ${(DB.myAds||[]).length?DB.myAds.map(a=>`<div class="adminRow"><b>${esc(a.title||"")}</b><div class="loc">${bn(a.hours)} ${t("hours")} · ৳${bn(a.price)} · ${a.status==="approved"?t("active")+" · "+t("expires")+": "+new Date(a.expires_at).toLocaleString(lang==="en"?"en-GB":"bn-BD"):t("pending")+" · "+(a.payment_status==="insufficient_balance"?(lang==="en"?"low balance":"ব্যালেন্স কম"):(lang==="en"?"paid from wallet":"ওয়ালেট থেকে কাটা হয়েছে"))}</div></div>`).join(""):`<div class="empty"><span>${ic("mega")}</span>—</div>`}
 <div class="secHead"><h2>${t("savedPosts")} (${bn(saved.length)})</h2></div>
 ${saved.length?`<div class="grid">${saved.map(card).join("")}</div>`:`<div class="empty"><span>${ic("heart")}</span>${t("noSaved")}</div>`}
-${supportBar()}<a href="${FB_PAGE}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;margin-top:18px;border-radius:15px;background:#1877f2;color:#fff;font-weight:700;text-decoration:none"><span style="font-size:18px;font-weight:900">f</span> ${lang==="en"?"Sohay Facebook Page":"Sohay ফেসবুক পেজ"}</a>
+<button class="primary full" style="margin-top:16px;padding:14px" onclick="go('#/settings')">${ic("gear")} ${tx("Settings — language, theme, about","সেটিংস — ভাষা, থিম, আমাদের সম্পর্কে")}</button>${supportBar()}<a href="${FB_PAGE}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;margin-top:18px;border-radius:15px;background:#1877f2;color:#fff;font-weight:700;text-decoration:none"><span style="font-size:18px;font-weight:900">f</span> ${lang==="en"?"Sohay Facebook Page":"Sohay ফেসবুক পেজ"}</a>
 <button class="danger full" style="padding:14px;margin-top:12px" onclick="DB.listings=DB.listings.filter(isPublic);saveDB();TOKEN='';ME=null;DB.session=null;localStorage.removeItem('sohay_token');localStorage.removeItem('sohay_user');saveDB();go('#/');toast(lang==='en'?'Logged out':'লগআউট হয়েছে')">${t("logout")}</button>`)}
 function businessEdit(id){if(needLogin("#/business-edit"))return;const b=id?(DB.myBiz||[]).find(x=>x.id===id)||DB.businesses.find(x=>x.id===id):null;
 shell("profile",`<h1 style="margin:4px 0 14px">${b?t("edit"):lang==="en"?"Open business account":"বিজনেস অ্যাকাউন্ট খুলুন"}</h1>
@@ -1065,6 +1142,30 @@ async function adminBroadcast(e){e.preventDefault();const f=Object.fromEntries(n
  try{const r=await api("/api/admin/broadcast",{method:"POST",body:JSON.stringify(f)});
   toast(tx("Sent to ","পাঠানো হয়েছে ")+bn(r.users)+tx(" users, push "," জনকে, পুশ ")+bn(r.push?r.push.sent:0));e.target.reset();
  }catch(err){toast(err.message)}}
+
+// ---- Settings: language, theme, about, links ----
+let THEME=localStorage.getItem("sohay_theme")||"white";
+function applyTheme(){document.documentElement.dataset.theme=THEME}
+function setTheme(v){THEME=v;localStorage.setItem("sohay_theme",v);applyTheme();render()}
+applyTheme();
+function settingsPage(){const th=[["white",tx("White","সাদা"),"linear-gradient(135deg,#ffffff,#e6f6f1)"],["dark",tx("Dark","ডার্ক"),"linear-gradient(135deg,#22352f,#0d1714)"],["night",tx("Night","নাইট"),"linear-gradient(135deg,#1b2450,#04060e)"]];
+shell("profile",`<button class="ghost" onclick="history.back()">‹ ${t("back")}</button>
+<h1 style="margin:14px 0 14px">${ic("gear")} ${tx("Settings","সেটিংস")}</h1>
+<div class="setCard"><h2>${tx("Language","ভাষা")}</h2><div class="loc">${tx("Choose app language","অ্যাপের ভাষা বেছে নিন")}</div>
+<div class="setRow"><b>বাংলা / English</b><div class="seg"><button class="${lang==="bn"?"on":""}" onclick="setLang('bn')">বাংলা</button><button class="${lang==="en"?"on":""}" onclick="setLang('en')">English</button></div></div></div>
+<div class="setCard"><h2>${tx("Theme / Mode","থিম / মোড")}</h2><div class="loc">${tx("White, Dark or Night — saved on this phone","সাদা, ডার্ক বা নাইট — এই ফোনে সেভ থাকবে")}</div>
+<div class="themeGrid">${th.map(x=>`<button class="themeOpt ${THEME===x[0]?"on":""}" onclick="setTheme('${x[0]}')"><span class="sw" style="background:${x[2]}"></span>${x[1]}${THEME===x[0]?" ✓":""}</button>`).join("")}</div></div>
+${pushBar()}
+<div class="setCard"><h2>${tx("About Sohay","Sohay সম্পর্কে")}</h2>
+<p class="loc" style="line-height:1.85;font-size:14.5px">${tx("Sohay is Bangladesh's local marketplace and community help platform. Buy, sell and find work in your own area — products, services, jobs, tasks, local businesses, blood donors, exam results and free courses, all in one place. Posting is free; contact sellers directly by call, WhatsApp or in-app message.","সহায় বাংলাদেশের লোকাল মার্কেটপ্লেস ও কমিউনিটি সহায়তা প্ল্যাটফর্ম। নিজের এলাকায় কিনুন, বেচুন, কাজ খুঁজুন — পণ্য, সেবা, চাকরি, কাজ, স্থানীয় বিজনেস, রক্তদাতা, পরীক্ষার রেজাল্ট আর ফ্রি কোর্স, সব এক জায়গায়। পোস্ট করা ফ্রি; কল, WhatsApp বা অ্যাপের মেসেজে সরাসরি যোগাযোগ করুন।")}</p>
+<div class="loc">🌐 sahayapp.github.io/sohay</div></div>
+<div class="setCard"><h2>${tx("Links & Support","লিংক ও সাপোর্ট")}</h2>
+<a class="setLink" href="${FB_PAGE}" target="_blank" rel="noopener"><span style="margin:0;width:30px;height:30px;border-radius:50%;background:#1877f2;color:#fff;display:grid;place-items:center;font-weight:900">f</span>${tx("Sohay Facebook Page","Sohay ফেসবুক পেজ")}<span>›</span></a>
+<button class="setLink" onclick="openSupport()">${ic("chat")} ${tx("Message admin (support)","অ্যাডমিনকে মেসেজ (সাপোর্ট)")}<span>›</span></button>
+<a class="setLink" href="mailto:${ADMIN_EMAIL}?subject=Sohay%20Support">${ic("mail")} ${ADMIN_EMAIL}<span>›</span></a>
+<button class="setLink" onclick="go('#/notifications')">${ic("bell")} ${t("notif")}<span>›</span></button>
+${me()?`<button class="setLink" onclick="go('#/profile')">${ic("user")} ${t("profile")}<span>›</span></button>`:`<button class="setLink" onclick="go('#/login')">${ic("user")} ${t("login")}<span>›</span></button>`}
+</div>`)}
 function render(){const h=location.hash||"#/";const path=h.slice(2).split("?")[0];const parts=path.split("/");
 if(path===""||path==="/")home();
 else if(parts[0]==="explore")explore();
@@ -1085,6 +1186,7 @@ else if(parts[0]==="forgot")forgot();
 else if(parts[0]==="complete-profile")completeProfile();
 else if(parts[0]==="reset")resetPass();
 else if(parts[0]==="notifications")notifications();
+else if(parts[0]==="settings")settingsPage();
 else if(parts[0]==="blood")bloodPage();
 else if(parts[0]==="results")resultsPage();
 else if(parts[0]==="courses")coursesPage();

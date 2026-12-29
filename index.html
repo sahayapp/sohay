@@ -368,6 +368,20 @@ html[data-theme="dark"] nav button.on,html[data-theme="night"] nav button.on{col
 .adminSec .dashCard:before{background:var(--secC)}
 .adminSec .dashCard b{color:var(--secC)}
 .sec-dashboard .dashGrid .dashCard:nth-child(1){--secC:#0d9488}.sec-dashboard .dashGrid .dashCard:nth-child(2){--secC:#2563eb}.sec-dashboard .dashGrid .dashCard:nth-child(3){--secC:#0891b2}.sec-dashboard .dashGrid .dashCard:nth-child(4){--secC:#db2777}.sec-dashboard .dashGrid .dashCard:nth-child(5){--secC:#dc2626}.sec-dashboard .dashGrid .dashCard:nth-child(6){--secC:#d97706}.sec-dashboard .dashGrid .dashCard:nth-child(7){--secC:#7c3aed}.sec-dashboard .dashGrid .dashCard:nth-child(8){--secC:#16a34a}
+
+/* installed-app/phone: one big post per row, wider screens two per row */
+@media(max-width:559px){
+ .grid{grid-template-columns:1fr;gap:18px}
+ .card{border-radius:24px}
+ .thumb{aspect-ratio:4/3}
+ .cardBody{padding:14px 15px 15px}
+ .card h3{font-size:18px;line-height:1.45;min-height:0}
+ .price{font-size:19px}
+ .sellerRow{padding:9px 11px}
+}
+@media(min-width:560px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style><script>try{document.documentElement.dataset.theme=localStorage.getItem("sohay_theme")||"white"}catch(e){}</script></head><body><div id="app"></div><div class="toast" id="toast"></div><div class="shareSheet" id="shareSheet" onclick="if(event.target===this)closeShare()"><div class="shareCard" id="shareCard"></div></div>
 <script>
 const ADMIN_EMAIL="sahayapp.global@gmail.com";
@@ -1162,7 +1176,7 @@ async function installApp(){if(deferredInstall){deferredInstall.prompt();const c
  toast(ios?tx("Tap Share, then 'Add to Home Screen'","Share চাপুন, তারপর 'Add to Home Screen'"):tx("Browser menu ⋮ → Install app / Add to Home screen","ব্রাউজার মেনু ⋮ → Install app / Add to Home screen"))}
 let SWREG=null;
 async function registerSW(){if(!("serviceWorker" in navigator))return null;
- try{SWREG=await navigator.serviceWorker.register("sw.js");return SWREG}catch(e){return null}}
+ try{SWREG=await navigator.serviceWorker.register("sw.js");SWREG.update&&SWREG.update();return SWREG}catch(e){return null}}
 const urlB64ToU8=t=>{const pad="=".repeat((4-t.length%4)%4);const raw=atob((t+pad).replaceAll("-","+").replaceAll("_","/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))};
 async function enablePush(){if(!TOKEN){toast(t("loginFirst"));go("#/login");return}
  if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){toast(tx("Push not supported on this browser","এই ব্রাউজারে পুশ চলবে না"));return}

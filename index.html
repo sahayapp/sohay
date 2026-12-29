@@ -390,6 +390,13 @@ html[data-theme="dark"] nav button.on,html[data-theme="night"] nav button.on{col
 const ADMIN_EMAIL="sahayapp.global@gmail.com";
 const FB_PAGE="https://www.facebook.com/profile.php?id=61598122592991";
 const API_BASE="https://sohay-api.sahayapp-global.workers.dev"; // live Worker (adjust if subdomain differs)
+// Social login config: replace placeholders (same values in backend/worker.js) to show the buttons.
+// Google: OAuth Web client ID, authorized origin https://sahayapp.github.io
+// Facebook: App ID with Facebook Login, site URL https://sahayapp.github.io/sohay/
+const GOOGLE_CLIENT_ID="__GOOGLE_CLIENT_ID__";
+const FB_APP_ID="__FB_APP_ID__";
+const googleReady=()=>!!GOOGLE_CLIENT_ID&&!GOOGLE_CLIENT_ID.startsWith("__");
+const fbReady=()=>!!FB_APP_ID&&!FB_APP_ID.startsWith("__");
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const bn=n=>lang==="en"?String(n):String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 let lang=localStorage.getItem("sohay_lang_v2")||"en";
@@ -726,12 +733,12 @@ async function bizOrders(){if(needLogin("#/business-orders"))return;
  ${orders.length?orders.map(o=>`<div class="adminRow"><b>${esc(o.title||o.biz_name)}</b> × ${bn(o.qty)}<div class="loc">${esc(o.biz_name)} · ${esc(o.buyer_name||"")} ${esc(o.buyer_phone||"")}<br>${esc(o.note||"")} · ${relTime(o.created_at)} · <b>${esc(o.status)}</b></div>
  <div class="row">${["confirmed","delivered","cancelled"].map(st=>`<button class="ghost small" onclick="orderStatus('${o.id}','${st}')">${st}</button>`).join("")}</div></div>`).join(""):`<div class="empty"><span>${ic("bag")}</span>${lang==="en"?"No orders yet":"এখনো অর্ডার নেই"}</div>`}`)}
 async function orderStatus(id,st){try{await api("/api/business-order/status",{method:"POST",body:JSON.stringify({orderId:id,status:st})});toast(t("done"));bizOrders()}catch(e){toast(e.message)}}
-let regMode="quick",pendingEmail="",pendingNext="#/profile";
+let regMode="quick",pendingNext="#/profile";
 function auth(mode){const q=new URLSearchParams(location.hash.split("?")[1]||"");const next=q.get("next")||"#/profile";pendingNext=next;
 if(mode==="register"){
-shell("profile",`<div style="text-align:center;padding:14px 0"><div class="logoMark" style="width:72px;height:72px;border-radius:22px;margin:auto"><img src="logo-header.png?v=4" alt="Sohay"></div><h1 style="margin:10px 0 4px">${lang==="en"?"Create account":"অ্যাকাউন্ট খুলুন"}</h1><p class="loc">${lang==="en"?"Step 1 of 2 — just a few details":"ধাপ ১/২ — অল্প কিছু তথ্য"}</p></div>
+shell("profile",`<div style="text-align:center;padding:14px 0"><div class="logoMark" style="width:72px;height:72px;border-radius:22px;margin:auto"><img src="logo-header.png?v=4" alt="Sohay"></div><h1 style="margin:10px 0 4px">${lang==="en"?"Create account":"অ্যাকাউন্ট খুলুন"}</h1><p class="loc">${lang==="en"?"Email & password — account opens instantly, no code":"ইমেইল ও পাসওয়ার্ড — কোড ছাড়াই সাথে সাথে অ্যাকাউন্ট"}</p></div>
 <div class="topBtns"><button class="${regMode==="quick"?"primary":"ghost"}" onclick="regMode='quick';auth('register')">${lang==="en"?"Quick (easy)":"দ্রুত (সহজ)"}</button><button class="${regMode==="full"?"primary":"ghost"}" onclick="regMode='full';auth('register')">${lang==="en"?"Full details":"পুরো তথ্য"}</button></div>
-<form class="form" onsubmit="doRegisterStart(event)">
+<form class="form" onsubmit="doRegister(event)">
 ${regMode==="full"?`<div class="field"><label>${t("fullName")}</label><input name="name" required minlength="2" autocomplete="name"></div>
 <div class="field"><label>${lang==="en"?"District *":"জেলা *"}</label><select name="district" required><option value="">${lang==="en"?"Select district":"জেলা বেছে নিন"}</option>${DISTRICTS.map(d=>`<option>${d}</option>`).join("")}</select></div>
 <div class="field"><label>${lang==="en"?"Thana / Upazila *":"থানা / উপজেলা *"}</label><input name="thana" required minlength="2" placeholder="${lang==="en"?"e.g. Mirpur":"যেমন: মিরপুর"}"></div>
@@ -740,39 +747,53 @@ ${regMode==="full"?`<div class="field"><label>${t("fullName")}</label><input nam
 <div class="field"><label>${t("mobile")}</label><input name="phone" required pattern="01[3-9][0-9]{8}" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></div>
 <div class="field"><label>${t("email")}</label><input name="email" type="email" required autocomplete="email"></div>
 <div class="field"><label>${t("password")}</label><input name="pass" type="password" minlength="6" required autocomplete="new-password"></div>
-<button class="primary full">${lang==="en"?"Next — get code":"পরবর্তী — কোড নিন"} ›</button>
-<p style="text-align:center">${t("haveAccount")} <a href="#/login" style="color:#0d9488;font-weight:900">${t("login")}</a></p></form>`);return}
+<button class="primary full">${lang==="en"?"Create account":"অ্যাকাউন্ট তৈরি করুন"}</button>
+${socialButtonsHTML()}
+<p style="text-align:center">${t("haveAccount")} <a href="#/login" style="color:#0d9488;font-weight:900">${t("login")}</a></p></form>`);initSocialButtons();return}
 shell("profile",`<div style="text-align:center;padding:18px 0"><div class="logoMark" style="width:84px;height:84px;border-radius:24px;margin:auto"><img src="logo-header.png?v=4" alt="Sohay"></div><h1>${t("login")}</h1><p class="loc">Sohay | সহায়</p></div>
 <form class="form" onsubmit="doAuth(event,'login','${esc(next)}')">
 <div class="field"><label>${t("email")}</label><input name="email" type="email" required></div>
 <div class="field"><label>${t("password")}</label><input name="pass" type="password" minlength="6" required></div>
 <button class="primary full">${t("login")}</button>
-<button type="button" class="ghost full" style="margin-top:10px" onclick="toast('Google লগইন শীঘ্রই চালু হবে — এখন ইমেইল দিয়ে লগইন করুন')">G &nbsp;${t("google")}</button>
-<p style="text-align:center">${t("newHere")} <a href="#/register" style="color:#0d9488;font-weight:900">${t("register")}</a><br><br><a href="#/forgot" style="color:#71918a">${t("forgot")}</a></p></form>`)}
-async function doRegisterStart(e){e.preventDefault();const f=new FormData(e.target);
+${socialButtonsHTML()}
+<p style="text-align:center">${t("newHere")} <a href="#/register" style="color:#0d9488;font-weight:900">${t("register")}</a><br><br><a href="#/forgot" style="color:#71918a">${t("forgot")}</a></p></form>`);initSocialButtons()}
+async function finishAuth(r){
+ TOKEN=r.token;ME=r.user;localStorage.setItem("sohay_token",TOKEN);localStorage.setItem("sohay_user",JSON.stringify(ME));
+ DB.session=ME.id;saveDB();toast((lang==="en"?"Welcome, ":"স্বাগতম, ")+ME.name);await loadRemote();
+ if(!profileComplete()&&pendingNext&&pendingNext!=="#/profile")go("#/complete-profile");
+ else go(pendingNext||"#/profile")}
+async function doRegister(e){e.preventDefault();const f=new FormData(e.target);
  const body={mode:regMode,email:String(f.get("email")).trim().toLowerCase(),phone:String(f.get("phone")||"").replace(/[\s-]/g,""),pass:String(f.get("pass"))};
  if(regMode==="full"){body.name=String(f.get("name")||"").trim();body.district=f.get("district");body.thana=String(f.get("thana")||"").trim();body.area=String(f.get("area")||"").trim()}
- try{const r=await api("/api/register/start",{method:"POST",body:JSON.stringify(body)});
-  pendingEmail=r.email;codePage("register",r.message)}catch(err){toast(err.message)}}
-function codePage(kind,message){
-shell("profile",`<div style="text-align:center;padding:18px 0"><h1 style="margin:6px 0">${lang==="en"?"Enter code":"কোড বসান"}</h1>
-<p class="loc" style="line-height:1.7">${lang==="en"?"Step 2 of 2":"ধাপ ২/২"} · ${esc(pendingEmail)}<br>${esc(message||"")}</p></div>
-<form class="form" onsubmit="doCode(event,'${kind}')">
-<div class="field"><label>${lang==="en"?"6-digit code":"৬ সংখ্যার কোড"}</label>
-<input name="code" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="one-time-code" style="font-size:28px;text-align:center;letter-spacing:8px;font-weight:900" placeholder="------"></div>
-${kind==="reset"?`<div class="field"><label>${lang==="en"?"New password (min 6)":"নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"}</label><input name="pass" type="password" minlength="6" required></div>`:""}
-<button class="primary full">${kind==="reset"?(lang==="en"?"Change password":"পাসওয়ার্ড বদলান"):(lang==="en"?"Create account":"অ্যাকাউন্ট তৈরি করুন")}</button>
-${kind==="register"?`<button type="button" class="ghost full" style="margin-top:10px" onclick="resendCode()">${lang==="en"?"Resend code":"আবার কোড পাঠান"}</button>`:""}
-<p style="text-align:center"><a href="#/${kind==="reset"?"forgot":"register"}" style="color:#71918a">${lang==="en"?"Back":"ফিরুন"}</a></p></form>`)}
-async function resendCode(){try{const r=await api("/api/register/resend",{method:"POST",body:JSON.stringify({email:pendingEmail})});toast(r.message)}catch(e){toast(e.message)}}
-async function doCode(e,kind){e.preventDefault();const f=new FormData(e.target);
- try{
-  if(kind==="reset"){await api("/api/forgot/verify",{method:"POST",body:JSON.stringify({email:pendingEmail,code:f.get("code"),pass:f.get("pass")})});
-   toast(lang==="en"?"Password changed, log in now":"পাসওয়ার্ড বদলে গেছে, এখন লগইন করুন");go("#/login");return}
-  const r=await api("/api/register/verify",{method:"POST",body:JSON.stringify({email:pendingEmail,code:f.get("code")})});
-  TOKEN=r.token;ME=r.user;localStorage.setItem("sohay_token",TOKEN);localStorage.setItem("sohay_user",JSON.stringify(ME));
-  DB.session=ME.id;saveDB();toast((lang==="en"?"Welcome, ":"স্বাগতম, ")+ME.name);await loadRemote();
-  go(ME.profile_complete?pendingNext:"#/profile");
+ try{await finishAuth(await api("/api/register",{method:"POST",body:JSON.stringify(body)}))}catch(err){toast(err.message)}}
+// Social buttons render only when real IDs are configured (no broken UI with placeholders).
+function socialButtonsHTML(){
+ if(!googleReady()&&!fbReady())return "";
+ return `<div style="display:flex;align-items:center;gap:10px;margin:16px 0 4px"><hr style="flex:1;border:none;border-top:1px solid #d7e5e0"><span class="loc">${lang==="en"?"or":"অথবা"}</span><hr style="flex:1;border:none;border-top:1px solid #d7e5e0"></div>`
+ +(googleReady()?`<div id="googleBtn" style="display:flex;justify-content:center;margin-top:10px;min-height:44px"></div>`:"")
+ +(fbReady()?`<button type="button" class="full" style="margin-top:10px;background:#1877f2;color:#fff;border:none;border-radius:14px;padding:13px;font-weight:900;font-size:15px;cursor:pointer" onclick="fbLogin()">f &nbsp;${lang==="en"?"Continue with Facebook":"Facebook দিয়ে চালিয়ে যান"}</button>`:"")}
+const loadScriptOnce=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();
+ const sc=document.createElement("script");sc.src=src;sc.async=true;sc.defer=true;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+async function initSocialButtons(){
+ if(googleReady()&&document.getElementById("googleBtn")){
+  try{await loadScriptOnce("https://accounts.google.com/gsi/client");
+   google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:async resp=>{
+    try{await finishAuth(await api("/api/auth/google",{method:"POST",body:JSON.stringify({credential:resp.credential})}))}
+    catch(err){toast(err.message)}}});
+   google.accounts.id.renderButton(document.getElementById("googleBtn"),{theme:"outline",size:"large",width:320,text:"continue_with",locale:lang==="en"?"en":"bn"});
+  }catch(e){}}
+ if(fbReady()){
+  try{await loadScriptOnce("https://connect.facebook.net/en_US/sdk.js");
+   if(window.FB&&!window._fbInited){FB.init({appId:FB_APP_ID,cookie:true,xfbml:false,version:"v21.0"});window._fbInited=true}
+  }catch(e){}}}
+async function fbLogin(){
+ try{await initSocialButtons();if(!window.FB)throw new Error(lang==="en"?"Facebook is not ready, try again":"Facebook তৈরি নয়, আবার চেষ্টা করুন");
+  FB.login(async resp=>{
+   if(resp.authResponse&&resp.authResponse.accessToken){
+    try{await finishAuth(await api("/api/auth/facebook",{method:"POST",body:JSON.stringify({accessToken:resp.authResponse.accessToken})}))}
+    catch(err){toast(err.message)}}
+   else toast(lang==="en"?"Facebook login cancelled":"Facebook লগইন বাতিল হয়েছে");
+  },{scope:"public_profile,email"});
  }catch(err){toast(err.message)}}
 async function doAuth(e,mode,next){e.preventDefault();const f=new FormData(e.target);
  try{const r=await api("/api/login",{method:"POST",body:JSON.stringify({email:String(f.get("email")).trim().toLowerCase(),pass:String(f.get("pass"))})});
@@ -785,6 +806,7 @@ shell("profile",`<h1 style="margin:4px 0 6px">${lang==="en"?"Complete your addre
 <p class="loc" style="line-height:1.7">${lang==="en"?"Needed before posting or ordering, so people can reach you.":"পোস্ট বা অর্ডারের আগে লাগবে, যাতে মানুষ আপনার কাছে পৌঁছাতে পারে।"}</p>
 <form class="form" onsubmit="doCompleteProfile(event)">
 <div class="field"><label>${t("fullName")}</label><input name="name" required minlength="2" value="${esc(u.name==="Sohay User"?"":u.name||"")}"></div>
+<div class="field"><label>${t("mobile")}</label><input name="phone" required pattern="01[3-9][0-9]{8}" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" value="${esc(u.phone||"")}"></div>
 <div class="field"><label>${lang==="en"?"District *":"জেলা *"}</label><select name="district" required><option value="">${lang==="en"?"Select district":"জেলা বেছে নিন"}</option>${DISTRICTS.map(d=>`<option ${u.district===d?"selected":""}>${d}</option>`).join("")}</select></div>
 <div class="field"><label>${lang==="en"?"Thana / Upazila *":"থানা / উপজেলা *"}</label><input name="thana" required minlength="2" value="${esc(u.thana||"")}"></div>
 <div class="field"><label>${lang==="en"?"Area *":"এলাকা *"}</label><input name="area" required minlength="2" value="${esc(u.area||"")}"></div>
@@ -793,11 +815,24 @@ async function doCompleteProfile(e){e.preventDefault();const f=new FormData(e.ta
  try{const r=await api("/api/profile/complete",{method:"POST",body:JSON.stringify(Object.fromEntries(f))});
   ME=r.user;localStorage.setItem("sohay_user",JSON.stringify(ME));toast(t("done"));go(pendingNext&&pendingNext!=="#/profile"?pendingNext:"#/profile")}catch(err){toast(err.message)}}
 function forgot(){shell("profile",`<h1>${lang==="en"?"Forgot password?":"পাসওয়ার্ড ভুলে গেছেন?"}</h1>
-<p class="loc" style="line-height:1.7">${lang==="en"?"Enter your email, we will make a 6-digit code.":"ইমেইল দিন, ৬ সংখ্যার কোড তৈরি হবে।"}</p>
-<form class="form" onsubmit="doForgot(event)"><div class="field"><label>${t("email")}</label><input name="email" type="email" required></div>
-<button class="primary full">${lang==="en"?"Get code":"কোড নিন"}</button></form>`)}
-async function doForgot(e){e.preventDefault();const email=String(new FormData(e.target).get("email")).trim().toLowerCase();
- try{const r=await api("/api/forgot",{method:"POST",body:JSON.stringify({email})});pendingEmail=email;codePage("reset",r.message)}catch(err){toast(err.message)}}
+<p class="loc" style="line-height:1.7">${lang==="en"
+ ?"Email codes are not available yet, so the admin resets passwords after verifying you. Send a request below, or message support. If you joined with Google/Facebook, just use that button to log in."
+ :"ইমেইলে কোড পাঠানোর ব্যবস্থা এখনো নেই — অ্যাডমিন যাচাই করে পাসওয়ার্ড রিসেট করে দেবেন। নিচে অনুরোধ পাঠান, বা সাপোর্টে মেসেজ করুন। Google/Facebook দিয়ে অ্যাকাউন্ট খুলে থাকলে ওই বাটনেই লগইন করুন।"}</p>
+<form class="form" onsubmit="doForgot(event)">
+<div class="field"><label>${t("email")}</label><input name="email" type="email" required autocomplete="email"></div>
+<div class="field"><label>${lang==="en"?"Mobile number (for verification) *":"মোবাইল নম্বর (যাচাইয়ের জন্য) *"}</label><input name="phone" required pattern="01[3-9][0-9]{8}" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+<div class="field"><label>${lang==="en"?"Note (optional)":"কিছু বলতে চাইলে (ঐচ্ছিক)"}</label><input name="note" maxlength="300"></div>
+<button class="primary full">${lang==="en"?"Send reset request":"রিসেট অনুরোধ পাঠান"}</button>
+<p style="text-align:center;line-height:1.9"><a href="mailto:sahayapp.global@gmail.com" style="color:#0d9488;font-weight:900">sahayapp.global@gmail.com</a><br>
+<a href="#/login" style="color:#71918a">${t("login")}</a></p></form>`)}
+async function doForgot(e){e.preventDefault();const f=new FormData(e.target);
+ try{const r=await api("/api/forgot",{method:"POST",body:JSON.stringify({email:String(f.get("email")).trim().toLowerCase(),phone:String(f.get("phone")||"").replace(/[\s-]/g,""),note:String(f.get("note")||"").trim()})});
+  shell("profile",`<div style="text-align:center;padding:26px 0"><div style="font-size:52px">✅</div>
+  <h1 style="margin:10px 0">${lang==="en"?"Request sent":"অনুরোধ পাঠানো হয়েছে"}</h1>
+  <p class="loc" style="line-height:1.8">${esc(r.message||"")}</p>
+  <p class="loc" style="line-height:1.9">${lang==="en"?"Support:":"সাপোর্ট:"} <a href="mailto:sahayapp.global@gmail.com" style="color:#0d9488;font-weight:900">sahayapp.global@gmail.com</a></p>
+  <button class="primary" onclick="go('#/login')">${t("login")}</button></div>`);
+ }catch(err){toast(err.message)}}
 function resetPass(){const q=new URLSearchParams(location.hash.split("?")[1]||"");const token=q.get("token")||"";
 shell("profile",`<h1>নতুন পাসওয়ার্ড দিন</h1><form class="form" onsubmit="doReset(event,'${esc(token)}')"><div class="field"><label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input name="pass" type="password" minlength="6" required></div><button class="primary full">পাসওয়ার্ড বদলান</button></form>`)}
 async function doReset(e,token){e.preventDefault();const pass=new FormData(e.target).get("pass");try{await api("/api/reset",{method:"POST",body:JSON.stringify({token,pass})});toast("পাসওয়ার্ড বদলে গেছে, এখন লগইন করুন");go("#/login")}catch(err){toast(err.message)}}
@@ -1041,7 +1076,7 @@ function adminRow(l,extra=""){return `<div class="adminRow"><b>${esc(l.title)}</
 <button class="ghost small" onclick="adminToggle('${l.id}','featured')">${l.featured?t("unfeature"):t("feature")}</button>
 <button class="ghost small" onclick="adminToggle('${l.id}','demo')">${l.demo?t("unDemo"):t("makeDemo")}</button>
 <button class="danger small" onclick="adminDelete('${l.id}')">${ic("trash")} ${t("del")}</button></div></div>`}
-function secDesc(sec){const m={dashboard:tx("Visitors, totals and pending work at a glance.","ভিজিটর, মোট হিসাব আর অপেক্ষমাণ কাজ এক নজরে।"),users:tx("All users — blue tick, recharge, block, delete.","সব ইউজার — ব্লু টিক, রিচার্জ, ব্লক, মুছুন।"),posts:tx("All posts — edit, promote, feature, delete.","সব পোস্ট — এডিট, বিজ্ঞাপন, ফিচার্ড, মুছুন।"),ads:tx("Ad requests — approve or delete.","বিজ্ঞাপনের অনুরোধ — অনুমোদন দিন বা মুছুন।"),wallet:tx("Recharge requests — approve adds balance.","রিচার্জ অনুরোধ — অনুমোদন দিলে ব্যালেন্স যোগ হবে।"),reports:tx("Reported posts.","রিপোর্ট করা পোস্ট।"),businesses:tx("Businesses — followers by ID, blue tick, delete.","বিজনেস — আইডি দিয়ে ফলোয়ার, ব্লু টিক, মুছুন।"),blood:tx("Blood donors — approve, reject, delete.","রক্তদাতা — অনুমোদন, বাতিল, মুছুন।"),results:tx("Exam result links.","পরীক্ষার রেজাল্টের লিংক।"),courses:tx("Free course links.","ফ্রি কোর্সের লিংক।"),settings:tx("Broadcast, ad slots, reminder and codes.","ব্রডকাস্ট, বিজ্ঞাপনের জায়গা, রিমাইন্ডার ও কোড।")};return m[sec]||""}
+function secDesc(sec){const m={dashboard:tx("Visitors, totals and pending work at a glance.","ভিজিটর, মোট হিসাব আর অপেক্ষমাণ কাজ এক নজরে।"),users:tx("All users — blue tick, recharge, block, delete.","সব ইউজার — ব্লু টিক, রিচার্জ, ব্লক, মুছুন।"),posts:tx("All posts — edit, promote, feature, delete.","সব পোস্ট — এডিট, বিজ্ঞাপন, ফিচার্ড, মুছুন।"),ads:tx("Ad requests — approve or delete.","বিজ্ঞাপনের অনুরোধ — অনুমোদন দিন বা মুছুন।"),wallet:tx("Recharge requests — approve adds balance.","রিচার্জ অনুরোধ — অনুমোদন দিলে ব্যালেন্স যোগ হবে।"),reports:tx("Reported posts.","রিপোর্ট করা পোস্ট।"),businesses:tx("Businesses — followers by ID, blue tick, delete.","বিজনেস — আইডি দিয়ে ফলোয়ার, ব্লু টিক, মুছুন।"),blood:tx("Blood donors — approve, reject, delete.","রক্তদাতা — অনুমোদন, বাতিল, মুছুন।"),results:tx("Exam result links.","পরীক্ষার রেজাল্টের লিংক।"),courses:tx("Free course links.","ফ্রি কোর্সের লিংক।"),settings:tx("Broadcast, ad slots, reminder and reset requests.","ব্রডকাস্ট, বিজ্ঞাপনের জায়গা, রিমাইন্ডার ও রিসেট অনুরোধ।")};return m[sec]||""}
 function admin(){if(!isAdmin()){shell("profile",`<div class="empty"><span>${ic("shield")}</span>${t("onlyAdmin")} (${ADMIN_EMAIL})<br><br><button class="primary" onclick="go('#/login')">${t("login")}</button></div>`);return}
 const q=new URLSearchParams(location.hash.split("?")[1]||"");const sec=q.get("sec")||"dashboard";
 const ads=DB.adminAds||[],pendAds=ads.filter(a=>a.status==="pending");
@@ -1072,11 +1107,11 @@ else body=`<form class="form" onsubmit="adminBroadcast(event)"><b style="font-si
 <div class="secHead"><h2>📣 ${tx("Ad slots (paste code or link)","বিজ্ঞাপনের জায়গা (কোড বা লিংক বসান)")}</h2></div><div id="adSlotsAdmin"><div class="empty">…</div></div>
 <div class="adminRow"><b>🔔 ${tx("Daily reminder (10 AM & 7 PM)","প্রতিদিনের রিমাইন্ডার (সকাল ১০টা ও সন্ধ্যা ৭টা)")}</b><div class="loc">${tx("Phone push only to users who turned notifications on. Status:","শুধু যারা ফোনে নোটিফিকেশন চালু করেছে তাদের যাবে। অবস্থা:")} <b>${REMINDER_ON?"ON":"OFF"}</b></div><div class="row"><button class="${REMINDER_ON?"danger":"primary"} small" onclick="adminToggleReminder()">${REMINDER_ON?tx("Turn OFF","বন্ধ করুন"):tx("Turn ON","চালু করুন")}</button></div></div>
 <div class="adminRow"><b>${lang==="en"?"Post approval":"পোস্ট অ্যাপ্রুভাল"}</b><div class="loc">${lang==="en"?"Off for now — posts publish instantly (new app). Ad approval stays on.":"এখন বন্ধ — পোস্ট সরাসরি প্রকাশ হবে (নতুন অ্যাপ)। বিজ্ঞাপনের অ্যাপ্রুভাল চালু আছে।"}</div></div>
-<div class="secHead"><h2>${tx("Email codes (waiting)","ইমেইল কোড (অপেক্ষমাণ)")}</h2></div><div id="emailCodes"><div class="empty">…</div></div><div class="secHead"><h2>${t("resetReq")}</h2></div><div id="resetReqs"><div class="empty">…</div></div>`;
+<div class="secHead"><h2>${t("resetReq")}</h2></div><div id="resetReqs"><div class="empty">…</div></div>`;
 shell("profile",`<div class="adminHead"><div class="logoMark" style="width:56px;height:56px;border-radius:18px;margin-bottom:8px"><img src="logo-header.png?v=4" alt="Sohay"></div><h1 style="margin:0">${ic("shield")} ${t("admin")}</h1><div style="opacity:.92">Sohay Admin ${tick(1)} · ${ADMIN_EMAIL}</div>
 <div style="margin-top:8px"><button class="ghost small" onclick="go('#/profile')">${lang==="en"?"My personal profile":"আমার ব্যক্তিগত প্রোফাইল"}</button></div></div>
 <div class="secTabs">${tabs.map(x=>`<button class="secTab-${x[0]} ${sec===x[0]?"on":""}" onclick="go('#/admin?sec=${x[0]}')">${x[1]}</button>`).join("")}</div><div class="adminSec sec-${sec}"><div class="secBanner"><h2>${(tabs.find(x=>x[0]===sec)||tabs[0])[1]}</h2><p>${secDesc(sec)}</p></div>${body}</div>`);
-if(sec==="settings")setTimeout(()=>{loadResetReqs();loadEmailCodes();loadAdminAdSlots()},50);
+if(sec==="settings")setTimeout(()=>{loadResetReqs();loadAdminAdSlots()},50);
 if(sec==="dashboard")setTimeout(loadAdminAnalytics,50)}
 function adRow(a){return `<div class="adminRow"><b>${esc(a.title||"")}</b><div class="loc">${esc(a.name||"")} · ${esc(a.email||"")} · ${bn(a.hours)} ${t("hours")} · ৳${bn(a.price)} · ${a.payment_status==="paid_wallet"?(lang==="en"?"paid from wallet":"ওয়ালেট থেকে কাটা হয়েছে"):a.payment_status==="insufficient_balance"?(lang==="en"?"low balance":"ব্যালেন্স কম"):esc(a.payment_status||"")} · ${a.status==="approved"?t("active")+" · "+t("expires")+": "+new Date(a.expires_at).toLocaleString(lang==="en"?"en-GB":"bn-BD"):t("pending")}</div>
 <div class="row">${a.status!=="approved"?`<button class="primary small" onclick="adminAdApprove('${a.id}')">${ic("check")} ${t("approve")}</button>`:""}<button class="danger small" onclick="adminAdDelete('${a.id}')">${ic("trash")} ${t("del")}</button></div></div>`}
@@ -1144,8 +1179,6 @@ async function adminAdDelete(id){if(!confirm(t("confirmDelete")))return;try{awai
  DB.adminAds=(DB.adminAds||[]).filter(a=>a.id!==id);saveDB();render();toast(t("deleted"))}catch(e){toast(e.message)}}
 async function adminDeleteUser(id){if(!confirm(t("confirmDeleteUser")))return;try{await api("/api/admin/delete-user",{method:"POST",body:JSON.stringify({userId:id})});
  DB.users=DB.users.filter(u=>u.id!==id);DB.listings=DB.listings.filter(l=>l.seller!==id);saveDB();render();toast(t("deleted"))}catch(e){toast(e.message)}}
-async function loadEmailCodes(){const el=document.getElementById("emailCodes");if(!el)return;try{const rows=await api("/api/admin/email-codes");
-el.innerHTML=rows.length?rows.map(r=>`<div class="adminRow"><b style="font-size:22px;letter-spacing:4px">${esc(r.code_plain||"—")}</b><div class="loc">${esc(r.email)} · ${esc(r.purpose)} · expires ${new Date(r.expires_at).toLocaleTimeString()}</div></div>`).join(""):`<div class="empty">No waiting codes</div>`}catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 async function loadResetReqs(){const el=document.getElementById("resetReqs");if(!el)return;try{const rows=await api("/api/admin/reset-requests");
 el.innerHTML=rows.length?rows.map(r=>`<div class="adminRow"><b>${esc(r.name||"")} · ${esc(r.email)}</b><div class="loc">${esc(r.phone||"")} ${r.done?"· হয়ে গেছে":"· বাকি"}</div>${r.done?"":`<div class="row"><button class="ghost small" onclick="makeResetLink('${esc(r.email)}')">রিসেট লিংক বানান</button></div>`}</div>`).join(""):`<div class="empty"><span></span>কোনো অনুরোধ নেই</div>`}catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 async function makeResetLink(email){try{const r=await api("/api/admin/reset-token",{method:"POST",body:JSON.stringify({email})});

@@ -37,8 +37,13 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY,user_id TEXT,p256dh TEXT,auth TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS recharge_requests(id TEXT PRIMARY KEY,user_id TEXT,amount INTEGER,method TEXT,txn_id TEXT,note TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP,decided_at TEXT)",
  "CREATE INDEX IF NOT EXISTS idx_recharge_status ON recharge_requests(status,created_at)",
- "CREATE INDEX IF NOT EXISTS idx_recharge_user ON recharge_requests(user_id,created_at)"])
+ "CREATE INDEX IF NOT EXISTS idx_recharge_user ON recharge_requests(user_id,created_at)",
+ "CREATE TABLE IF NOT EXISTS reminder_log(slot TEXT PRIMARY KEY,sent_at INTEGER,subs INTEGER DEFAULT 0)"])
  try{await env.DB.prepare(q).run()}catch(e){}
+ try{const seeded=await env.DB.prepare("SELECT value FROM settings WHERE key='blood_seed_munshiganj_v1'").first();
+  if(!seeded){const BLOOD_SEED=[["seed-blood-munshiganj-01", "মোঃ নাঈম হোসেন", "O+", "গজারিয়া উপজেলা", "01405723306"], ["seed-blood-munshiganj-02", "শিমা আক্তার", "O+", "গজারিয়া উপজেলা", "01862583260"], ["seed-blood-munshiganj-03", "মোঃ শান্ত", "O+", "গজারিয়া উপজেলা", "01753339607"], ["seed-blood-munshiganj-04", "আরিয়ান ইসলাম", "B+", "মুন্সিগঞ্জ সদর", "01608111530"], ["seed-blood-munshiganj-05", "জাহিদুল হাছান জনি", "A+", "মুন্সিগঞ্জ সদর", "01954416545"], ["seed-blood-munshiganj-06", "সিফাত", "O+", "মুন্সিগঞ্জ সদর", "01806012928"], ["seed-blood-munshiganj-07", "মোহাম্মদ শামীম হোসেন", "A+", "মুন্সিগঞ্জ সদর", "01400259289"], ["seed-blood-munshiganj-08", "রিজু হাসান", "B+", "মুন্সিগঞ্জ সদর", "01339893904"], ["seed-blood-munshiganj-09", "প্রসন মান্না", "B+", "মুন্সিগঞ্জ সদর", "01738240889"], ["seed-blood-munshiganj-10", "মোঃ নূর হাসান", "O+", "মুন্সিগঞ্জ সদর", "01725276669"], ["seed-blood-munshiganj-11", "বেলায়েত হোসেন", "A+", "মুন্সিগঞ্জ সদর", "01819363964"], ["seed-blood-munshiganj-12", "কাউসার মাহমুদ", "AB+", "মুন্সিগঞ্জ সদর", "01988837253"], ["seed-blood-munshiganj-13", "মোহাম্মদ শামীম হোসেন", "A+", "মুন্সিগঞ্জ সদর", "01615036133"], ["seed-blood-munshiganj-14", "মোঃ মাউজুদুল ইসলাম", "A+", "সিরাজদিখান", "01740874450"], ["seed-blood-munshiganj-15", "মহাম্মদ আলী", "B+", "সিরাজদিখান", "01999474701"], ["seed-blood-munshiganj-16", "মোঃ শহিদুল ইসলাম", "B+", "সিরাজদিখান", "01724911946"], ["seed-blood-munshiganj-17", "জাকির", "A-", "সিরাজদিখান", "01876403405"], ["seed-blood-munshiganj-18", "মোঃ ফরহাদ আলী", "AB+", "সিরাজদিখান", "01756305799"], ["seed-blood-munshiganj-19", "রানা", "B-", "সিরাজদিখান", "01862926767"], ["seed-blood-munshiganj-20", "মোঃ ইব্রাহিম শেখ", "AB+", "টংগিবাড়ি", "01641831282"], ["seed-blood-munshiganj-21", "সুমন গরামি", "A+", "টংগিবাড়ি", "01955126880"], ["seed-blood-munshiganj-22", "ইয়াসিন আহমাদ", "O+", "টংগিবাড়ি", "01626923420"], ["seed-blood-munshiganj-23", "শাওয়ান", "A+", "টংগিবাড়ি", "01902510316"], ["seed-blood-munshiganj-24", "মোঃ রায়েন ভূঁইয়া", "O+", "লৌহজং", "01610286609"], ["seed-blood-munshiganj-25", "শামীম হোসেন", "A+", "লৌহজং", "01317511155"], ["seed-blood-munshiganj-26", "মোঃ আবু বকর মীর", "AB+", "লৌহজং", "01631367400"], ["seed-blood-munshiganj-27", "মোঃ নুরুজ্জামান গাজী", "O+", "লৌহজং", "01787785608"], ["seed-blood-munshiganj-28", "ফাহিম", "B-", "লৌহজং", "01956245862"], ["seed-blood-munshiganj-29", "রতন চন্দ্র মৃধা", "B+", "লৌহজং", "01742364605"], ["seed-blood-org-01", "বিক্রমপুর রক্তদান সংস্থা", "সংস্থা", "মুন্সিগঞ্জ", "01734-993033"], ["seed-blood-org-02", "টংগিবাড়ী ব্লাড ফাউন্ডেশন", "সংস্থা", "টংগিবাড়ী", "01957-562851"], ["seed-blood-org-03", "বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি — মুন্সিগঞ্জ ইউনিট", "সংস্থা", "মুন্সিগঞ্জ", "02-7612796"], ["seed-blood-org-04", "রক্তদাতাদের সন্ধানে বিক্রমপুর (RSB), শ্রীনগর", "সংস্থা", "শ্রীনগর", "+39 351 272 7554"]];
+   for(const r of BLOOD_SEED)await env.DB.prepare("INSERT OR IGNORE INTO blood_donors(id,user_id,name,blood,district,area,phone,last_donate,available,status) VALUES(?,NULL,?,?,?, ?,?,'',1,'approved')").bind(r[0],r[1],r[2],"মুন্সিগঞ্জ",r[3],r[4]).run();
+   await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('blood_seed_munshiganj_v1','33')").run()}}catch(e){}
  try{const{results}=await env.DB.prepare("SELECT id,email FROM users WHERE public_id IS NULL OR public_id=''").all();
   for(const u of results)await env.DB.prepare("UPDATE users SET public_id=?,verified=CASE WHEN email=? THEN 1 ELSE COALESCE(verified,0) END,balance=COALESCE(balance,0) WHERE id=?").bind(pubId(),(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase(),u.id).run()}catch(e){}}
 async function seedInfo(env){try{const c=await env.DB.prepare("SELECT COUNT(*) c FROM exam_results").first();
@@ -109,6 +114,23 @@ async function pushToUsers(env,userIds,payload){
  const subs=(await env.DB.prepare("SELECT * FROM push_subs WHERE user_id IN ("+marks+")").bind(...userIds).all()).results;
  let sent=0;for(const sub of subs){if(await sendPush(env,sub,payload))sent++}
  return{sent,failed:subs.length-sent,subs:subs.length}}
+// ---- Daily reminder push: 10:00 & 19:00 Asia/Dhaka (=04:00 & 13:00 UTC cron), push-subscribed users only ----
+const REMINDER={10:{title:"Sohay সহায়",body:"কিছু কিনতে বা বেচতে চান? সহায়ে পোস্ট করুন, নিজের এলাকার মানুষের কাছেই পৌঁছে যাবে।",url:"./#/post"},19:{title:"Sohay সহায়",body:"ঘরে পুরনো জিনিস পড়ে আছে? ব্যবহার না হলে সহায়ে পোস্ট করে বেচে দিন।",url:"./#/post"}};
+async function sendDailyReminder(env,scheduledTime){
+ await migrate(env);
+ const en=await env.DB.prepare("SELECT value FROM settings WHERE key='reminder_enabled'").first();
+ if(en&&en.value==="0")return{skipped:"disabled"};
+ const dhaka=new Date((scheduledTime||Date.now())+6*3600e3); // Asia/Dhaka = UTC+6, no DST
+ const hour=dhaka.getUTCHours();
+ if(hour!==10&&hour!==19)return{skipped:"off-slot",hour};
+ const slot=dhaka.toISOString().slice(0,10)+"-"+hour;
+ // atomic claim: same slot/day can never send twice, even if cron retries
+ const claim=await env.DB.prepare("INSERT OR IGNORE INTO reminder_log(slot,sent_at) VALUES(?,?)").bind(slot,Date.now()).run();
+ if(!claim||!claim.meta||claim.meta.changes!==1)return{skipped:"duplicate",slot};
+ const subs=(await env.DB.prepare("SELECT DISTINCT p.user_id FROM push_subs p JOIN users u ON u.id=p.user_id WHERE COALESCE(u.blocked,0)=0").all()).results;
+ const push=await pushToUsers(env,subs.map(r=>r.user_id),REMINDER[hour]);
+ await env.DB.prepare("UPDATE reminder_log SET subs=? WHERE slot=?").bind(push.subs||0,slot).run();
+ return{slot,...push}}
 async function adminId(env){const a=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind((env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase()).first();return a?a.id:null}
 const isAdmin=(u,env)=>u&&u.email.toLowerCase()===(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase();
 const POST_SUBCATS={product:["মোবাইল","ইলেকট্রনিক্স","ফ্যাশন","আসবাব","যানবাহন","বাসা ও জীবন","বাসা ভাড়া","সৌন্দর্য","খাবার","অন্যান্য"],service:["মেরামত","টিউশন","শিক্ষা","স্বাস্থ্য","সৌন্দর্য","পরিষ্কার","পরিবহন","ডিজাইন","ডেলিভারি","অন্যান্য"],job:["বিক্রয়","ডেলিভারি","শিক্ষা","স্বাস্থ্য","খাবার","পরিবহন","ডিজাইন","অফিস","অন্যান্য"],task:["মেরামত","পরিবহন","পরিষ্কার","ডেলিভারি","ডিজাইন","শিক্ষা","অন্যান্য"],business:["খাবার","ফ্যাশন","মোবাইল","ইলেকট্রনিক্স","সৌন্দর্য","স্বাস্থ্য","শিক্ষা","মেরামত","বাসা ও জীবন","অন্যান্য"]};
@@ -287,8 +309,9 @@ try{await migrate(env);
   if(String(body.newPass||"").length<6)return json({error:"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন"},400);
   const salt=id();await env.DB.prepare("UPDATE users SET pass_hash=?,salt=? WHERE id=?").bind(await hash(body.newPass,salt),salt,user.id).run();
   return json({ok:true})}
- if(path==="/api/settings/ads"&&req.method==="GET"){try{const r=await env.DB.prepare("SELECT value FROM settings WHERE key='adsterra_enabled'").first();
-  return json({adsterra:!r||r.value!=="0"})}catch(e){return json({adsterra:true})}}
+ if(path==="/api/settings/ads"&&req.method==="GET"){try{const rows=(await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('adsterra_enabled','reminder_enabled')").all()).results;
+  const m=Object.fromEntries(rows.map(r=>[r.key,r.value]));
+  return json({adsterra:m.adsterra_enabled!=="0",reminder:m.reminder_enabled!=="0"})}catch(e){return json({adsterra:true,reminder:true})}}
  if(path==="/api/me"){if(!user)return json({error:"login"},401);await ensureAdminThread(env,user.id);return json({user,admin:isAdmin(user,env)})}
  if(path==="/api/listings"&&req.method==="GET"){await seedDemo(env);
   if(url.searchParams.get("mine")){if(!user)return json({error:"login"},401);
@@ -499,7 +522,7 @@ try{await migrate(env);
  // Blood donors / exam results / free courses
  if(path==="/api/blood"&&req.method==="GET"){const bg=url.searchParams.get("blood")||"",dist=url.searchParams.get("district")||"",q=(url.searchParams.get("q")||"").toLowerCase();
   const{results}=await env.DB.prepare("SELECT id,name,blood,district,area,phone,last_donate,available,created_at FROM blood_donors WHERE status='approved' ORDER BY available DESC,created_at DESC LIMIT 500").all();
-  return json(results.filter(d=>(!bg||d.blood===bg)&&(!dist||d.district===dist)&&(!q||(d.name+" "+d.district+" "+d.area).toLowerCase().includes(q))))}
+  return json(results.filter(d=>(!bg||d.blood===bg)&&(!dist||d.district===dist)&&(!q||(d.name+" "+d.district+" "+d.area+" "+d.blood).toLowerCase().includes(q))))}
  if(path==="/api/blood"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
   const groups=["A+","A-","B+","B-","AB+","AB-","O+","O-"];const blood=String(body.blood||"").toUpperCase();
   const name=String(body.name||user.name||"").trim(),district=String(body.district||"").trim(),area=String(body.area||"").trim();
@@ -625,4 +648,5 @@ try{await migrate(env);
    await env.DB.prepare("UPDATE listings SET ad_until=0 WHERE id=? AND ad_until<=?").bind(a.listing_id,a.expires_at||0).run();
    return json({ok:true})}}
  return json({error:"not found"},404);
-}catch(e){return json({error:String(e.message||e)},500)}}};
+}catch(e){return json({error:String(e.message||e)},500)}},
+async scheduled(event,env,ctx){ctx.waitUntil(sendDailyReminder(env,event.scheduledTime).catch(()=>{}))}};

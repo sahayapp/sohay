@@ -34,7 +34,10 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "CREATE INDEX IF NOT EXISTS idx_analytics_visits_day ON analytics_visits(day)",
  "CREATE INDEX IF NOT EXISTS idx_analytics_visits_visitor ON analytics_visits(visitor_id)",
  "CREATE INDEX IF NOT EXISTS idx_analytics_presence_seen ON analytics_presence(last_seen)",
- "CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY,user_id TEXT,p256dh TEXT,auth TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)"])
+ "CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY,user_id TEXT,p256dh TEXT,auth TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
+ "CREATE TABLE IF NOT EXISTS recharge_requests(id TEXT PRIMARY KEY,user_id TEXT,amount INTEGER,method TEXT,txn_id TEXT,note TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP,decided_at TEXT)",
+ "CREATE INDEX IF NOT EXISTS idx_recharge_status ON recharge_requests(status,created_at)",
+ "CREATE INDEX IF NOT EXISTS idx_recharge_user ON recharge_requests(user_id,created_at)"])
  try{await env.DB.prepare(q).run()}catch(e){}
  try{const{results}=await env.DB.prepare("SELECT id,email FROM users WHERE public_id IS NULL OR public_id=''").all();
   for(const u of results)await env.DB.prepare("UPDATE users SET public_id=?,verified=CASE WHEN email=? THEN 1 ELSE COALESCE(verified,0) END,balance=COALESCE(balance,0) WHERE id=?").bind(pubId(),(env.ADMIN_EMAIL||"sahayapp.global@gmail.com").toLowerCase(),u.id).run()}catch(e){}}
@@ -352,6 +355,24 @@ try{await migrate(env);
   return json(ad,201)}
  if(path==="/api/ads/mine"&&req.method==="GET"){if(!user)return json({error:"login"},401);
   const{results}=await env.DB.prepare("SELECT a.*,l.title FROM ads a LEFT JOIN listings l ON l.id=a.listing_id WHERE a.user_id=? ORDER BY a.created_at DESC").bind(user.id).all();return json(results)}
+ // Wallet recharge request: user pays admin (bKash/Nagad/...) then requests; admin approves -> balance added
+ if(path==="/api/wallet/recharge-request"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
+  const amt=Math.floor(+body.amount||0);
+  if(!Number.isFinite(+body.amount)||amt<10||amt>100000)return json({error:"পরিমাণ ৳১০ থেকে ৳১,০০,০০০ এর মধ্যে দিন"},400);
+  const method=String(body.method||"").toLowerCase();
+  if(!["bkash","nagad","rocket","other"].includes(method))return json({error:"পেমেন্ট মাধ্যম বাছুন (bKash/Nagad/অন্যান্য)"},400);
+  const txn=String(body.txn_id||body.txnId||"").trim().slice(0,40);
+  const note=String(body.note||"").trim().slice(0,300);
+  if(txn){const dup=await env.DB.prepare("SELECT id FROM recharge_requests WHERE user_id=? AND txn_id=? AND status IN ('pending','approved')").bind(user.id,txn).first();
+   if(dup)return json({error:"এই ট্রানজেকশন নম্বর দিয়ে আগেই অনুরোধ করা হয়েছে"},409)}
+  const pend=await env.DB.prepare("SELECT COUNT(*) c FROM recharge_requests WHERE user_id=? AND status='pending'").bind(user.id).first();
+  if(pend&&pend.c>=5)return json({error:"আগের অনুরোধগুলো অনুমোদনের অপেক্ষায় আছে, একটু অপেক্ষা করুন"},429);
+  const r={id:id(),user_id:user.id,amount:amt,method,txn_id:txn,note,status:"pending"};
+  await env.DB.prepare("INSERT INTO recharge_requests(id,user_id,amount,method,txn_id,note,status) VALUES(?,?,?,?,?,?,?)").bind(r.id,r.user_id,r.amount,r.method,r.txn_id,r.note,r.status).run();
+  await notify(env,await adminId(env),"💰 রিচার্জ অনুরোধ: "+user.name+" ("+(user.public_id||"")+"), ৳"+amt+", "+method+(txn?", TrxID: "+txn:""));
+  return json(r,201)}
+ if(path==="/api/wallet/recharge-requests"&&req.method==="GET"){if(!user)return json({error:"login"},401);
+  const{results}=await env.DB.prepare("SELECT id,amount,method,txn_id,note,status,created_at,decided_at FROM recharge_requests WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();return json(results)}
  if(path==="/api/businesses"&&req.method==="GET"){await seedDemo(env);const{results}=await env.DB.prepare("SELECT b.*,(SELECT COUNT(*) FROM biz_follows f WHERE f.business_id=b.id) followers,(SELECT COALESCE(AVG(rating),0) FROM biz_reviews r WHERE r.business_id=b.id) rating,(SELECT COUNT(*) FROM biz_reviews r WHERE r.business_id=b.id) review_count,(SELECT COUNT(*) FROM listings l WHERE l.business_id=b.id AND COALESCE(l.status,'approved')='approved') post_count FROM businesses b WHERE COALESCE(b.status,'active')='active'").all();return json(results)}
  if(path.startsWith("/api/businesses/")&&req.method==="GET"){await seedDemo(env);const bid=path.split("/")[3];
   const b=await env.DB.prepare("SELECT b.*,(SELECT COUNT(*) FROM biz_follows f WHERE f.business_id=b.id) followers,(SELECT COALESCE(AVG(rating),0) FROM biz_reviews r WHERE r.business_id=b.id) rating,(SELECT COUNT(*) FROM biz_reviews r WHERE r.business_id=b.id) review_count FROM businesses b WHERE b.id=?").bind(bid).first();
@@ -524,14 +545,14 @@ try{await migrate(env);
    const push=await pushToUsers(env,users.map(u=>u.id),{title,body:text,url:link.startsWith("#")?"./"+link:link});
    return json({ok:true,users:users.length,push})}
   if(path==="/api/admin/stats"){const c=async q=>(await env.DB.prepare(q).first()).c;
-   return json({listings:await c("SELECT COUNT(*) c FROM listings"),users:await c("SELECT COUNT(*) c FROM users"),businesses:await c("SELECT COUNT(*) c FROM businesses"),reports:await c("SELECT COUNT(*) c FROM reports"),pending:await c("SELECT COUNT(*) c FROM listings WHERE status='pending'"),ads:await c("SELECT COUNT(*) c FROM ads WHERE status='pending'"),balance:await c("SELECT COALESCE(SUM(balance),0) c FROM users"),analytics:await analyticsStats(env)})}
+   return json({listings:await c("SELECT COUNT(*) c FROM listings"),users:await c("SELECT COUNT(*) c FROM users"),businesses:await c("SELECT COUNT(*) c FROM businesses"),reports:await c("SELECT COUNT(*) c FROM reports"),pending:await c("SELECT COUNT(*) c FROM listings WHERE status='pending'"),ads:await c("SELECT COUNT(*) c FROM ads WHERE status='pending'"),pendingRecharge:await c("SELECT COUNT(*) c FROM recharge_requests WHERE status='pending'"),balance:await c("SELECT COALESCE(SUM(balance),0) c FROM users"),analytics:await analyticsStats(env)})}
   if(path==="/api/admin/users"){const{results}=await env.DB.prepare("SELECT id,name,email,phone,address,district,thana,area,email_verified,profile_complete,blocked,public_id,balance,verified,created_at FROM users ORDER BY created_at DESC").all();return json(results)}
   if(path==="/api/admin/verify"&&req.method==="POST"){await env.DB.prepare("UPDATE users SET verified=? WHERE id=?").bind(body.verified?1:0,body.userId).run();
    await notify(env,body.userId,body.verified?"আপনার অ্যাকাউন্টে ব্লু টিক দেওয়া হয়েছে":"ব্লু টিক সরানো হয়েছে");return json({ok:true})}
   if(path==="/api/admin/recharge"&&req.method==="POST"){const amt=Math.floor(+body.amount||0);if(amt<=0)return json({error:"সঠিক পরিমাণ দিন"},400);
    const u=await env.DB.prepare("SELECT id,public_id,balance FROM users WHERE id=? OR UPPER(public_id)=UPPER(?)").bind(body.userId||"",String(body.publicId||body.userId||"").trim()).first();if(!u)return json({error:"User ID not found"},404);
    await env.DB.prepare("UPDATE users SET balance=COALESCE(balance,0)+? WHERE id=?").bind(amt,u.id).run();
-   await env.DB.prepare("INSERT INTO wallet_tx(id,user_id,amount,kind,note) VALUES(?,?,?,?,?)").bind(id(),u.id,amt,"recharge","admin");
+   await env.DB.prepare("INSERT INTO wallet_tx(id,user_id,amount,kind,note) VALUES(?,?,?,?,?)").bind(id(),u.id,amt,"recharge","admin").run();
    await notify(env,u.id,"আপনার ওয়ালেটে ৳"+amt+" রিচার্জ হয়েছে");return json({ok:true,public_id:u.public_id,balance:(u.balance||0)+amt})}
   if(path==="/api/admin/businesses"){const{results}=await env.DB.prepare("SELECT b.*,u.name owner_name,u.public_id owner_public_id FROM businesses b LEFT JOIN users u ON u.id=b.owner").all();return json(results)}
   if(path==="/api/admin/business-verify"&&req.method==="POST"){await env.DB.prepare("UPDATE businesses SET verified=? WHERE id=?").bind(body.verified?1:0,body.businessId).run();return json({ok:true})}
@@ -539,6 +560,21 @@ try{await migrate(env);
   if(path==="/api/admin/settings"&&req.method==="GET"){const{results}=await env.DB.prepare("SELECT * FROM settings WHERE key NOT IN ('vapid_private')").all();return json(results)}
   if(path==="/api/admin/settings"&&req.method==="POST"){await env.DB.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(body.key,String(body.value)).run();return json({ok:true})}
   if(path==="/api/admin/wallet"){const{results}=await env.DB.prepare("SELECT w.*,u.name,u.public_id FROM wallet_tx w LEFT JOIN users u ON u.id=w.user_id ORDER BY w.created_at DESC LIMIT 100").all();return json(results)}
+  if(path==="/api/admin/recharge-requests"){const{results}=await env.DB.prepare("SELECT r.*,u.name,u.public_id,u.phone,u.email,u.balance FROM recharge_requests r LEFT JOIN users u ON u.id=r.user_id ORDER BY (r.status='pending') DESC,r.created_at DESC LIMIT 200").all();return json(results)}
+  if((path==="/api/admin/recharge-approve"||path==="/api/admin/recharge-reject")&&req.method==="POST"){
+   const approve=path.endsWith("approve");
+   const r=await env.DB.prepare("SELECT * FROM recharge_requests WHERE id=?").bind(String(body.id||"")).first();
+   if(!r)return json({error:"অনুরোধ পাওয়া যায়নি"},404);
+   // atomic flip pending->decided: second approve/reject changes 0 rows, so balance can never be added twice
+   const upd=await env.DB.prepare("UPDATE recharge_requests SET status=?,decided_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'").bind(approve?"approved":"rejected",r.id).run();
+   if(!upd||!upd.meta||upd.meta.changes!==1)return json({error:"এই অনুরোধের সিদ্ধান্ত আগেই হয়ে গেছে ("+r.status+")"},409);
+   if(approve){await env.DB.prepare("UPDATE users SET balance=COALESCE(balance,0)+? WHERE id=?").bind(r.amount,r.user_id).run();
+    await env.DB.prepare("INSERT INTO wallet_tx(id,user_id,amount,kind,note) VALUES(?,?,?,?,?)").bind(id(),r.user_id,r.amount,"recharge_request",(r.method||"")+(r.txn_id?" "+r.txn_id:"")).run();
+    const u=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(r.user_id).first();
+    await notify(env,r.user_id,"✅ রিচার্জ অনুমোদন হয়েছে: ৳"+r.amount+" ওয়ালেটে যোগ হয়েছে। নতুন ব্যালেন্স ৳"+((u&&u.balance)||0));
+    return json({ok:true,status:"approved",balance:(u&&u.balance)||0})}
+   await notify(env,r.user_id,"রিচার্জ অনুরোধ (৳"+r.amount+") অনুমোদন হয়নি। টাকা পাঠিয়ে থাকলে অ্যাডমিনকে মেসেজ করুন।");
+   return json({ok:true,status:"rejected"})}
   if(path==="/api/admin/reports"){const{results}=await env.DB.prepare("SELECT * FROM reports ORDER BY created_at DESC").all();return json(results)}
   if(path==="/api/admin/email-codes"){const{results}=await env.DB.prepare("SELECT id,email,code_plain,purpose,expires_at,attempts,used,created_at FROM email_codes WHERE used=0 AND expires_at>? ORDER BY created_at DESC LIMIT 50").bind(Date.now()).all();return json(results)}
   if(path==="/api/admin/reset-requests"){const{results}=await env.DB.prepare("SELECT r.id,r.email,r.done,r.created_at,u.name,u.phone FROM reset_requests r LEFT JOIN users u ON u.id=r.user_id ORDER BY r.done,r.created_at DESC LIMIT 50").all();return json(results)}

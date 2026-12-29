@@ -50,3 +50,8 @@ CREATE INDEX IF NOT EXISTS idx_analytics_visits_day ON analytics_visits(day);
 CREATE INDEX IF NOT EXISTS idx_analytics_visits_visitor ON analytics_visits(visitor_id);
 CREATE INDEX IF NOT EXISTS idx_analytics_presence_seen ON analytics_presence(last_seen);
 CREATE TABLE IF NOT EXISTS push_subs(endpoint TEXT PRIMARY KEY,user_id TEXT,p256dh TEXT,auth TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+
+-- Wallet recharge requests: user pays admin (bKash/Nagad/other), submits request; admin approve adds balance (atomic pending flip prevents double approve).
+CREATE TABLE IF NOT EXISTS recharge_requests(id TEXT PRIMARY KEY,user_id TEXT,amount INTEGER,method TEXT,txn_id TEXT,note TEXT,status TEXT DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP,decided_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_recharge_status ON recharge_requests(status,created_at);
+CREATE INDEX IF NOT EXISTS idx_recharge_user ON recharge_requests(user_id,created_at);

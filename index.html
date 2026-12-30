@@ -483,10 +483,10 @@ function mountAdSlots(){document.querySelectorAll("[data-ad-slot]").forEach(el=>
  if(cfg.enabled===false||!code){el.style.display="none";return}
  try{const f=document.createElement("iframe");f.width=d.w;f.height=d.h;f.title="Advertisement";f.loading="lazy";f.setAttribute("scrolling","no");
  f.style.width=d.w+"px";f.style.height=d.h+"px";f.style.maxWidth="100%";
- f.setAttribute("sandbox","allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+ f.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");
  f.srcdoc=adSrcdoc(code,d.w,d.h);
  el.appendChild(f);
- setTimeout(()=>{try{const doc=f.contentDocument;const has=doc&&doc.querySelector("iframe,img,a,ins");if(!has&&el.isConnected)el.style.display="none"}catch(e){}},10000);
+ setTimeout(()=>{try{const doc=f.contentDocument;if(doc&&!doc.querySelector("iframe,img,a,ins")&&el.isConnected)el.style.display="none"}catch(e){}},10000);
  }catch(e){el.style.display="none"}})}
 const anId=()=>{try{return crypto.randomUUID().replaceAll("-","")}catch(e){return "v"+Date.now().toString(36)+Math.random().toString(36).slice(2,14)}};
 function analyticsIds(){let visitorId=localStorage.getItem("sohay_visitor_id");if(!visitorId){visitorId=anId();localStorage.setItem("sohay_visitor_id",visitorId)}

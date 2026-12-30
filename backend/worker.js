@@ -16,7 +16,13 @@ async function authUser(req,env){const a=req.headers.get("Authorization")||"";if
  return await env.DB.prepare("SELECT id,name,email,phone,address,district,thana,area,email_verified,profile_complete,blocked,public_id,balance,verified,avatar_key FROM users WHERE id=?").bind(payload.sub).first()}catch{return null}}
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const pubId=()=>"SH-"+Math.floor(100000+Math.random()*900000);
-let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
+// Schema version flag lives in settings: after the first full run, every cold
+// isolate does ONE settings lookup instead of ~87 migration queries.
+const SCHEMA_V="20261231a";
+let _mig=false;async function migrate(env){if(_mig)return;
+ try{const v=await env.DB.prepare("SELECT value FROM settings WHERE key='schema_v'").first();
+  if(v&&v.value===SCHEMA_V){_mig=true;return}}catch(e){}
+ _mig=true;
  for(const q of["ALTER TABLE listings ADD COLUMN status TEXT DEFAULT 'approved'","ALTER TABLE listings ADD COLUMN ad_until INTEGER DEFAULT 0",
  "ALTER TABLE listings ADD COLUMN business_id TEXT","ALTER TABLE users ADD COLUMN public_id TEXT","ALTER TABLE users ADD COLUMN balance INTEGER DEFAULT 0",
  "ALTER TABLE users ADD COLUMN verified INTEGER DEFAULT 0","ALTER TABLE users ADD COLUMN address TEXT","ALTER TABLE notifs ADD COLUMN is_read INTEGER DEFAULT 0",
@@ -51,7 +57,8 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
  "ALTER TABLE users ADD COLUMN auth_provider TEXT","ALTER TABLE users ADD COLUMN provider_id TEXT",
  "CREATE TABLE IF NOT EXISTS password_resets(id TEXT PRIMARY KEY,user_id TEXT,token_hash TEXT,expires_at INTEGER,used INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS reset_requests(id TEXT PRIMARY KEY,user_id TEXT,email TEXT,phone TEXT,note TEXT,done INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
- "ALTER TABLE reset_requests ADD COLUMN phone TEXT","ALTER TABLE reset_requests ADD COLUMN note TEXT","ALTER TABLE users ADD COLUMN avatar_key TEXT","CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)"])
+ "ALTER TABLE reset_requests ADD COLUMN phone TEXT","ALTER TABLE reset_requests ADD COLUMN note TEXT","ALTER TABLE users ADD COLUMN avatar_key TEXT","CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)",
+ "CREATE TABLE IF NOT EXISTS rate_limits(bucket TEXT PRIMARY KEY,count INTEGER DEFAULT 0,window_start INTEGER DEFAULT 0)"])
  try{await env.DB.prepare(q).run()}catch(e){}
  try{const seeded=await env.DB.prepare("SELECT value FROM settings WHERE key='blood_seed_munshiganj_v1'").first();
   if(!seeded){const BLOOD_SEED=[["seed-blood-munshiganj-01", "মোঃ নাঈম হোসেন", "O+", "গজারিয়া উপজেলা", "01405723306"], ["seed-blood-munshiganj-02", "শিমা আক্তার", "O+", "গজারিয়া উপজেলা", "01862583260"], ["seed-blood-munshiganj-03", "মোঃ শান্ত", "O+", "গজারিয়া উপজেলা", "01753339607"], ["seed-blood-munshiganj-04", "আরিয়ান ইসলাম", "B+", "মুন্সিগঞ্জ সদর", "01608111530"], ["seed-blood-munshiganj-05", "জাহিদুল হাছান জনি", "A+", "মুন্সিগঞ্জ সদর", "01954416545"], ["seed-blood-munshiganj-06", "সিফাত", "O+", "মুন্সিগঞ্জ সদর", "01806012928"], ["seed-blood-munshiganj-07", "মোহাম্মদ শামীম হোসেন", "A+", "মুন্সিগঞ্জ সদর", "01400259289"], ["seed-blood-munshiganj-08", "রিজু হাসান", "B+", "মুন্সিগঞ্জ সদর", "01339893904"], ["seed-blood-munshiganj-09", "প্রসন মান্না", "B+", "মুন্সিগঞ্জ সদর", "01738240889"], ["seed-blood-munshiganj-10", "মোঃ নূর হাসান", "O+", "মুন্সিগঞ্জ সদর", "01725276669"], ["seed-blood-munshiganj-11", "বেলায়েত হোসেন", "A+", "মুন্সিগঞ্জ সদর", "01819363964"], ["seed-blood-munshiganj-12", "কাউসার মাহমুদ", "AB+", "মুন্সিগঞ্জ সদর", "01988837253"], ["seed-blood-munshiganj-13", "মোহাম্মদ শামীম হোসেন", "A+", "মুন্সিগঞ্জ সদর", "01615036133"], ["seed-blood-munshiganj-14", "মোঃ মাউজুদুল ইসলাম", "A+", "সিরাজদিখান", "01740874450"], ["seed-blood-munshiganj-15", "মহাম্মদ আলী", "B+", "সিরাজদিখান", "01999474701"], ["seed-blood-munshiganj-16", "মোঃ শহিদুল ইসলাম", "B+", "সিরাজদিখান", "01724911946"], ["seed-blood-munshiganj-17", "জাকির", "A-", "সিরাজদিখান", "01876403405"], ["seed-blood-munshiganj-18", "মোঃ ফরহাদ আলী", "AB+", "সিরাজদিখান", "01756305799"], ["seed-blood-munshiganj-19", "রানা", "B-", "সিরাজদিখান", "01862926767"], ["seed-blood-munshiganj-20", "মোঃ ইব্রাহিম শেখ", "AB+", "টংগিবাড়ি", "01641831282"], ["seed-blood-munshiganj-21", "সুমন গরামি", "A+", "টংগিবাড়ি", "01955126880"], ["seed-blood-munshiganj-22", "ইয়াসিন আহমাদ", "O+", "টংগিবাড়ি", "01626923420"], ["seed-blood-munshiganj-23", "শাওয়ান", "A+", "টংগিবাড়ি", "01902510316"], ["seed-blood-munshiganj-24", "মোঃ রায়েন ভূঁইয়া", "O+", "লৌহজং", "01610286609"], ["seed-blood-munshiganj-25", "শামীম হোসেন", "A+", "লৌহজং", "01317511155"], ["seed-blood-munshiganj-26", "মোঃ আবু বকর মীর", "AB+", "লৌহজং", "01631367400"], ["seed-blood-munshiganj-27", "মোঃ নুরুজ্জামান গাজী", "O+", "লৌহজং", "01787785608"], ["seed-blood-munshiganj-28", "ফাহিম", "B-", "লৌহজং", "01956245862"], ["seed-blood-munshiganj-29", "রতন চন্দ্র মৃধা", "B+", "লৌহজং", "01742364605"], ["seed-blood-org-01", "বিক্রমপুর রক্তদান সংস্থা", "সংস্থা", "মুন্সিগঞ্জ", "01734-993033"], ["seed-blood-org-02", "টংগিবাড়ী ব্লাড ফাউন্ডেশন", "সংস্থা", "টংগিবাড়ী", "01957-562851"], ["seed-blood-org-03", "বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি — মুন্সিগঞ্জ ইউনিট", "সংস্থা", "মুন্সিগঞ্জ", "02-7612796"], ["seed-blood-org-04", "রক্তদাতাদের সন্ধানে বিক্রমপুর (RSB), শ্রীনগর", "সংস্থা", "শ্রীনগর", "+39 351 272 7554"]];
@@ -71,7 +78,21 @@ let _mig=false;async function migrate(env){if(_mig)return;_mig=true;
     for(const m of ms)if(m&&!m.id){m.id=id();ch=true}
     if(ch)await env.DB.prepare("UPDATE messages SET msgs=? WHERE id=?").bind(JSON.stringify(ms),r.id).run()}
    await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('chat_msg_ids_v1','1')").run()}}catch(e){}
- try{await ensureBizPublicIds(env)}catch(e){}}
+ try{await ensureBizPublicIds(env)}catch(e){}
+ // One-time cleanup (2026-12-31, FAHIM approved): remove leftover TEST posts.
+ try{for(const q of["DELETE FROM ads WHERE listing_id IN (SELECT id FROM listings WHERE title LIKE 'TEST%delete me%')",
+  "DELETE FROM saved WHERE listing_id IN (SELECT id FROM listings WHERE title LIKE 'TEST%delete me%')",
+  "DELETE FROM reports WHERE listing IN (SELECT id FROM listings WHERE title LIKE 'TEST%delete me%')",
+  "DELETE FROM listings WHERE title LIKE 'TEST%delete me%'"])
+  try{await env.DB.prepare(q).run()}catch(e){}}catch(e){}
+ try{await env.DB.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('schema_v',?)").bind(SCHEMA_V).run()}catch(e){}}
+// Fixed-window rate limit in D1. Fail-open: a limiter error never breaks the app.
+async function rateOk(env,bucket,limit,windowMs){try{const now=Date.now(),cut=now-windowMs;
+ const r=await env.DB.prepare("INSERT INTO rate_limits(bucket,count,window_start) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=CASE WHEN window_start<? THEN 1 ELSE count+1 END,window_start=CASE WHEN window_start<? THEN ? ELSE window_start END RETURNING count").bind(bucket,now,cut,cut,now).first();
+ if(Math.random()<0.01)env.DB.prepare("DELETE FROM rate_limits WHERE window_start<?").bind(now-864e5).run().catch(()=>{});
+ return !r||r.count<=limit}catch(e){return true}}
+const clientIp=req=>req.headers.get("CF-Connecting-IP")||"unknown";
+const tooMany=()=>json({error:"অনেকবার চেষ্টা হয়েছে — একটু পরে আবার চেষ্টা করুন।",code:"RATE_LIMITED"},429);
 async function seedInfo(env){try{const c=await env.DB.prepare("SELECT COUNT(*) c FROM exam_results").first();
  if(!c.c)for(const a of [["SSC / HSC / JSC Result","All Education Boards","","https://eboardresults.com","রোল ও রেজিস্ট্রেশন নম্বর দিয়ে বোর্ড পরীক্ষার রেজাল্ট দেখুন।"],
  ["Education Board Results (Official)","Ministry of Education","","https://educationboardresults.gov.bd","সরকারি ওয়েবসাইটে বোর্ড পরীক্ষার রেজাল্ট।"],
@@ -319,7 +340,7 @@ const DEMO_BIZ=[
 ["b1","Sohay Electronics","ইলেকট্রনিক্স","ঢাকা","মোবাইল, টিভি, ফ্রিজ — কিস্তিতে পাওয়া যায়।","01711000011","sahayapp.global@gmail.com","মিরপুর ১০, ঢাকা","🔌","demo1"],
 ["b2","Fresh Mart","খাবার","চট্টগ্রাম","প্রতিদিনের বাজার, হোম ডেলিভারি।","01711000012","fresh@demo.bd","আগ্রাবাদ, চট্টগ্রাম","🥬","demo2"],
 ["b3","Shiksha Academy","শিক্ষা","ঢাকা","SSC-HSC কোচিং, অভিজ্ঞ শিক্ষক।","01711000013","shiksha@demo.bd","উত্তরা, ঢাকা","🎓","demo2"]];
-async function seedDemo(env){
+let _seeded=false;async function seedDemo(env){if(_seeded)return;_seeded=true;
  const c=await env.DB.prepare("SELECT COUNT(*) c FROM listings").first();
  if(!c.c)for(const a of DEMO_LISTINGS)await env.DB.prepare("INSERT OR IGNORE INTO listings(id,type,cat,title,price,unit,loc,desc,seller,phone,emoji,demo,featured) VALUES(?,?,?,?,?,?,?,?,?,?,?,1,?)").bind(...a).run();
  const b=await env.DB.prepare("SELECT COUNT(*) c FROM businesses").first();
@@ -333,6 +354,7 @@ try{await migrate(env);
   const r=await recordAnalytics(env,body,user);if(!r)return json({error:"visitorId/sessionId required"},400);return json(r)}
  // Instant registration: email + password (+ mobile; name/address in full mode). No email code.
  if((path==="/api/register"||path==="/api/register/start")&&req.method==="POST"){
+  if(!await rateOk(env,"reg:ip:"+clientIp(req),20,3600e3))return tooMany();
   const mode=body.mode==="quick"?"quick":"full";
   const name=String(body.name||"").trim(),district=String(body.district||"").trim(),thana=String(body.thana||"").trim(),area=String(body.area||"").trim();
   const email=String(body.email||"").trim().toLowerCase(),phone=String(body.phone||"").replace(/[\s-]/g,""),pass=String(body.pass||"");
@@ -356,6 +378,7 @@ try{await migrate(env);
  if(path.startsWith("/api/register/")&&req.method==="POST")return json({error:"কোড লাগবে না — ইমেইল ও পাসওয়ার্ড দিলেই অ্যাকাউন্ট তৈরি হয়",code:"NO_CODE_NEEDED"},410);
  // Google login: verify the ID token with Google (signature/expiry), then check audience/issuer/email.
  if(path==="/api/auth/google"&&req.method==="POST"){
+  if(!await rateOk(env,"login:ip:"+clientIp(req),60,900e3))return tooMany();
   const clientId=googleClientId(env);
   if(!clientId)return json({error:"Google লগইন এখনো চালু হয়নি",code:"GOOGLE_NOT_CONFIGURED"},503);
   const credential=String(body.credential||body.id_token||body.idToken||"");
@@ -365,7 +388,9 @@ try{await migrate(env);
   if(!info||info.aud!==clientId||!["accounts.google.com","https://accounts.google.com"].includes(info.iss)||+info.exp*1000<Date.now()||!info.sub||!info.email||!(info.email_verified===true||info.email_verified==="true"))
    return json({error:"Google লগইন যাচাই হয়নি, আবার চেষ্টা করুন"},401);
   return socialLogin(env,{provider:"google",providerId:info.sub,email:info.email,name:info.name})}
- if(path==="/api/login"&&req.method==="POST"){const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(String(body.email).toLowerCase()).first();
+ if(path==="/api/login"&&req.method==="POST"){
+  if(!await rateOk(env,"login:ip:"+clientIp(req),60,900e3)||!await rateOk(env,"login:email:"+String(body.email||"").trim().toLowerCase(),10,900e3))return tooMany();
+  const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(String(body.email).toLowerCase()).first();
   if(!u||u.pass_hash!==await hash(body.pass,u.salt))return json({error:"ইমেইল বা পাসওয়ার্ড মেলেনি"},401);
   if(u.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
   await ensureAdminThread(env,u.id);
@@ -386,6 +411,7 @@ try{await migrate(env);
  // Forgot password: no email sender, so no codes. Creates an admin/support reset request;
  // admin verifies identity (phone/support chat) and issues a one-time reset link from the panel.
  if(path==="/api/forgot"&&req.method==="POST"){
+  if(!await rateOk(env,"forgot:ip:"+clientIp(req),30,3600e3)||!await rateOk(env,"forgot:email:"+String(body.email||"").trim().toLowerCase(),5,3600e3))return tooMany();
   const email=String(body.email||"").trim().toLowerCase(),phone=String(body.phone||"").replace(/[\s-]/g,""),note=String(body.note||"").trim().slice(0,300);
   const u=email?await env.DB.prepare("SELECT id,name,public_id FROM users WHERE email=?").bind(email).first():null;
   if(u){
@@ -435,7 +461,8 @@ try{await migrate(env);
   if(url.searchParams.get("all")){if(!isAdmin(user,env))return json({error:"admin only"},403);
    const{results}=await env.DB.prepare("SELECT l.*,u.name seller_name,u.verified seller_verified,u.public_id seller_public_id,u.avatar_key seller_avatar_key,b.name business_name,b.verified business_verified,b.public_id business_public_id,b.logo_key business_logo_key FROM listings l LEFT JOIN users u ON u.id=l.seller LEFT JOIN businesses b ON b.id=l.business_id ORDER BY (l.status='pending') DESC,created_at DESC LIMIT 300").all();return json(results)}
   const{results}=await env.DB.prepare("SELECT l.*,u.name seller_name,u.verified seller_verified,u.public_id seller_public_id,u.avatar_key seller_avatar_key,b.name business_name,b.verified business_verified,b.public_id business_public_id,b.logo_key business_logo_key FROM listings l LEFT JOIN users u ON u.id=l.seller LEFT JOIN businesses b ON b.id=l.business_id WHERE COALESCE(l.status,'approved')='approved' ORDER BY (COALESCE(l.stock_status,'available')<>'available') ASC,(l.ad_until>?) DESC,l.featured DESC,l.created_at DESC LIMIT 200").bind(Date.now()).all();return json(results)}
- if(path==="/api/listings"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(!profileDone(user))return json({error:"পোস্ট করতে আগে নাম ও ঠিকানা (জেলা, থানা, এলাকা) সম্পূর্ণ করুন",code:"PROFILE_INCOMPLETE"},403);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
+ if(path==="/api/listings"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  if(!isAdmin(user,env)&&!await rateOk(env,"post:user:"+user.id,20,3600e3))return tooMany();if(!profileDone(user))return json({error:"পোস্ট করতে আগে নাম ও ঠিকানা (জেলা, থানা, এলাকা) সম্পূর্ণ করুন",code:"PROFILE_INCOMPLETE"},403);if(user.blocked)return json({error:"অ্যাকাউন্ট ব্লক"},403);
   if(!validPostCat(body.type,body.cat))return json({error:"ক্যাটাগরি ও সাব-ক্যাটাগরি বাছুন"},400);
   const status="approved";let bizId=body.business_id||"";
   if(bizId){const b=await env.DB.prepare("SELECT id FROM businesses WHERE id=? AND owner=?").bind(bizId,user.id).first();if(!b)bizId=""}
@@ -670,6 +697,7 @@ try{await migrate(env);
   const merged=mergeThreadRows(rows.map(r=>r.id===th.id?th:r),user.id,await adminId(env))[0];
   return json({...merged,msgs:JSON.stringify(merged.msgs)})}
  if(path==="/api/messages"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  if(!isAdmin(user,env)&&!await rateOk(env,"msg:user:"+user.id,120,600e3))return tooMany();
   const text=String(body.text||"").trim().slice(0,2000),imageKey=String(body.image_key||"").trim(),videoKey=String(body.video_key||"").trim(),replyToId=String(body.reply_to_id||"").trim().slice(0,80);
   if(!text&&!imageKey&&!videoKey)return json({error:"মেসেজ লিখুন"},400);
   if(imageKey&&!/^[A-Za-z0-9._-]+$/.test(imageKey))return json({error:"ছবি ঠিক নেই"},400);

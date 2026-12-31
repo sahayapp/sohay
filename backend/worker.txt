@@ -18,7 +18,7 @@ async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncod
 const pubId=()=>"SH-"+Math.floor(100000+Math.random()*900000);
 // Schema version flag lives in settings: after the first full run, every cold
 // isolate does ONE settings lookup instead of ~87 migration queries.
-const SCHEMA_V="20261231a";
+const SCHEMA_V="20261231b";
 let _mig=false;async function migrate(env){if(_mig)return;
  try{const v=await env.DB.prepare("SELECT value FROM settings WHERE key='schema_v'").first();
   if(v&&v.value===SCHEMA_V){_mig=true;return}}catch(e){}
@@ -58,7 +58,11 @@ let _mig=false;async function migrate(env){if(_mig)return;
  "CREATE TABLE IF NOT EXISTS password_resets(id TEXT PRIMARY KEY,user_id TEXT,token_hash TEXT,expires_at INTEGER,used INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "CREATE TABLE IF NOT EXISTS reset_requests(id TEXT PRIMARY KEY,user_id TEXT,email TEXT,phone TEXT,note TEXT,done INTEGER DEFAULT 0,created_at TEXT DEFAULT CURRENT_TIMESTAMP)",
  "ALTER TABLE reset_requests ADD COLUMN phone TEXT","ALTER TABLE reset_requests ADD COLUMN note TEXT","ALTER TABLE users ADD COLUMN avatar_key TEXT","CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email)",
- "CREATE TABLE IF NOT EXISTS rate_limits(bucket TEXT PRIMARY KEY,count INTEGER DEFAULT 0,window_start INTEGER DEFAULT 0)"])
+ "CREATE TABLE IF NOT EXISTS rate_limits(bucket TEXT PRIMARY KEY,count INTEGER DEFAULT 0,window_start INTEGER DEFAULT 0)",
+ "ALTER TABLE reports ADD COLUMN reason TEXT","ALTER TABLE reports ADD COLUMN reported_user TEXT",
+ "CREATE TABLE IF NOT EXISTS chat_blocks(blocker TEXT,blocked TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(blocker,blocked))",
+ "DELETE FROM reports WHERE rowid NOT IN (SELECT MIN(rowid) FROM reports GROUP BY listing,by_user)",
+ "CREATE UNIQUE INDEX IF NOT EXISTS idx_reports_dedup ON reports(listing,by_user)"])
  try{await env.DB.prepare(q).run()}catch(e){}
  try{const seeded=await env.DB.prepare("SELECT value FROM settings WHERE key='blood_seed_munshiganj_v1'").first();
   if(!seeded){const BLOOD_SEED=[["seed-blood-munshiganj-01", "মোঃ নাঈম হোসেন", "O+", "গজারিয়া উপজেলা", "01405723306"], ["seed-blood-munshiganj-02", "শিমা আক্তার", "O+", "গজারিয়া উপজেলা", "01862583260"], ["seed-blood-munshiganj-03", "মোঃ শান্ত", "O+", "গজারিয়া উপজেলা", "01753339607"], ["seed-blood-munshiganj-04", "আরিয়ান ইসলাম", "B+", "মুন্সিগঞ্জ সদর", "01608111530"], ["seed-blood-munshiganj-05", "জাহিদুল হাছান জনি", "A+", "মুন্সিগঞ্জ সদর", "01954416545"], ["seed-blood-munshiganj-06", "সিফাত", "O+", "মুন্সিগঞ্জ সদর", "01806012928"], ["seed-blood-munshiganj-07", "মোহাম্মদ শামীম হোসেন", "A+", "মুন্সিগঞ্জ সদর", "01400259289"], ["seed-blood-munshiganj-08", "রিজু হাসান", "B+", "মুন্সিগঞ্জ সদর", "01339893904"], ["seed-blood-munshiganj-09", "প্রসন মান্না", "B+", "মুন্সিগঞ্জ সদর", "01738240889"], ["seed-blood-munshiganj-10", "মোঃ নূর হাসান", "O+", "মুন্সিগঞ্জ সদর", "01725276669"], ["seed-blood-munshiganj-11", "বেলায়েত হোসেন", "A+", "মুন্সিগঞ্জ সদর", "01819363964"], ["seed-blood-munshiganj-12", "কাউসার মাহমুদ", "AB+", "মুন্সিগঞ্জ সদর", "01988837253"], ["seed-blood-munshiganj-13", "মোহাম্মদ শামীম হোসেন", "A+", "মুন্সিগঞ্জ সদর", "01615036133"], ["seed-blood-munshiganj-14", "মোঃ মাউজুদুল ইসলাম", "A+", "সিরাজদিখান", "01740874450"], ["seed-blood-munshiganj-15", "মহাম্মদ আলী", "B+", "সিরাজদিখান", "01999474701"], ["seed-blood-munshiganj-16", "মোঃ শহিদুল ইসলাম", "B+", "সিরাজদিখান", "01724911946"], ["seed-blood-munshiganj-17", "জাকির", "A-", "সিরাজদিখান", "01876403405"], ["seed-blood-munshiganj-18", "মোঃ ফরহাদ আলী", "AB+", "সিরাজদিখান", "01756305799"], ["seed-blood-munshiganj-19", "রানা", "B-", "সিরাজদিখান", "01862926767"], ["seed-blood-munshiganj-20", "মোঃ ইব্রাহিম শেখ", "AB+", "টংগিবাড়ি", "01641831282"], ["seed-blood-munshiganj-21", "সুমন গরামি", "A+", "টংগিবাড়ি", "01955126880"], ["seed-blood-munshiganj-22", "ইয়াসিন আহমাদ", "O+", "টংগিবাড়ি", "01626923420"], ["seed-blood-munshiganj-23", "শাওয়ান", "A+", "টংগিবাড়ি", "01902510316"], ["seed-blood-munshiganj-24", "মোঃ রায়েন ভূঁইয়া", "O+", "লৌহজং", "01610286609"], ["seed-blood-munshiganj-25", "শামীম হোসেন", "A+", "লৌহজং", "01317511155"], ["seed-blood-munshiganj-26", "মোঃ আবু বকর মীর", "AB+", "লৌহজং", "01631367400"], ["seed-blood-munshiganj-27", "মোঃ নুরুজ্জামান গাজী", "O+", "লৌহজং", "01787785608"], ["seed-blood-munshiganj-28", "ফাহিম", "B-", "লৌহজং", "01956245862"], ["seed-blood-munshiganj-29", "রতন চন্দ্র মৃধা", "B+", "লৌহজং", "01742364605"], ["seed-blood-org-01", "বিক্রমপুর রক্তদান সংস্থা", "সংস্থা", "মুন্সিগঞ্জ", "01734-993033"], ["seed-blood-org-02", "টংগিবাড়ী ব্লাড ফাউন্ডেশন", "সংস্থা", "টংগিবাড়ী", "01957-562851"], ["seed-blood-org-03", "বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি — মুন্সিগঞ্জ ইউনিট", "সংস্থা", "মুন্সিগঞ্জ", "02-7612796"], ["seed-blood-org-04", "রক্তদাতাদের সন্ধানে বিক্রমপুর (RSB), শ্রীনগর", "সংস্থা", "শ্রীনগর", "+39 351 272 7554"]];
@@ -93,6 +97,17 @@ async function rateOk(env,bucket,limit,windowMs){try{const now=Date.now(),cut=no
  return !r||r.count<=limit}catch(e){return true}}
 const clientIp=req=>req.headers.get("CF-Connecting-IP")||"unknown";
 const tooMany=()=>json({error:"অনেকবার চেষ্টা হয়েছে — একটু পরে আবার চেষ্টা করুন।",code:"RATE_LIMITED"},429);
+function listingError(b){const title=String(b.title||"").trim(),desc=String(b.desc||""),loc=String(b.loc||"").trim(),unit=String(b.unit||"").trim();
+ if(title.length<3||title.length>120)return "শিরোনাম ৩ থেকে ১২০ অক্ষরের মধ্যে দিন";
+ const price=Number(b.price);if(!Number.isFinite(price)||price<0||price>10000000)return "সঠিক দাম দিন (০ থেকে ১ কোটি টাকার মধ্যে)";
+ if(desc.length>3000)return "বিবরণ সর্বোচ্চ ৩০০০ অক্ষর হতে পারবে";
+ if(loc.length>120)return "এলাকার নাম বেশি লম্বা হয়ে গেছে";
+ if(unit.length>30)return "একক বেশি লম্বা হয়ে গেছে";return ""}
+async function isBlockedPair(env,a,b){if(!a||!b||a===b)return false;
+ try{return !!(await env.DB.prepare("SELECT 1 x FROM chat_blocks WHERE (blocker=? AND blocked=?) OR (blocker=? AND blocked=?)").bind(a,b,b,a).first())}catch(e){return false}}
+async function deductWallet(env,userId,amount,note){const r=await env.DB.prepare("UPDATE users SET balance=COALESCE(balance,0)-? WHERE id=? AND COALESCE(balance,0)>=? RETURNING balance").bind(amount,userId,amount).first();
+ if(!r)return null;
+ await env.DB.prepare("INSERT INTO wallet_tx(id,user_id,amount,kind,note) VALUES(?,?,?,?,?)").bind(id(),userId,-amount,"ad",String(note||"").slice(0,200)).run();return r.balance}
 async function seedInfo(env){try{const c=await env.DB.prepare("SELECT COUNT(*) c FROM exam_results").first();
  if(!c.c)for(const a of [["SSC / HSC / JSC Result","All Education Boards","","https://eboardresults.com","রোল ও রেজিস্ট্রেশন নম্বর দিয়ে বোর্ড পরীক্ষার রেজাল্ট দেখুন।"],
  ["Education Board Results (Official)","Ministry of Education","","https://educationboardresults.gov.bd","সরকারি ওয়েবসাইটে বোর্ড পরীক্ষার রেজাল্ট।"],
@@ -467,6 +482,8 @@ try{await migrate(env);
   const status="approved";let bizId=body.business_id||"";
   if(bizId){const b=await env.DB.prepare("SELECT id FROM businesses WHERE id=? AND owner=?").bind(bizId,user.id).first();if(!b)bizId=""}
   if(body.type==="business"&&!bizId)return json({error:"বিজনেস পোস্টের জন্য আপনার বিজনেস বাছুন"},400);
+  const lErr=listingError(body);if(lErr)return json({error:lErr},400);
+  body.title=String(body.title).trim();body.price=Math.round(Number(body.price));body.desc=String(body.desc||"");body.loc=String(body.loc||"").trim();body.unit=String(body.unit||"").trim();
   const dErr=deliveryError(body);if(dErr)return json({error:dErr},400);
   const stk=normStock(body),dlv=normDelivery(body);
   const contactPhone=String(body.phone||"").replace(/[\s-]/g,"");if(contactPhone&&!/^01[3-9]\d{8}$/.test(contactPhone))return json({error:"সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)"},400);
@@ -481,6 +498,9 @@ try{await migrate(env);
   const newType=body.type!==undefined?body.type:l.type,newCat=body.cat!==undefined?body.cat:l.cat;
   if(!validPostCat(newType,newCat)&&!(newType===l.type&&newCat===l.cat))return json({error:"ক্যাটাগরি ও সাব-ক্যাটাগরি বাছুন"},400);
   if(body.phone!==undefined){body.phone=String(body.phone||"").replace(/[\s-]/g,"");if(body.phone&&!/^01[3-9]\d{8}$/.test(body.phone))return json({error:"সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)"},400);if(!body.phone)body.phone=l.phone}
+  const merged={...l,...body};const lErr=listingError(merged);if(lErr)return json({error:lErr},400);
+  if(body.title!==undefined)body.title=String(body.title).trim();if(body.price!==undefined)body.price=Math.round(Number(body.price));
+  if(body.loc!==undefined)body.loc=String(body.loc||"").trim();if(body.unit!==undefined)body.unit=String(body.unit||"").trim();
   const f=["type","cat","title","price","unit","loc","desc","emoji","image_key","image_keys","phone"];
   const vals=f.map(k=>body[k]!==undefined?body[k]:l[k]);
   const dErr=deliveryError(body);if(dErr)return json({error:dErr},400);
@@ -513,8 +533,7 @@ try{await migrate(env);
   const hours=[6,12,24,72,168,720].includes(+body.hours)?+body.hours:24;
   const admin=isAdmin(user,env),now=Date.now(),exp=now+hours*3600e3,price=adPrice(hours);
   let pay=admin?"admin_free":"insufficient_balance";
-  if(!admin&&(user.balance||0)>=price){await env.DB.prepare("UPDATE users SET balance=balance-? WHERE id=?").bind(price,user.id).run();
-   await env.DB.prepare("INSERT INTO wallet_tx(id,user_id,amount,kind,note) VALUES(?,?,?,?,?)").bind(id(),user.id,-price,"ad",l.title).run();pay="paid_wallet"}
+  if(!admin){const nb=await deductWallet(env,user.id,price,l.title);if(nb!==null)pay="paid_wallet"}
   const ad={id:id(),listing_id:l.id,user_id:user.id,hours,price,status:admin?"approved":"pending",payment_status:pay,starts_at:admin?now:null,expires_at:admin?exp:null};
   await env.DB.prepare("INSERT INTO ads(id,listing_id,user_id,hours,price,status,payment_status,starts_at,expires_at) VALUES(?,?,?,?,?,?,?,?,?)")
    .bind(ad.id,ad.listing_id,ad.user_id,ad.hours,ad.price,ad.status,ad.payment_status,ad.starts_at,ad.expires_at).run();
@@ -597,6 +616,7 @@ try{await migrate(env);
  if(path==="/api/business-order"&&req.method==="POST"){if(!user)return json({error:"login"},401);if(!profileDone(user))return json({error:"অর্ডার করতে আগে নাম ও ঠিকানা (জেলা, থানা, এলাকা) সম্পূর্ণ করুন",code:"PROFILE_INCOMPLETE"},403);
   const b=await findBiz(env,body.businessId);if(!b)return json({error:"not found"},404);
   if(b.owner===user.id)return json({error:"নিজের বিজনেসে অর্ডার করা যাবে না"},400);
+  if(await isBlockedPair(env,user.id,b.owner))return json({error:"এই ইউজারের সঙ্গে মেসেজ বন্ধ আছে (ব্লক করা)"},403);
   const l=body.listingId?await env.DB.prepare("SELECT * FROM listings WHERE id=?").bind(body.listingId).first():null;
   const qty=Math.min(999,Math.max(1,Math.floor(+body.qty||1)));
   if(l&&(l.stock_status==="sold"||l.stock_status==="stock_out"||l.stock_qty===0))return json({error:"এই পণ্যটি বিক্রি হয়ে গেছে / স্টক শেষ"},409);
@@ -649,19 +669,32 @@ try{await migrate(env);
   const isVideo=mime.startsWith("video/");
   const VIDEO_EXT={"video/mp4":".mp4","video/webm":".webm","video/quicktime":".mov"};
   if(isVideo&&!VIDEO_EXT[mime])return json({error:"এই ভিডিও ফরম্যাট চলবে না, MP4 ভিডিও দিন"},415);
-  if(!isVideo&&!mime.startsWith("image/"))return json({error:"শুধু ছবি বা ভিডিও পাঠানো যাবে"},415);
+  const IMG_EXT={"image/jpeg":".jpg","image/png":".png","image/webp":".webp","image/gif":".gif"};
+  if(!isVideo&&!IMG_EXT[mime])return json({error:"এই ছবির ফরম্যাট চলবে না — JPG, PNG, WebP বা GIF দিন (SVG চলবে না)"},415);
   if(isVideo&&+body.duration>61)return json({error:"ভিডিও সর্বোচ্চ ১ মিনিটের হতে হবে"},413);
   // Video cap: 8MB binary (~11.2MB base64 in D1). Longer/heavier clips must be trimmed/compressed first.
   const cap=isVideo?Math.ceil(8*1024*1024*4/3)+100:900000;
   if(!data||data.length>cap)return json({error:isVideo?"ভিডিও বড় হয়ে গেছে — সর্বোচ্চ ১ মিনিট ও ৮ MB, ছোট/কমপ্রেস করে পাঠান":"ছবি বড় হয়ে গেছে, ছোট ছবি দিন"},413);
-  const key=id()+(isVideo?VIDEO_EXT[mime]:".jpg");
+  if(!/^[A-Za-z0-9+/=\s]+$/.test(data))return json({error:"ফাইলটা ঠিক নেই, আবার পাঠান"},400);
+  let head;try{head=Uint8Array.from(atob(data.slice(0,64).replace(/\s/g,"")),c=>c.charCodeAt(0))}catch(e){return json({error:"ফাইলটা ঠিক নেই, আবার পাঠান"},400)}
+  const ascii=(a,b)=>String.fromCharCode(...head.slice(a,b));
+  const magicOk=mime==="image/jpeg"?(head[0]===0xFF&&head[1]===0xD8&&head[2]===0xFF)
+   :mime==="image/png"?(head[0]===0x89&&ascii(1,4)==="PNG")
+   :mime==="image/gif"?(ascii(0,4)==="GIF8")
+   :mime==="image/webp"?(ascii(0,4)==="RIFF"&&ascii(8,12)==="WEBP")
+   :mime==="video/webm"?(head[0]===0x1A&&head[1]===0x45&&head[2]===0xDF&&head[3]===0xA3)
+   :(ascii(4,8)==="ftyp");
+  if(!magicOk)return json({error:"ফাইলের ধরন মিলছে না, আসল ছবি/ভিডিও পাঠান"},415);
+  const key=id()+(isVideo?VIDEO_EXT[mime]:IMG_EXT[mime]);
   await env.DB.prepare("INSERT INTO images(id,owner,mime,data,size) VALUES(?,?,?,?,?)")
    .bind(key,user.id,mime,data,Math.floor(data.length*3/4)).run();
   return json({key,url:"/img/"+key})}
  if(path.startsWith("/img/")){const img=await env.DB.prepare("SELECT mime,data FROM images WHERE id=?").bind(decodeURIComponent(path.slice(5))).first();
   if(!img)return new Response("not found",{status:404,headers:cors});
   const bytes=Uint8Array.from(atob(img.data),c=>c.charCodeAt(0));
-  const type=img.mime||"image/jpeg",cache="public,max-age=31536000,immutable";
+  const SAFE_MIME=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+  const type=SAFE_MIME.includes(img.mime)?img.mime:"application/octet-stream",cache="public,max-age=31536000,immutable";
+  const safeHeaders={"X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'; sandbox",...(type==="application/octet-stream"?{"Content-Disposition":"attachment"}:{})};
   const range=req.headers.get("Range");
   if(range){const m=/^bytes=(\d*)-(\d*)$/.exec(range.trim());
    if(m&&(m[1]||m[2])){let start,end;
@@ -669,8 +702,8 @@ try{await migrate(env);
     else{start=+m[1];end=m[2]?Math.min(+m[2],bytes.length-1):bytes.length-1}
     if(start>end||start>=bytes.length)return new Response("range not satisfiable",{status:416,headers:{...cors,"Content-Range":"bytes */"+bytes.length}});
     const part=bytes.slice(start,end+1);
-    return new Response(part,{status:206,headers:{...cors,"Content-Type":type,"Cache-Control":cache,"Accept-Ranges":"bytes","Content-Range":"bytes "+start+"-"+end+"/"+bytes.length,"Content-Length":String(part.length)}})}}
-  return new Response(bytes,{headers:{...cors,"Content-Type":type,"Cache-Control":cache,"Accept-Ranges":"bytes","Content-Length":String(bytes.length)}})}
+    return new Response(part,{status:206,headers:{...cors,...safeHeaders,"Content-Type":type,"Cache-Control":cache,"Accept-Ranges":"bytes","Content-Range":"bytes "+start+"-"+end+"/"+bytes.length,"Content-Length":String(part.length)}})}}
+  return new Response(bytes,{headers:{...cors,...safeHeaders,"Content-Type":type,"Cache-Control":cache,"Accept-Ranges":"bytes","Content-Length":String(bytes.length)}})}
  if(path==="/api/saved"&&req.method==="GET"){if(!user)return json({error:"login"},401);
   const{results}=await env.DB.prepare("SELECT listing_id FROM saved WHERE user_id=?").bind(user.id).all();return json(results.map(r=>r.listing_id))}
  if(path==="/api/saved"&&req.method==="POST"){if(!user)return json({error:"login"},401);
@@ -678,7 +711,39 @@ try{await migrate(env);
   if(ex){await env.DB.prepare("DELETE FROM saved WHERE user_id=? AND listing_id=?").bind(user.id,body.listingId).run();return json({saved:false})}
   await env.DB.prepare("INSERT INTO saved(user_id,listing_id) VALUES(?,?)").bind(user.id,body.listingId).run();return json({saved:true})}
  if(path==="/api/report"&&req.method==="POST"){if(!user)return json({error:"login"},401);
-  await env.DB.prepare("INSERT INTO reports(id,listing,by_user) VALUES(?,?,?)").bind(id(),body.listingId,user.id).run();return json({ok:true})}
+  const reason=String(body.reason||"").trim().slice(0,500);
+  if(reason.length<3)return json({error:"রিপোর্টের কারণ লিখুন"},400);
+  const listingId=String(body.listingId||""),reportedUser=String(body.userId||body.reportedUserId||"");
+  if(listingId){const l=await env.DB.prepare("SELECT id,title,seller FROM listings WHERE id=?").bind(listingId).first();
+   if(!l)return json({error:"not found"},404);if(l.seller===user.id)return json({error:"নিজের পোস্ট রিপোর্ট করা যাবে না"},400);
+   const dup=await env.DB.prepare("SELECT id FROM reports WHERE listing=? AND by_user=?").bind(listingId,user.id).first();
+   if(dup)return json({ok:true,already:true});
+   await env.DB.prepare("INSERT INTO reports(id,listing,by_user,reason,reported_user) VALUES(?,?,?,?,?)").bind(id(),listingId,user.id,reason,l.seller).run();
+   const aid=await adminId(env);if(aid&&aid!==user.id)await notify(env,aid,"🚩 পোস্ট রিপোর্ট: "+l.title+" — "+reason);
+   return json({ok:true})}
+  if(reportedUser){if(reportedUser===user.id)return json({error:"নিজেকে রিপোর্ট করা যাবে না"},400);
+   const ru=await env.DB.prepare("SELECT id,name FROM users WHERE id=?").bind(reportedUser).first();if(!ru)return json({error:"not found"},404);
+   const key="user:"+reportedUser;
+   const dup=await env.DB.prepare("SELECT id FROM reports WHERE listing=? AND by_user=?").bind(key,user.id).first();
+   if(dup)return json({ok:true,already:true});
+   await env.DB.prepare("INSERT INTO reports(id,listing,by_user,reason,reported_user) VALUES(?,?,?,?,?)").bind(id(),key,user.id,reason,reportedUser).run();
+   const aid=await adminId(env);if(aid&&aid!==user.id)await notify(env,aid,"🚩 ইউজার রিপোর্ট: "+ru.name+" — "+reason);
+   return json({ok:true})}
+  return json({error:"কী রিপোর্ট করছেন বাছুন"},400)}
+ if(path==="/api/chat/block"&&req.method==="POST"){if(!user)return json({error:"login"},401);
+  let other=String(body.userId||"");
+  if(!other&&body.threadId){const th=await env.DB.prepare("SELECT buyer,seller FROM messages WHERE id=? AND (buyer=? OR seller=?)").bind(body.threadId,user.id,user.id).first();
+   if(th)other=th.buyer===user.id?th.seller:th.buyer}
+  if(!other||other===user.id)return json({error:"not found"},404);
+  const ou=await env.DB.prepare("SELECT id,email FROM users WHERE id=?").bind(other).first();if(!ou)return json({error:"not found"},404);
+  if(isAdmin(ou,env))return json({error:"Sohay Admin-কে ব্লক করা যাবে না"},400);
+  const blocked=body.blocked!==false;
+  if(blocked)await env.DB.prepare("INSERT OR IGNORE INTO chat_blocks(blocker,blocked) VALUES(?,?)").bind(user.id,other).run();
+  else await env.DB.prepare("DELETE FROM chat_blocks WHERE blocker=? AND blocked=?").bind(user.id,other).run();
+  return json({ok:true,blocked,blocked_by_me:blocked})}
+ if(path==="/api/chat/blocks"&&req.method==="GET"){if(!user)return json({error:"login"},401);
+  const{results}=await env.DB.prepare("SELECT blocked FROM chat_blocks WHERE blocker=?").bind(user.id).all();
+  return json(results.map(r=>r.blocked))}
  if(path==="/api/notifs"&&req.method==="GET"){if(!user)return json({error:"login"},401);
   const{results}=await env.DB.prepare("SELECT * FROM notifs WHERE user_id=? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();return json(results)}
  if(path==="/api/notifs/read"&&req.method==="POST"){if(!user)return json({error:"login"},401);
@@ -686,12 +751,18 @@ try{await migrate(env);
  if(path==="/api/messages"&&req.method==="GET"){if(!user)return json({error:"login"},401);
   await ensureAdminThread(env,user.id);const aid=await adminId(env);
   const{results}=await env.DB.prepare("SELECT m.*,b.name buyer_name,b.public_id buyer_public_id,b.email buyer_email,b.phone buyer_phone,b.verified buyer_verified,b.avatar_key buyer_avatar_key,s.name seller_name,s.public_id seller_public_id,s.email seller_email,s.phone seller_phone,s.verified seller_verified,s.avatar_key seller_avatar_key,l.title listing_title,l.business_id listing_business_id,bz.name business_name,bz.public_id business_public_id,bz.logo_key business_logo_key,bz.verified business_verified FROM messages m LEFT JOIN users b ON b.id=m.buyer LEFT JOIN users s ON s.id=m.seller LEFT JOIN listings l ON l.id=m.listing LEFT JOIN businesses bz ON bz.id=CASE WHEN m.listing LIKE 'biz:%' THEN substr(m.listing,5) ELSE l.business_id END WHERE (m.buyer=? OR m.seller=?) AND NOT (m.buyer<>m.seller AND ((m.buyer=? AND (lower(COALESCE(s.email,'')) LIKE '%@example.com' OR s.name LIKE 'TEST%delete me%')) OR (m.seller=? AND (lower(COALESCE(b.email,'')) LIKE '%@example.com' OR b.name LIKE 'TEST%delete me%')))) ORDER BY m.created_at DESC").bind(user.id,user.id,user.id,user.id).all();
-  return json(mergeThreadRows(results.filter(r=>{const other=r.buyer===user.id?{email:r.seller_email,name:r.seller_name}:{email:r.buyer_email,name:r.buyer_name};return r.buyer===r.seller?!isAdmin(user,env):!isTestUser(other)}),user.id,aid))}
+  const merged=mergeThreadRows(results.filter(r=>{const other=r.buyer===user.id?{email:r.seller_email,name:r.seller_name}:{email:r.buyer_email,name:r.buyer_name};return r.buyer===r.seller?!isAdmin(user,env):!isTestUser(other)}),user.id,aid);
+  try{const bl=(await env.DB.prepare("SELECT blocker,blocked FROM chat_blocks WHERE blocker=? OR blocked=?").bind(user.id,user.id).all()).results;
+   for(const m of merged){const other=m.buyer===user.id?m.seller:m.buyer;
+    m.blocked_by_me=bl.some(x=>x.blocker===user.id&&x.blocked===other)?1:0;
+    m.blocked_me=bl.some(x=>x.blocker===other&&x.blocked===user.id)?1:0}}catch(e){}
+  return json(merged)}
  if(path==="/api/messages/open"&&req.method==="POST"){if(!user)return json({error:"login"},401);
   let listing=String(body.listing||""),seller="",ctxTitle="",ctxBiz="",ctxBizPid="";
   if(listing.startsWith("biz:")){const b=await findBiz(env,listing.slice(4));if(!b)return json({error:"not found"},404);listing="biz:"+b.id;seller=b.owner;ctxTitle=b.name;ctxBiz=b.name;ctxBizPid=b.public_id||""}
   else{const l=await env.DB.prepare("SELECT seller,business_id,title FROM listings WHERE id=?").bind(listing).first();if(!l)return json({error:"not found"},404);seller=l.seller;ctxTitle=l.title||""}
   if(seller===user.id)return json({error:"own"},400);
+  if(await isBlockedPair(env,user.id,seller))return json({error:"এই ইউজারের সঙ্গে মেসেজ বন্ধ আছে (ব্লক করা)"},403);
   const{th,rows}=await canonicalThread(env,user.id,seller,listing);
   await addListingContext(env,th,rows,listing,ctxTitle,ctxBiz,ctxBizPid);
   const merged=mergeThreadRows(rows.map(r=>r.id===th.id?th:r),user.id,await adminId(env))[0];
@@ -712,6 +783,8 @@ try{await migrate(env);
    const c=await canonicalThread(env,user.id,seller,body.listing||"");th=c.th;pairRows=c.rows;
    await addListingContext(env,th,pairRows,body.listing||"",ctxTitle,ctxBiz,ctxBizPid)}
   if(!th)return json({error:"not found"},404);
+  const recip0=th.buyer===user.id?th.seller:th.buyer;
+  if(recip0&&recip0!==user.id&&await isBlockedPair(env,user.id,recip0))return json({error:"এই ইউজারের সঙ্গে মেসেজ বন্ধ আছে (ব্লক করা)"},403);
   let reply=null;
   if(replyToId){const pool=(pairRows.length?pairRows:[th]).flatMap(r=>parseMsgs(r.id===th.id?th.msgs:r.msgs));
    const target=pool.find(m=>m&&m.from!=="__context"&&(m.id===replyToId||("at-"+m.at)===replyToId));
@@ -858,11 +931,11 @@ try{await migrate(env);
    return json({ok:true})}
   if(path==="/api/admin/ads"){const{results}=await env.DB.prepare("SELECT a.*,l.title,u.name,u.email FROM ads a LEFT JOIN listings l ON l.id=a.listing_id LEFT JOIN users u ON u.id=a.user_id ORDER BY (a.status='pending') DESC,a.created_at DESC LIMIT 200").all();return json(results)}
   if(path==="/api/admin/ad-approve"&&req.method==="POST"){const a=await env.DB.prepare("SELECT * FROM ads WHERE id=?").bind(body.adId).first();if(!a)return json({error:"not found"},404);
-   if(a.payment_status==="insufficient_balance"){const u=await env.DB.prepare("SELECT balance FROM users WHERE id=?").bind(a.user_id).first();
-    if(!u||(u.balance||0)<a.price)return json({error:"ইউজারের ব্যালেন্স কম, আগে রিচার্জ করুন"},400);
-    await env.DB.prepare("UPDATE users SET balance=balance-? WHERE id=?").bind(a.price,a.user_id).run();
-    await env.DB.prepare("INSERT INTO wallet_tx(id,user_id,amount,kind,note) VALUES(?,?,?,?,?)").bind(id(),a.user_id,-a.price,"ad","ad approve").run();
-    await env.DB.prepare("UPDATE ads SET payment_status='paid_wallet' WHERE id=?").bind(a.id).run()}
+   if(a.payment_status==="insufficient_balance"){
+    const claim=await env.DB.prepare("UPDATE ads SET payment_status='paid_wallet' WHERE id=? AND payment_status='insufficient_balance' RETURNING id").bind(a.id).first();
+    if(claim){const nb=await deductWallet(env,a.user_id,a.price,"ad approve");
+     if(nb===null){await env.DB.prepare("UPDATE ads SET payment_status='insufficient_balance' WHERE id=?").bind(a.id).run();
+      return json({error:"ইউজারের ব্যালেন্স কম, আগে রিচার্জ করুন"},400)}}}
    const now=Date.now(),exp=now+a.hours*3600e3;
    await env.DB.prepare("UPDATE ads SET status='approved',starts_at=?,expires_at=? WHERE id=?").bind(now,exp,a.id).run();
    await env.DB.prepare("UPDATE listings SET ad_until=?,featured=1,status='approved' WHERE id=?").bind(exp,a.listing_id).run();

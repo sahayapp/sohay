@@ -179,6 +179,7 @@ main{padding-top:12px}
 .analyticsCard b{display:block;font-size:26px;color:#0f766e;line-height:1.1}.analyticsCard small{color:#52746d;font-weight:800}
 .onlineDot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px #22c55e22;margin-right:6px;vertical-align:1px}
 .adSlot{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:4px;margin:14px auto;padding:8px;background:#fff;border:1px solid var(--line,#e2e8f0);border-radius:18px;max-width:340px;width:100%;box-sizing:border-box}
+.adSlot.adPending{display:none!important}
 .adSlot small{color:#94a3b8;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
 .adSlot iframe{width:300px;height:250px;max-width:100%;border:0;overflow:hidden;background:transparent}
 
@@ -470,25 +471,56 @@ let AD_SLOTS={};try{AD_SLOTS=JSON.parse(localStorage.getItem("sohay_ad_slots"))|
 const adSlotCfg=id=>AD_SLOTS[id]||{};
 const adSlotHas=id=>{const c=adSlotCfg(id);if(c.enabled===false)return false;if(id==="home"||id==="listing"){if(!ADSTERRA_ON&&!c.code)return false}return !!(c.code||AD_SLOT_DEFS[id].def)};
 const adSlot=(id="home")=>{const d=AD_SLOT_DEFS[id];if(!d||!adSlotHas(id))return "";
- return `<div class="adSlot ${d.h<=60?"banner":""}" data-ad-slot="${id}"><small>${tx("Advertisement","বিজ্ঞাপন")}</small></div>`};
+ return `<div class="adSlot adPending ${d.h<=60?"banner":""}" data-ad-slot="${id}"><small>${tx("Advertisement","বিজ্ঞাপন")}</small></div>`};
 const ADSTERRA_CODE='<scr'+'ipt>atOptions={\'key\':\'d9dca3d718fc376bafd9638c73e2bc32\',\'format\':\'iframe\',\'height\':250,\'width\':300,\'params\':{}};</scr'+'ipt>'
  +'<scr'+'ipt data-cfasync="false" src="https://bauval.org/22/d9dca3d718fc376bafd9638c73e2bc32"></scr'+'ipt>';
-function adSrcdoc(code,w,h){const c=String(code||"").trim();
+// Ad slots start fully collapsed (display:none, no white box, no grid gap).
+// The sandboxed ad iframe reports back via postMessage when a real creative
+// appears; only then does the slot take space. No fill within the timeout
+// (or the creative later disappears) collapses/removes it again.
+const AD_FILL_TIMEOUT=15000;
+const adWaiters=new Map();
+let adMsgListening=false;
+function adListen(){if(adMsgListening)return;adMsgListening=true;
+ window.addEventListener("message",e=>{const m=e.data;if(!m||typeof m!=="object"||!m.sohayAd)return;
+  const w=adWaiters.get(m.sohayAd);if(!w||e.source!==w.frame.contentWindow)return;
+  if(m.state==="filled"){clearTimeout(w.timer);w.el.classList.remove("adPending");w.filled=true}
+  else if(m.state==="empty"&&w.filled){w.filled=false;w.el.classList.add("adPending");
+   clearTimeout(w.timer);w.timer=setTimeout(()=>{adWaiters.delete(m.sohayAd);w.el.remove()},AD_FILL_TIMEOUT)}})}
+function adSrcdoc(code,w,h,token){const c=String(code||"").trim();
  const inner=/^https?:\/\/\S+$/i.test(c)
   ?`<a href="${c.replace(/"/g,"&quot;")}" target="_blank" rel="noopener sponsored" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;font:700 15px system-ui;text-decoration:none;border-radius:10px">Sohay | সহায় ›</a>`
   :c;
- return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;width:'+w+'px;height:'+h+'px}.idChip{display:inline-block;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;border-radius:99px;padding:0 6px;font-size:10px;font-weight:800;letter-spacing:.3px;vertical-align:1px}.card .price{font-weight:900}.card h3{line-height:1.35}</style></head><body>'+inner+'</body></html>'}
-function mountAdSlots(){document.querySelectorAll("[data-ad-slot]").forEach(el=>{if(el.dataset.mounted)return;el.dataset.mounted="1";
- const id=el.dataset.adSlot,d=AD_SLOT_DEFS[id];if(!d){el.style.display="none";return}
+ const watch='<scr'+'ipt>(function(){var last="",born=Date.now();'
+  +'function vis(el){try{var r=el.getBoundingClientRect();return r.width>=40&&r.height>=24}catch(e){return false}}'
+  +'function filled(){var els=document.querySelectorAll("iframe,img,a,ins,canvas,video,object,embed");'
+  +'for(var i=0;i<els.length;i++){var el=els[i],tag=el.tagName;if(!vis(el))continue;'
+  +'if(tag==="IMG"){if(el.complete&&el.naturalWidth>0)return true;continue}'
+  +'if(tag==="IFRAME"){var src=el.getAttribute("src")||"";if(src&&src!=="about:blank")return true;continue}'
+  +'if(tag==="A"){if((el.textContent||"").trim()||el.querySelector("img"))return true;continue}'
+  +'return true}'
+  +'var t=(document.body?document.body.innerText:"")||"";return t.trim().length>=3}'
+  +'function check(){var s=filled()?"filled":"empty";if(s!==last){last=s;'
+  +'try{parent.postMessage({sohayAd:"'+token+'",state:s},"*")}catch(e){}}'
+  +'if(Date.now()-born>120000)clearInterval(iv)}'
+  +'var iv=setInterval(check,400);'
+  +'if(window.MutationObserver)new MutationObserver(check).observe(document.documentElement,{childList:true,subtree:true,attributes:true});'
+  +'document.addEventListener("load",check,true);check()})();</scr'+'ipt>';
+ return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;width:'+w+'px;height:'+h+'px}</style>'+watch+'</head><body>'+inner+'</body></html>'}
+function mountAdSlots(){adListen();document.querySelectorAll("[data-ad-slot]").forEach(el=>{if(el.dataset.mounted)return;el.dataset.mounted="1";
+ const id=el.dataset.adSlot,d=AD_SLOT_DEFS[id];if(!d){el.remove();return}
  const cfg=adSlotCfg(id);const code=cfg.code||(d.def==="adsterra"&&ADSTERRA_ON?ADSTERRA_CODE:"");
- if(cfg.enabled===false||!code){el.style.display="none";return}
- try{const f=document.createElement("iframe");f.width=d.w;f.height=d.h;f.title="Advertisement";f.loading="lazy";f.setAttribute("scrolling","no");
+ if(cfg.enabled===false||!code){el.remove();return}
+ try{const f=document.createElement("iframe");f.width=d.w;f.height=d.h;f.title="Advertisement";f.setAttribute("scrolling","no");
  f.style.width=d.w+"px";f.style.height=d.h+"px";f.style.maxWidth="100%";
  f.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");
- f.srcdoc=adSrcdoc(code,d.w,d.h);
+ const token="ad"+Math.random().toString(36).slice(2)+Date.now().toString(36);
+ const waiter={el,frame:f,filled:false,timer:setTimeout(()=>{adWaiters.delete(token);el.remove()},AD_FILL_TIMEOUT)};
+ adWaiters.set(token,waiter);
+ f.onerror=()=>{clearTimeout(waiter.timer);adWaiters.delete(token);el.remove()};
+ f.srcdoc=adSrcdoc(code,d.w,d.h,token);
  el.appendChild(f);
- setTimeout(()=>{try{const doc=f.contentDocument;if(doc&&!doc.querySelector("iframe,img,a,ins")&&el.isConnected)el.style.display="none"}catch(e){}},10000);
- }catch(e){el.style.display="none"}})}
+ }catch(e){el.remove()}})}
 const anId=()=>{try{return crypto.randomUUID().replaceAll("-","")}catch(e){return "v"+Date.now().toString(36)+Math.random().toString(36).slice(2,14)}};
 function analyticsIds(){let visitorId=localStorage.getItem("sohay_visitor_id");if(!visitorId){visitorId=anId();localStorage.setItem("sohay_visitor_id",visitorId)}
  let sessionId=sessionStorage.getItem("sohay_session_id");if(!sessionId){sessionId=anId();sessionStorage.setItem("sohay_session_id",sessionId)}return{visitorId,sessionId}}

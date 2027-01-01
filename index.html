@@ -447,10 +447,7 @@ html[data-theme="dark"] nav button.on,html[data-theme="night"] nav button.on{col
 .prayAll .prayGrid div.cur{background:#facc15;color:#422006}
 .prayAll .prayGrid div.next{background:#22d3ee;color:#083344}
 .widget{border:0}
-#weatherWidget{background:linear-gradient(145deg,#e0f2fe,#bae6fd);color:#075985}
-#weatherWidget .wSub{color:#0369a1}
-.promoWidget{background:linear-gradient(145deg,#fef3c7,#fde68a);color:#92400e}
-.promoWidget .wSub{color:#b45309}
+.weatherMini{display:inline-flex;align-items:center;gap:4px;background:#ffffff2b;border:1px solid #ffffff55;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
 #marketWidget{background:linear-gradient(145deg,#fff7ed,#ffedd5);color:#7c2d12;border:1.5px solid #fdba74}
 #marketWidget .wSub{color:#9a3412}
 .marketMore{display:none}
@@ -798,7 +795,7 @@ function prayerWidget(){
   {day:"numeric",month:"long",year:"numeric"}).format(new Date())}catch(e){return ""}})();
  setTimeout(()=>{tickPrayer();if(window._prayTimer)clearInterval(window._prayTimer);window._prayTimer=setInterval(tickPrayer,1000)},30);
  return `<div class="prayBoard" id="prayBoard" onclick="document.getElementById('prayAll').classList.toggle('open')">
-  <div class="prayTop"><span class="liveDot"></span><b>🕌 ${tx("Prayer times","নামাজের সময়")} · ${tx(place.en,place.bn)}</b><span style="flex:1"></span>
+  <div class="prayTop"><span class="liveDot"></span><b>🕌 ${tx("Prayer times","নামাজের সময়")} · ${tx(place.en,place.bn)}</b><span style="flex:1"></span><span class="weatherMini" id="weatherMini" title="Weather">🌤️ …</span>
   <select onclick="event.stopPropagation()" onchange="localStorage.setItem('sohay_pray_place',this.value);render()">
   ${Object.entries(PRAY_PLACES).map(([k,p])=>`<option value="${k}" ${p===place?"selected":""}>${tx(p.en,p.bn)}</option>`).join("")}</select></div>
   <div class="prayNow"><div><div style="font-size:12px;font-weight:800;opacity:.9">${tx("Now running","এখন চলছে")}</div><div class="waqt" id="prayWaqt">${tx(st.cur.en,st.cur.bn)}</div></div>
@@ -811,7 +808,7 @@ function prayerWidget(){
 }
 const WMO={0:["Clear sky","পরিষ্কার আকাশ","☀️"],1:["Mostly clear","প্রায় পরিষ্কার","🌤️"],2:["Partly cloudy","আংশিক মেঘলা","⛅"],3:["Cloudy","মেঘলা","☁️"],45:["Fog","কুয়াশা","🌫️"],48:["Fog","কুয়াশা","🌫️"],51:["Light drizzle","হালকা গুঁড়ি বৃষ্টি","🌦️"],53:["Drizzle","গুঁড়ি বৃষ্টি","🌦️"],55:["Drizzle","গুঁড়ি বৃষ্টি","🌦️"],61:["Light rain","হালকা বৃষ্টি","🌧️"],63:["Rain","বৃষ্টি","🌧️"],65:["Heavy rain","ভারী বৃষ্টি","🌧️"],80:["Showers","বৃষ্টির ঝাপটা","🌦️"],81:["Showers","বৃষ্টির ঝাপটা","🌧️"],82:["Heavy showers","ভারী ঝাপটা","⛈️"],95:["Thunderstorm","বজ্রবৃষ্টি","⛈️"],96:["Thunderstorm","বজ্রবৃষ্টি","⛈️"],99:["Thunderstorm","বজ্রবৃষ্টি","⛈️"]};
 async function loadWeather(){
- const box=document.getElementById("weatherWidget");if(!box)return;
+ const box=document.getElementById("weatherMini");if(!box)return;
  const place=prayPlace();
  try{
   const cached=JSON.parse(localStorage.getItem("sohay_weather")||"null");
@@ -820,14 +817,12 @@ async function loadWeather(){
   const data=await r.json();
   localStorage.setItem("sohay_weather",JSON.stringify({at:Date.now(),place:place.bn,data}));
   renderWeather(box,data,place);
- }catch(e){box.innerHTML=`<h3>🌤️ ${tx("Weather","আবহাওয়া")}</h3><div class="wSub">${tx("Could not load now","এখন লোড হয়নি")}</div>`}
+ }catch(e){box.textContent="🌤️ —"}
 }
 function renderWeather(box,data,place){
- const c=data.current||{},d=data.daily||{},w=WMO[c.weather_code]||["","", "🌡️"];
- box.innerHTML=`<h3>${w[2]} ${tx("Weather","আবহাওয়া")} · ${tx(place.en,place.bn)}</h3>
- <div class="wBig">${bn(Math.round(c.temperature_2m))}°C</div>
- <div class="wSub">${tx(w[0],w[1])} · ${tx("Humidity","আর্দ্রতা")} ${bn(c.relative_humidity_2m)}% · ${tx("Wind","বাতাস")} ${bn(Math.round(c.wind_speed_10m))} km/h<br>
- ${tx("Today","আজ")} ${bn(Math.round((d.temperature_2m_min||[0])[0]))}°–${bn(Math.round((d.temperature_2m_max||[0])[0]))}°C · ${tx("Rain chance","বৃষ্টির সম্ভাবনা")} ${bn((d.precipitation_probability_max||[0])[0]||0)}%</div>`;
+ const c=data.current||{},w=WMO[c.weather_code]||["","", "🌡️"];
+ box.textContent=`${w[2]} ${bn(Math.round(c.temperature_2m))}°C`;
+ box.title=`${tx(w[0],w[1])} · ${tx(place.en,place.bn)}`;
 }
 const MARKET_DEFAULT=[["চাল (মিনিকেট)","৭৫","কেজি"],["আটা","৫৫","কেজি"],["ডাল (মসুর)","১৩০","কেজি"],["সয়াবিন তেল","১৭৫","লিটার"],["চিনি","১২৫","কেজি"],["ডিম","১৪৫","ডজন"],["আলু","৪৫","কেজি"],["পেঁয়াজ","৯০","কেজি"]];
 async function loadMarket(){
@@ -845,10 +840,6 @@ async function loadMarket(){
 }
 function homeWidgets(){
  return `<div class="widgets">
- <div class="widget" id="weatherWidget"><h3>🌤️ ${tx("Weather","আবহাওয়া")}</h3><div class="wSub">…</div></div>
- <div class="widget promoWidget"><h3>🎁 ${tx("First post free promotion","প্রথম পোস্ট ফ্রি প্রমোশন")}</h3>
- <div class="wSub">${tx("Your first post is auto-featured on top for 7 days — free!","আপনার প্রথম পোস্ট ৭ দিন সবার উপরে ফিচার্ড থাকবে — একদম ফ্রি!")}</div>
- <button class="primary small" style="margin-top:9px" onclick="go('#/post')">${t("freePost")} ＋</button></div>
  <div class="widget wide" id="marketWidget"><h3>🛒 ${tx("Daily market prices","আজকের বাজার দর")}</h3><div class="wSub">…</div></div></div>`;
 }
 function home(){const q=new URLSearchParams(location.hash.split("?")[1]||"");const loc=q.get("loc")||"";

@@ -769,9 +769,12 @@ const fmtTime=h=>{if(!isFinite(h))return "—";let hh=Math.floor(h),mm=Math.roun
 const bnNum=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 const fmtBn=h=>{if(!isFinite(h))return "—";let hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){mm=0;hh=(hh+1)%24}const ap=hh<4?"রাত":hh<12?"সকাল":hh<15?"দুপুর":hh<18?"বিকাল":"রাত";return bnNum(hh%12||12)+":"+bnNum(String(mm).padStart(2,"0"))+" "+ap};
 function dhakaDate(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Dhaka"}))}
+const HIJRI_MONTHS=["মহররম","সফর","রবিউল আউয়াল","রবিউস সানি","জমাদিউল আউয়াল","জমাদিউস সানি","রজব","শাবান","রমজান","শাওয়াল","জিলকদ","জিলহজ"];
 function bdHijriDate(now,pt){ // Bangladesh moon-sighting is usually 1 day behind Umm al-Qura; Hijri day starts at Maghrib
  const base=new Date(now);base.setDate(base.getDate()-1+(now.getHours()+now.getMinutes()/60>=pt.maghrib?1:0));
- try{const f=new Intl.DateTimeFormat("bn-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"});return f.formatToParts(base).filter(x=>x.type!=="era").map(x=>x.value).join("").trim()+" হিজরি"}catch(e){return ""}}
+ try{const p={};new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric"}).formatToParts(base).forEach(x=>p[x.type]=x.value);
+  const m=HIJRI_MONTHS[Number(p.month)-1];if(!m||!p.day||!p.year)return "";
+  return "হিজরি তারিখ: "+bnNum(p.day)+" "+m+" (আরবি মাস) "+bnNum(p.year)+" হিজরি"}catch(e){return ""}}
 function bdHijriMonth(now,pt){const base=new Date(now);base.setDate(base.getDate()-1+(now.getHours()+now.getMinutes()/60>=pt.maghrib?1:0));
  try{return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric"}).format(base)}catch(e){return ""}}
 function bdGregorian(now){try{return new Intl.DateTimeFormat("bn-BD",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now)}catch(e){return ""}}

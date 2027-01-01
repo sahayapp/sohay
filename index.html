@@ -424,22 +424,28 @@ html[data-theme="dark"] nav button.on,html[data-theme="night"] nav button.on{col
 .hero{padding:14px}
 .hero h1{font-size:20px;margin:12px 2px 3px}
 .hero p{font-size:12.5px;margin-bottom:9px}
-.prayBoard{position:relative;z-index:1;border-radius:22px;padding:14px 15px;color:#fff;background:linear-gradient(135deg,#1e1b4b,#065f46 55%,#0d9488);box-shadow:0 14px 30px rgba(6,40,35,.35);overflow:hidden;cursor:pointer}
-.prayBoard:before{content:"☪";position:absolute;right:8px;top:-18px;font-size:86px;opacity:.16}
+.prayBoard{position:relative;z-index:1;border-radius:20px;padding:10px 12px 7px;color:#fff;background:linear-gradient(135deg,#052e22,#047857 52%,#16a34a);box-shadow:0 10px 24px rgba(6,60,40,.32);overflow:hidden;cursor:pointer}
+.prayBoard:before{content:"☪";position:absolute;right:6px;top:-14px;font-size:62px;opacity:.14}
 .prayTop{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
 .prayTop b{font-size:15px}
-.prayTop select{width:auto;padding:4px 7px;border-radius:99px;border:0;background:rgba(255,255,255,.92);font-size:12px;font-weight:800;color:#065f46}
+.prayTop select{width:auto;max-width:118px;padding:3px 6px;border-radius:99px;border:0;background:rgba(255,255,255,.92);font-size:12px;font-weight:800;color:#065f46}
 .liveDot{width:9px;height:9px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:livePulse 1.6s infinite;flex:none}
 @keyframes livePulse{70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
-.prayNow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:8px;position:relative;z-index:1}
-.prayNow .waqt{font-size:30px;font-weight:900;line-height:1.1}
+.prayNow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:3px;position:relative;z-index:1}
+.prayNow .waqt{font-size:24px;font-weight:900;line-height:1.1}
 .prayNow .clock{font-size:13px;opacity:.92;font-weight:700;text-align:right}
-.prayTimes{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-top:9px;position:relative;z-index:1}
+.prayTimes{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;margin-top:4px;position:relative;z-index:1}
 .prayBar{height:11px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:5px;position:relative;z-index:1}
 .prayFill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#facc15,#4ade80,#22d3ee);transition:width 1s linear}
-.prayMeta{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;margin-top:7px;position:relative;z-index:1}
+.prayMeta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;margin-top:3px;position:relative;z-index:1}
 .prayMeta .remain{color:#fde68a}
-.prayHint{text-align:center;font-size:11.5px;opacity:.9;margin-top:8px;font-weight:700;position:relative;z-index:1}
+.prayHint{text-align:center;font-size:10.5px;opacity:.9;margin-top:2px;font-weight:700;position:relative;z-index:1}
+.sehriRow{display:flex;gap:6px;margin-top:6px;position:relative;z-index:1}
+.sehriRow div{flex:1;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:11px;padding:4px 8px;font-size:11.5px;font-weight:800;display:flex;justify-content:space-between}
+.sehriRow.ramadan div{background:#facc15;color:#422006}
+.sunPath{position:relative;z-index:1;margin-top:1px}
+.sunPath svg{display:block;width:100%;height:34px}
+.sunLbl{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;opacity:.95;margin-top:-9px}
 .prayAll{display:none;margin-top:10px;position:relative;z-index:1}
 .prayAll.open{display:block;animation:fade .25s ease}
 .prayAll .prayGrid{margin-top:0}
@@ -447,16 +453,16 @@ html[data-theme="dark"] nav button.on,html[data-theme="night"] nav button.on{col
 .prayAll .prayGrid div.cur{background:#facc15;color:#422006}
 .prayAll .prayGrid div.next{background:#22d3ee;color:#083344}
 .widget{border:0}
-.weatherMini{display:inline-flex;align-items:center;gap:4px;background:#ffffff2b;border:1px solid #ffffff55;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.weatherMini{display:inline-flex;align-items:center;gap:3px;background:#ffffff2b;border:1px solid #ffffff55;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:800;color:#fff;white-space:nowrap}
 #marketWidget{background:linear-gradient(145deg,#fff7ed,#ffedd5);color:#7c2d12;border:1.5px solid #fdba74}
 #marketWidget .wSub{color:#9a3412}
 .marketMore{display:none}
 .marketMore.open{display:grid}
 .marketToggle{margin-top:8px;background:#ea580c;color:#fff;border-radius:99px;padding:7px 14px;font-weight:850;font-size:12.5px}
-.tiles{gap:7px;margin:10px 0}
-.tile{padding:9px 2px;border-radius:16px;font-size:11px}
-.tile span{margin-bottom:3px}
-.tile .ic{width:22px;height:22px}
+.tiles{gap:5px;margin:6px 0}
+.tile{padding:6px 1px;border-radius:13px;font-size:10.5px;line-height:1.15}
+.tile span{margin-bottom:1px}
+.tile .ic{width:18px;height:18px}
 .catTiles .tile:nth-child(1){background:#ecfdf5;color:#047857}.catTiles .tile:nth-child(1) .ic{color:#059669}
 .catTiles .tile:nth-child(2){background:#eff6ff;color:#1d4ed8}.catTiles .tile:nth-child(2) .ic{color:#2563eb}
 .catTiles .tile:nth-child(3){background:#fdf4ff;color:#a21caf}.catTiles .tile:nth-child(3) .ic{color:#c026d3}
@@ -734,8 +740,8 @@ function sec(title,items,link,withAd=false){if(!items.length)return withAd?adSlo
 return `<div class="secHead"><h2>${title}</h2><button onclick="go('${link}')">${t("seeAll")} ›</button></div><div class="grid">${cards.join("")}</div>`}
 
 // ---- Home widgets: prayer (Dhaka/Munshiganj, Hanafi), weather, market ----
-const PRAY_PLACES={dhaka:{bn:"ঢাকা",en:"Dhaka",lat:23.8103,lon:90.4125},munshiganj:{bn:"মুন্সীগঞ্জ",en:"Munshiganj",lat:23.55,lon:90.53}};
-const prayPlace=()=>PRAY_PLACES[localStorage.getItem("sohay_pray_place")]||PRAY_PLACES.dhaka;
+const PRAY_PLACES={"বাগেরহাট":{bn:"বাগেরহাট",en:"বাগেরহাট",lat:22.66,lon:89.79},"বান্দরবান":{bn:"বান্দরবান",en:"বান্দরবান",lat:22.2,lon:92.22},"বরগুনা":{bn:"বরগুনা",en:"বরগুনা",lat:22.16,lon:90.13},"বরিশাল":{bn:"বরিশাল",en:"বরিশাল",lat:22.7,lon:90.35},"ভোলা":{bn:"ভোলা",en:"ভোলা",lat:22.69,lon:90.65},"বগুড়া":{bn:"বগুড়া",en:"বগুড়া",lat:24.85,lon:89.37},"ব্রাহ্মণবাড়িয়া":{bn:"ব্রাহ্মণবাড়িয়া",en:"ব্রাহ্মণবাড়িয়া",lat:23.96,lon:91.11},"চাঁদপুর":{bn:"চাঁদপুর",en:"চাঁদপুর",lat:23.23,lon:90.66},"চাঁপাইনবাবগঞ্জ":{bn:"চাঁপাইনবাবগঞ্জ",en:"চাঁপাইনবাবগঞ্জ",lat:24.6,lon:88.27},"চট্টগ্রাম":{bn:"চট্টগ্রাম",en:"চট্টগ্রাম",lat:22.36,lon:91.78},"চুয়াডাঙ্গা":{bn:"চুয়াডাঙ্গা",en:"চুয়াডাঙ্গা",lat:23.64,lon:88.84},"কক্সবাজার":{bn:"কক্সবাজার",en:"কক্সবাজার",lat:21.45,lon:91.97},"কুমিল্লা":{bn:"কুমিল্লা",en:"কুমিল্লা",lat:23.46,lon:91.18},"ঢাকা":{bn:"ঢাকা",en:"ঢাকা",lat:23.81,lon:90.41},"দিনাজপুর":{bn:"দিনাজপুর",en:"দিনাজপুর",lat:25.63,lon:88.64},"ফরিদপুর":{bn:"ফরিদপুর",en:"ফরিদপুর",lat:23.61,lon:89.84},"ফেনী":{bn:"ফেনী",en:"ফেনী",lat:23.02,lon:91.4},"গাইবান্ধা":{bn:"গাইবান্ধা",en:"গাইবান্ধা",lat:25.33,lon:89.54},"গাজীপুর":{bn:"গাজীপুর",en:"গাজীপুর",lat:24.0,lon:90.43},"গোপালগঞ্জ":{bn:"গোপালগঞ্জ",en:"গোপালগঞ্জ",lat:23.01,lon:89.83},"হবিগঞ্জ":{bn:"হবিগঞ্জ",en:"হবিগঞ্জ",lat:24.37,lon:91.42},"জামালপুর":{bn:"জামালপুর",en:"জামালপুর",lat:24.94,lon:89.94},"যশোর":{bn:"যশোর",en:"যশোর",lat:23.17,lon:89.21},"ঝালকাঠি":{bn:"ঝালকাঠি",en:"ঝালকাঠি",lat:22.64,lon:90.2},"ঝিনাইদহ":{bn:"ঝিনাইদহ",en:"ঝিনাইদহ",lat:23.55,lon:89.17},"জয়পুরহাট":{bn:"জয়পুরহাট",en:"জয়পুরহাট",lat:25.1,lon:89.03},"খাগড়াছড়ি":{bn:"খাগড়াছড়ি",en:"খাগড়াছড়ি",lat:23.12,lon:91.98},"খুলনা":{bn:"খুলনা",en:"খুলনা",lat:22.85,lon:89.54},"কিশোরগঞ্জ":{bn:"কিশোরগঞ্জ",en:"কিশোরগঞ্জ",lat:24.43,lon:90.78},"কুড়িগ্রাম":{bn:"কুড়িগ্রাম",en:"কুড়িগ্রাম",lat:25.81,lon:89.64},"কুষ্টিয়া":{bn:"কুষ্টিয়া",en:"কুষ্টিয়া",lat:23.9,lon:89.12},"লক্ষ্মীপুর":{bn:"লক্ষ্মীপুর",en:"লক্ষ্মীপুর",lat:22.94,lon:90.84},"লালমনিরহাট":{bn:"লালমনিরহাট",en:"লালমনিরহাট",lat:25.92,lon:89.45},"মাদারীপুর":{bn:"মাদারীপুর",en:"মাদারীপুর",lat:23.16,lon:90.19},"মাগুরা":{bn:"মাগুরা",en:"মাগুরা",lat:23.49,lon:89.42},"মানিকগঞ্জ":{bn:"মানিকগঞ্জ",en:"মানিকগঞ্জ",lat:23.86,lon:90.0},"মেহেরপুর":{bn:"মেহেরপুর",en:"মেহেরপুর",lat:23.76,lon:88.63},"মৌলভীবাজার":{bn:"মৌলভীবাজার",en:"মৌলভীবাজার",lat:24.48,lon:91.78},"মুন্সীগঞ্জ":{bn:"মুন্সীগঞ্জ",en:"মুন্সীগঞ্জ",lat:23.55,lon:90.53},"ময়মনসিংহ":{bn:"ময়মনসিংহ",en:"ময়মনসিংহ",lat:24.75,lon:90.41},"নওগাঁ":{bn:"নওগাঁ",en:"নওগাঁ",lat:24.81,lon:88.94},"নারায়ণগঞ্জ":{bn:"নারায়ণগঞ্জ",en:"নারায়ণগঞ্জ",lat:23.62,lon:90.5},"নরসিংদী":{bn:"নরসিংদী",en:"নরসিংদী",lat:23.92,lon:90.72},"নাটোর":{bn:"নাটোর",en:"নাটোর",lat:24.42,lon:89.0},"নেত্রকোণা":{bn:"নেত্রকোণা",en:"নেত্রকোণা",lat:24.88,lon:90.73},"নীলফামারী":{bn:"নীলফামারী",en:"নীলফামারী",lat:25.93,lon:88.84},"নোয়াখালী":{bn:"নোয়াখালী",en:"নোয়াখালী",lat:22.87,lon:91.1},"পাবনা":{bn:"পাবনা",en:"পাবনা",lat:24.01,lon:89.24},"পঞ্চগড়":{bn:"পঞ্চগড়",en:"পঞ্চগড়",lat:26.34,lon:88.55},"পটুয়াখালী":{bn:"পটুয়াখালী",en:"পটুয়াখালী",lat:22.36,lon:90.33},"পিরোজপুর":{bn:"পিরোজপুর",en:"পিরোজপুর",lat:22.58,lon:90.0},"রাজবাড়ী":{bn:"রাজবাড়ী",en:"রাজবাড়ী",lat:23.76,lon:89.65},"রাজশাহী":{bn:"রাজশাহী",en:"রাজশাহী",lat:24.37,lon:88.6},"রাঙ্গামাটি":{bn:"রাঙ্গামাটি",en:"রাঙ্গামাটি",lat:22.65,lon:92.18},"রংপুর":{bn:"রংপুর",en:"রংপুর",lat:25.74,lon:89.25},"সাতক্ষীরা":{bn:"সাতক্ষীরা",en:"সাতক্ষীরা",lat:22.72,lon:89.07},"শরীয়তপুর":{bn:"শরীয়তপুর",en:"শরীয়তপুর",lat:23.24,lon:90.36},"শেরপুর":{bn:"শেরপুর",en:"শেরপুর",lat:25.02,lon:90.02},"সিরাজগঞ্জ":{bn:"সিরাজগঞ্জ",en:"সিরাজগঞ্জ",lat:24.45,lon:89.71},"সুনামগঞ্জ":{bn:"সুনামগঞ্জ",en:"সুনামগঞ্জ",lat:25.07,lon:91.4},"সিলেট":{bn:"সিলেট",en:"সিলেট",lat:24.9,lon:91.87},"টাঙ্গাইল":{bn:"টাঙ্গাইল",en:"টাঙ্গাইল",lat:24.25,lon:89.92},"ঠাকুরগাঁও":{bn:"ঠাকুরগাঁও",en:"ঠাকুরগাঁও",lat:26.03,lon:88.47},"নড়াইল":{bn:"নড়াইল",en:"নড়াইল",lat:23.17,lon:89.51}};
+const prayPlace=()=>{let k=localStorage.getItem("sohay_pray_place");if(k==="dhaka")k="ঢাকা";if(k==="munshiganj")k="মুন্সীগঞ্জ";return PRAY_PLACES[k]||PRAY_PLACES["মুন্সীগঞ্জ"]};
 function prayerTimes(date,lat,lon){
  const D=Math.PI/180,fix360=a=>((a%360)+360)%360,fix24=a=>((a%24)+24)%24;
  const jd=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/864e5+2440587.5;
@@ -758,6 +764,8 @@ function prayerTimes(date,lat,lon){
 const fmtTime=h=>{if(!isFinite(h))return "—";let hh=Math.floor(h),mm=Math.round((h-hh)*60);
  if(mm===60){mm=0;hh=(hh+1)%24}const ap=lang==="en"?(hh>=12?"PM":"AM"):(hh<12?"সকাল":hh<15?"দুপুর":hh<18?"বিকাল":"রাত");
  const h12=hh%12||12;return bn(h12)+":"+bn(String(mm).padStart(2,"0"))+" "+ap};
+const bnNum=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const fmtBn=h=>{if(!isFinite(h))return "—";let hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){mm=0;hh=(hh+1)%24}const ap=hh<4?"রাত":hh<12?"সকাল":hh<15?"দুপুর":hh<18?"বিকাল":"রাত";return bnNum(hh%12||12)+":"+bnNum(String(mm).padStart(2,"0"))+" "+ap};
 function dhakaDate(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Dhaka"}))}
 function prayIntervals(base,place){
  const at=(d,h)=>{const x=new Date(d);x.setHours(0,0,0,0);x.setTime(x.getTime()+h*3600e3);return x};
@@ -782,10 +790,19 @@ function tickPrayer(){
  const place=prayPlace(),now=dhakaDate(),st=prayIntervals(now,place),c=st.cur;
  const total=c.end-c.start,elapsed=now-c.start,remain=c.end-now,pct=Math.min(100,Math.max(0,elapsed/total*100));
  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
- set("prayWaqt",tx(c.en,c.bn));set("prayClock",fmtClock(now));
- set("prayStart",tx("Start ","শুরু ")+fmtClock(c.start));set("prayEnd",tx("End ","শেষ ")+fmtClock(c.end));
- set("prayElapsed",tx("Elapsed ","চলছে ")+fmtDur(elapsed));set("prayRemain",tx("Left ","বাকি ")+fmtDur(remain));
+ const dur=ms=>{ms=Math.max(0,ms);const sec=Math.floor(ms/1000);return bnNum(Math.floor(sec/3600))+":"+bnNum(String(Math.floor(sec%3600/60)).padStart(2,"0"))+":"+bnNum(String(sec%60).padStart(2,"0"))};
+ set("prayWaqt",c.bn);
+ set("prayClock","বাংলাদেশ সময় "+bnNum(now.getHours()%12||12)+":"+bnNum(String(now.getMinutes()).padStart(2,"0"))+":"+bnNum(String(now.getSeconds()).padStart(2,"0")));
+ set("prayStart","শুরু "+fmtBn(c.start.getHours()+c.start.getMinutes()/60));
+ set("prayEnd","শেষ "+fmtBn(c.end.getHours()+c.end.getMinutes()/60));
+ set("prayElapsed","চলছে "+dur(elapsed));set("prayRemain","বাকি "+dur(remain));
  const fill=document.getElementById("prayFill");if(fill)fill.style.width=pct+"%";
+ const sun=document.getElementById("sunDot");
+ if(sun){const cur=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
+  const f=Math.min(1,Math.max(0,(cur-st.pt.sunrise)/((st.pt.maghrib-1/60)-st.pt.sunrise)));
+  const x=285-270*f,y=30-Math.sin(Math.PI*f)*24;
+  sun.setAttribute("cx",x);sun.setAttribute("cy",y);
+  sun.setAttribute("opacity",(cur>=st.pt.sunrise&&cur<=st.pt.maghrib)?"1":".35")}
 }
 function prayerWidget(){
  const place=prayPlace(),now=dhakaDate(),st=prayIntervals(now,place),pt=st.pt;
@@ -793,20 +810,24 @@ function prayerWidget(){
   ["asr","Asr","আসর"],["maghrib","Maghrib","মাগরিব"],["isha","Isha","এশা"]];
  const curH=now.getHours()+now.getMinutes()/60;
  const next=names.find(n=>pt[n[0]]>curH)||names[0];
- const hijri=(()=>{try{return new Intl.DateTimeFormat(lang==="en"?"en-u-ca-islamic":"bn-u-ca-islamic",
+ const hijri=(()=>{try{return new Intl.DateTimeFormat("bn-u-ca-islamic",
   {day:"numeric",month:"long",year:"numeric"}).format(new Date())}catch(e){return ""}})();
  setTimeout(()=>{tickPrayer();if(window._prayTimer)clearInterval(window._prayTimer);window._prayTimer=setInterval(tickPrayer,1000)},30);
+ const isRamadan=(()=>{try{return new Intl.DateTimeFormat("en-u-ca-islamic",{month:"numeric"}).format(new Date())==="9"}catch(e){return false}})();
  return `<div class="prayBoard" id="prayBoard" onclick="document.getElementById('prayAll').classList.toggle('open')">
-  <div class="prayTop"><span class="liveDot"></span><b>🕌 ${tx("Prayer times","নামাজের সময়")} · ${tx(place.en,place.bn)}</b><span style="flex:1"></span><span class="weatherMini" id="weatherMini" title="Weather">🌤️ …</span>
-  <select onclick="event.stopPropagation()" onchange="localStorage.setItem('sohay_pray_place',this.value);render()">
-  ${Object.entries(PRAY_PLACES).map(([k,p])=>`<option value="${k}" ${p===place?"selected":""}>${tx(p.en,p.bn)}</option>`).join("")}</select></div>
-  <div class="prayNow"><div><div style="font-size:12px;font-weight:800;opacity:.9">${tx("Now running","এখন চলছে")}</div><div class="waqt" id="prayWaqt">${tx(st.cur.en,st.cur.bn)}</div></div>
-  <div class="clock">${hijri?esc(hijri)+"<br>":""}<span id="prayClock">${fmtClock(now)}</span> · ${tx("Hanafi","হানাফি")}</div></div>
+  <div class="prayTop"><span class="liveDot"></span><b>🕌 নামাজের সময় · ${place.bn}</b><span style="flex:1"></span>
+  <select aria-label="জেলা বাছুন" onclick="event.stopPropagation()" onchange="localStorage.setItem('sohay_pray_place',this.value);render()">
+  ${Object.keys(PRAY_PLACES).sort((a,b)=>a.localeCompare(b,"bn")).map(k=>`<option value="${k}" ${k===place.bn?"selected":""}>${k}</option>`).join("")}</select></div>
+  <div class="prayNow"><div><div style="font-size:11px;font-weight:800;opacity:.9">এখন চলছে</div><div class="waqt" id="prayWaqt">${st.cur.bn}</div></div>
+  <div class="clock">${hijri?esc(hijri)+"<br>":""}<span id="prayClock"></span> · হানাফি</div></div>
   <div class="prayTimes"><span id="prayStart"></span><span id="prayEnd"></span></div>
   <div class="prayBar"><div class="prayFill" id="prayFill"></div></div>
   <div class="prayMeta"><span id="prayElapsed"></span><span class="remain" id="prayRemain"></span></div>
-  <div class="prayHint">${tx("Tap to see all prayer times ▾","সব ওয়াক্ত দেখতে টিপ দিন ▾")}</div>
-  <div class="prayAll" id="prayAll"><div class="prayGrid">${names.map(n=>`<div class="${n[0]===st.cur.key?"cur":n[0]===next[0]?"next":""}">${tx(n[1],n[2])}<b>${fmtTime(pt[n[0]])}</b></div>`).join("")}</div></div></div>`;
+  <div class="sehriRow ${isRamadan?"ramadan":""}"><div><span>🌙 সেহরি শেষ</span><span>${fmtBn(pt.fajr)}</span></div><div><span>🌇 ইফতার</span><span>${fmtBn(pt.maghrib)}</span></div></div>
+  <div class="prayHint">${isRamadan?"রমজান চলছে · ":""}সব ওয়াক্ত দেখতে টিপ দিন ▾</div>
+  <div class="prayAll" id="prayAll"><div class="prayGrid">${names.map(n=>`<div class="${n[0]===st.cur.key?"cur":n[0]===next[0]?"next":""}">${n[2]}<b>${fmtBn(pt[n[0]])}</b></div>`).join("")}</div></div>
+  <div class="sunPath"><svg viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true"><path d="M285 30 Q150 -18 15 30" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-dasharray="4 3"/><circle id="sunDot" r="6" fill="#fde047" stroke="#fff" stroke-width="1.5"/></svg>
+  <div class="sunLbl"><span>🌅 সূর্যাস্ত ${fmtBn(pt.maghrib-1/60)}</span><span class="weatherMini" id="weatherMini" title="আবহাওয়া">🌤️ …</span><span>সূর্যোদয় ${fmtBn(pt.sunrise)} 🌄</span></div></div></div>`;
 }
 const WMO={0:["Clear sky","পরিষ্কার আকাশ","☀️"],1:["Mostly clear","প্রায় পরিষ্কার","🌤️"],2:["Partly cloudy","আংশিক মেঘলা","⛅"],3:["Cloudy","মেঘলা","☁️"],45:["Fog","কুয়াশা","🌫️"],48:["Fog","কুয়াশা","🌫️"],51:["Light drizzle","হালকা গুঁড়ি বৃষ্টি","🌦️"],53:["Drizzle","গুঁড়ি বৃষ্টি","🌦️"],55:["Drizzle","গুঁড়ি বৃষ্টি","🌦️"],61:["Light rain","হালকা বৃষ্টি","🌧️"],63:["Rain","বৃষ্টি","🌧️"],65:["Heavy rain","ভারী বৃষ্টি","🌧️"],80:["Showers","বৃষ্টির ঝাপটা","🌦️"],81:["Showers","বৃষ্টির ঝাপটা","🌧️"],82:["Heavy showers","ভারী ঝাপটা","⛈️"],95:["Thunderstorm","বজ্রবৃষ্টি","⛈️"],96:["Thunderstorm","বজ্রবৃষ্টি","⛈️"],99:["Thunderstorm","বজ্রবৃষ্টি","⛈️"]};
 async function loadWeather(){
@@ -823,8 +844,8 @@ async function loadWeather(){
 }
 function renderWeather(box,data,place){
  const c=data.current||{},w=WMO[c.weather_code]||["","", "🌡️"];
- box.textContent=`${w[2]} ${bn(Math.round(c.temperature_2m))}°C`;
- box.title=`${tx(w[0],w[1])} · ${tx(place.en,place.bn)}`;
+ box.textContent=`${w[2]} ${bnNum(Math.round(c.temperature_2m))}°সে`;
+ box.title=`${w[1]} · ${place.bn}`;
 }
 const MARKET_DEFAULT=[["চাল (মিনিকেট)","৭৫","কেজি"],["আটা","৫৫","কেজি"],["ডাল (মসুর)","১৩০","কেজি"],["সয়াবিন তেল","১৭৫","লিটার"],["চিনি","১২৫","কেজি"],["ডিম","১৪৫","ডজন"],["আলু","৪৫","কেজি"],["পেঁয়াজ","৯০","কেজি"]];
 async function loadMarket(){

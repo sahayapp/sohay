@@ -65,9 +65,10 @@ label{font-size:12px;font-weight:850;color:#52746d;display:block;margin-bottom:5
 
 /* UI polish 2026-12-29 */
 :root{--ink:#0c2722;--muted:#3f5f58;--teal:#0b7a6e;--teal2:#0d9488;--line:#d7e9e4;--soft:#eef7f4;--shadow:0 10px 30px rgba(15,80,70,.10);--shadow-sm:0 4px 16px rgba(15,80,70,.08)}
-body{font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;color:var(--ink);background:linear-gradient(180deg,#dcefe9,#eef6f3);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.5}
+body{font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff3d6 0%,#ffe9f2 34%,#e3f2ff 68%,#dcf7e8 100%);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.5}
 ::selection{background:#99f6e4;color:#0c2722}
-#app{background:#f8fbf9;box-shadow:0 0 60px rgba(11,90,80,.16)}
+/* Happy New Year festive background (light theme; cards stay white for readability) */
+#app{background:radial-gradient(circle at 12% 4%,rgba(245,158,11,.20) 0 3px,transparent 4px),radial-gradient(circle at 88% 9%,rgba(236,72,153,.18) 0 3px,transparent 4px),radial-gradient(circle at 78% 32%,rgba(59,130,246,.16) 0 3px,transparent 4px),radial-gradient(circle at 8% 46%,rgba(34,197,94,.16) 0 3px,transparent 4px),radial-gradient(circle at 92% 62%,rgba(245,158,11,.16) 0 3px,transparent 4px),radial-gradient(circle at 15% 78%,rgba(168,85,247,.15) 0 3px,transparent 4px),radial-gradient(circle at 85% 90%,rgba(236,72,153,.15) 0 3px,transparent 4px),linear-gradient(165deg,#fff8e7 0%,#fff0f6 32%,#eaf4ff 66%,#e9faf0 100%);box-shadow:0 0 60px rgba(180,120,20,.18)}
 header{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);padding:10px 16px;box-shadow:0 4px 20px rgba(15,80,70,.05)}
 .logo{color:var(--teal);font-size:25px}.logo small{color:var(--muted)}
 .iconBtn{background:var(--soft);color:var(--teal);border:1px solid var(--line);transition:.18s}.iconBtn:hover{background:#dff2ec;transform:translateY(-1px)}

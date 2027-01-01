@@ -803,7 +803,7 @@ function tickPrayer(){
  set("prayClock","বাংলাদেশ সময় "+bnNum(now.getHours()%12||12)+":"+bnNum(String(now.getMinutes()).padStart(2,"0"))+":"+bnNum(String(now.getSeconds()).padStart(2,"0")));
  set("prayStart","শুরু "+fmtBn(c.start.getHours()+c.start.getMinutes()/60));
  set("prayEnd","শেষ "+fmtBn(c.end.getHours()+c.end.getMinutes()/60));
- set("prayElapsed","চলছে "+dur(elapsed));set("prayRemain","বাকি "+dur(remain));
+ set("prayRemain","বাকি "+dur(remain));
  const fill=document.getElementById("prayFill");if(fill)fill.style.width=pct+"%";
  const sun=document.getElementById("sunDot");
  if(sun){const cur=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
@@ -825,11 +825,11 @@ function prayerWidget(){
   <div class="prayTop"><span class="liveDot"></span><b>🕌 নামাজের সময় · ${place.bn}</b><span style="flex:1"></span>
   <select aria-label="জেলা বাছুন" onclick="event.stopPropagation()" onchange="localStorage.setItem('sohay_pray_place',this.value);render()">
   ${Object.keys(PRAY_PLACES).sort((a,b)=>a.localeCompare(b,"bn")).map(k=>`<option value="${k}" ${k===place.bn?"selected":""}>${k}</option>`).join("")}</select></div>
-  <div class="prayNow"><div><div style="font-size:11px;font-weight:800;opacity:.9">এখন চলছে</div><div class="waqt" id="prayWaqt">${st.cur.bn}</div></div>
+  <div class="prayNow"><div><div style="font-size:11px;font-weight:800;opacity:.9">এখন</div><div class="waqt" id="prayWaqt">${st.cur.bn}</div></div>
   <div class="clock"><span id="prayDate">${esc(bdGregorian(now))}</span><br><span id="prayHijri">${esc(hijri)}</span><br><span id="prayClock"></span> · হানাফি</div></div>
   <div class="prayTimes"><span id="prayStart"></span><span id="prayEnd"></span></div>
   <div class="prayBar"><div class="prayFill" id="prayFill"></div></div>
-  <div class="prayMeta"><span id="prayElapsed"></span><span class="remain" id="prayRemain"></span></div>
+  <div class="prayMeta" style="justify-content:flex-end"><span class="remain" id="prayRemain"></span></div>
   <div class="sehriRow ${isRamadan?"ramadan":""}"><div><span>🌙 সেহরি শেষ</span><span>${fmtBn(pt.fajr)}</span></div><div><span>🌇 ইফতার</span><span>${fmtBn(pt.maghrib)}</span></div></div>
   <div class="prayHint">${isRamadan?"রমজান চলছে · ":""}সব ওয়াক্ত দেখতে টিপ দিন ▾</div>
   <div class="prayAll" id="prayAll"><div class="prayGrid">${names.map(n=>`<div class="${n[0]===st.cur.key?"cur":n[0]===next[0]?"next":""}">${n[2]}<b>${fmtBn(pt[n[0]])}</b></div>`).join("")}</div></div>

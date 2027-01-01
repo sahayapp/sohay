@@ -477,16 +477,29 @@ const ADSTERRA_CODE='<scr'+'ipt>atOptions={\'key\':\'d9dca3d718fc376bafd9638c73e
 // Ad slots start fully collapsed (display:none, no white box, no grid gap).
 // The sandboxed ad iframe reports back via postMessage when a real creative
 // appears; only then does the slot take space. No fill within the timeout
-// (or the creative later disappears) collapses/removes it again.
-const AD_FILL_TIMEOUT=15000;
+// collapses/removes it again. Anti-flicker: a fill must persist briefly
+// before the slot opens, and once open it stays for a minimum hold — the
+// momentary blank while the network refreshes/rotates a creative must not
+// collapse and reopen the slot (that was the layout jump). It only
+// collapses after the hold AND a sustained-empty debounce, so a genuinely
+// gone ad still leaves no white space.
+const AD_FILL_TIMEOUT=15000,AD_FILL_CONFIRM=700,AD_MIN_HOLD=45000,AD_EMPTY_DEBOUNCE=10000;
 const adWaiters=new Map();
 let adMsgListening=false;
+function adShow(w){if(w.shown)return;w.shown=true;w.filled=true;w.filledAt=Date.now();
+ clearTimeout(w.timer);w.el.classList.remove("adPending")}
+function adCollapse(token,w){w.shown=false;w.filled=false;w.emptyTimer=null;
+ w.el.classList.add("adPending");clearTimeout(w.timer);
+ w.timer=setTimeout(()=>{adWaiters.delete(token);w.el.remove()},AD_FILL_TIMEOUT)}
 function adListen(){if(adMsgListening)return;adMsgListening=true;
  window.addEventListener("message",e=>{const m=e.data;if(!m||typeof m!=="object"||!m.sohayAd)return;
   const w=adWaiters.get(m.sohayAd);if(!w||e.source!==w.frame.contentWindow)return;
-  if(m.state==="filled"){clearTimeout(w.timer);w.el.classList.remove("adPending");w.filled=true}
-  else if(m.state==="empty"&&w.filled){w.filled=false;w.el.classList.add("adPending");
-   clearTimeout(w.timer);w.timer=setTimeout(()=>{adWaiters.delete(m.sohayAd);w.el.remove()},AD_FILL_TIMEOUT)}})}
+  if(m.state==="filled"){clearTimeout(w.emptyTimer);w.emptyTimer=null;
+   if(!w.shown&&!w.fillTimer)w.fillTimer=setTimeout(()=>{w.fillTimer=null;adShow(w)},AD_FILL_CONFIRM)}
+  else if(m.state==="empty"){
+   if(w.fillTimer){clearTimeout(w.fillTimer);w.fillTimer=null}
+   if(w.shown&&!w.emptyTimer){const wait=Math.max(AD_EMPTY_DEBOUNCE,w.filledAt+AD_MIN_HOLD-Date.now());
+    w.emptyTimer=setTimeout(()=>adCollapse(m.sohayAd,w),wait)}}})}
 function adSrcdoc(code,w,h,token){const c=String(code||"").trim();
  const inner=/^https?:\/\/\S+$/i.test(c)
   ?`<a href="${c.replace(/"/g,"&quot;")}" target="_blank" rel="noopener sponsored" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;font:700 15px system-ui;text-decoration:none;border-radius:10px">Sohay | সহায় ›</a>`
@@ -518,9 +531,9 @@ function mountAdSlots(){adListen();document.querySelectorAll("[data-ad-slot]").f
  // the fill) but cannot touch this site's localStorage/login token.
  f.setAttribute("sandbox","allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
  const token="ad"+Math.random().toString(36).slice(2)+Date.now().toString(36);
- const waiter={el,frame:f,filled:false,timer:setTimeout(()=>{adWaiters.delete(token);el.remove()},AD_FILL_TIMEOUT)};
+ const waiter={el,frame:f,filled:false,shown:false,filledAt:0,fillTimer:null,emptyTimer:null,timer:setTimeout(()=>{adWaiters.delete(token);el.remove()},AD_FILL_TIMEOUT)};
  adWaiters.set(token,waiter);
- f.onerror=()=>{clearTimeout(waiter.timer);adWaiters.delete(token);el.remove()};
+ f.onerror=()=>{clearTimeout(waiter.timer);clearTimeout(waiter.fillTimer);clearTimeout(waiter.emptyTimer);adWaiters.delete(token);el.remove()};
  f.src=API_BASE+"/ad?slot="+encodeURIComponent(id)+"&token="+encodeURIComponent(token);
  el.appendChild(f);
  }catch(e){el.remove()}})}

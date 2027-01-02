@@ -1453,6 +1453,17 @@ async function coursesPage(){shell("explore",`<h1 style="margin:4px 0 6px">${ic(
   <div class="loc">${esc(c.provider||"")}${c.desc?"<br>"+esc(c.desc):""}</div>
   <div class="row"><a class="primary small" style="text-decoration:none;padding:9px 14px;border-radius:99px" target="_blank" rel="noopener" href="${esc(c.link)}">${lang==="en"?"Start free":"ফ্রিতে শুরু করুন"} ›</a></div></div>`).join("")
   :`<div class="empty"><span>${ic("book")}</span>${lang==="en"?"Courses coming soon.":"শীঘ্রই কোর্স আসছে।"}</div>`}catch(e){const el=document.getElementById("courseList");if(el)el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+async function shareRacCourse(){const url="https://sahayapp.github.io/sohay/#/course-rac";const data={title:"রেফ্রিজারেশন ও এয়ার কন্ডিশনিং — প্রশ্ন ও উত্তর",text:"সহায় অ্যাপে ফ্রি কোর্স: 30টি নৈর্ব্যক্তিক, 10টি শূন্যস্থান ও 3টি চিত্রসহ প্রশ্ন — উত্তরসহ।",url};
+ try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(url);toast(lang==="en"?"Link copied":"লিংক কপি হয়েছে")}catch(e){prompt(lang==="en"?"Copy this link":"এই লিংকটা কপি করুন",url)}}
+function racCoursePage(){const img=n=>`<img src="courses/rac-page-${n}.jpg" alt="পৃষ্ঠা ${n}" loading="lazy" style="width:100%;border:1px solid var(--line,#e2e8f0);border-radius:14px;margin:10px 0;background:#fff">`;
+ shell("explore",`<button class="ghost small" onclick="go('#/courses')">‹ ${lang==="en"?"Free courses":"ফ্রি কোর্স"}</button>
+ <h1 style="margin:8px 0 4px">${ic("book")} রেফ্রিজারেশন ও এয়ার কন্ডিশনিং — প্রশ্ন ও উত্তর</h1>
+ <p class="loc">30টি নৈর্ব্যক্তিক, 10টি শূন্যস্থান ও 3টি চিত্রসহ প্রশ্ন — উত্তরসহ, সম্পূর্ণ ফ্রি। ডানপাশের উত্তর ঢেকে পড়ো, তারপর মিলিয়ে দেখো।</p>
+ <div class="row" style="margin:8px 0"><button class="primary small" onclick="shareRacCourse()">শেয়ার করুন</button></div>
+ ${img(1)}${img(2)}${img(3)}${img(4)}${adSlot("listing")}
+ <div class="row" style="justify-content:center;margin:14px 0"><a class="primary small" style="text-decoration:none;padding:10px 16px;border-radius:99px" target="_blank" rel="noopener" href="courses/rac-questions-answers.pdf">PDF ডাউনলোড</a></div>`);
+ mountAdSlots()}
 function adminRow(l,extra=""){return `<div class="adminRow"><b>${esc(l.title)}</b><div class="loc">${t(l.type)} · ${esc(trLoc(l.loc))} · ${priceTxt(l)} ${l.demo?"· "+t("demo"):""} ${l.featured?"· "+t("featured"):""} ${isAd(l)?"· "+t("ad"):""}</div>
 <div class="row">${extra}<button class="ghost small" onclick="go('#/edit/${l.id}')">${ic("edit")} ${t("edit")}</button>
 <button class="ghost small" onclick="go('#/promote/${l.id}')">${ic("mega")} ${t("promote")}</button>
@@ -1735,6 +1746,7 @@ else if(parts[0]==="terms")legalPage("terms");
 else if(parts[0]==="blood")bloodPage();
 else if(parts[0]==="results")resultsPage();
 else if(parts[0]==="courses")coursesPage();
+else if(parts[0]==="course-rac")racCoursePage();
 else if(parts[0]==="admin")admin();
 else home()}
 addEventListener("hashchange",render);render();loadRemote();startAnalytics();registerSW();setTimeout(pollNotifs,4000);setInterval(pollNotifs,60000);
